@@ -8,6 +8,7 @@ import type { User } from "@supabase/supabase-js";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
+import NotificationBell from "./NotificationBell";
 
 export default function Navbar() {
   const [user, setUser] = useState<User | null>(null);
@@ -43,6 +44,7 @@ export default function Navbar() {
         </button>
         <div id="site-navigation" className={`${menuOpen ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 border-b border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-night sm:static sm:flex sm:flex-row sm:items-center sm:gap-5 sm:border-0 sm:bg-transparent sm:p-0 dark:sm:bg-transparent`}>
           {links.map(([label, href]) => <Link key={href} href={href} className="rounded px-2 py-2 text-sm font-medium text-gray-700 hover:text-primary dark:text-gray-200">{label}</Link>)}
+          {user && <NotificationBell />}
           {user ? <button type="button" onClick={logout} className="rounded px-2 py-2 text-start text-sm font-medium text-gray-500 hover:text-primary">{t("navbar.logout")}</button> : <>
             <Link href="/login" className="rounded px-2 py-2 text-sm font-medium text-gray-700 hover:text-primary dark:text-gray-200">{t("navbar.login")}</Link>
             <Link href="/signup" className="rounded-lg bg-primary px-4 py-2 text-center text-sm font-semibold text-white hover:bg-primary/90">{t("navbar.start")}</Link>
