@@ -24,7 +24,7 @@ export default function Navbar() {
   useEffect(() => setMenuOpen(false), [pathname]);
 
   const links = user
-    ? [[t("navbar.home"), "/"], [t("navbar.discover"), "/discover"], [t("navbar.opportunities"), "/opportunities"], [t("navbar.myWork"), "/dashboard"], [t("navbar.profile"), "/profile"]]
+    ? [[t("navbar.home"), "/"], [t("navbar.discover"), "/discover"], [t("navbar.opportunities"), "/opportunities"], [t("navbar.create"), "/create"], [t("navbar.myWork"), "/dashboard"], [t("navbar.profile"), "/profile"]]
     : [[t("navbar.home"), "/"], [t("navbar.discover"), "/discover"], [t("navbar.opportunities"), "/opportunities"], [t("navbar.how"), "/#how-it-works"]];
 
   const logout = async () => {
