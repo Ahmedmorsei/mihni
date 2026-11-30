@@ -1,0 +1,107 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabaseClient";
+import Spinner from "@/components/Spinner";
+import { categoryLabels, listingCategories, validateListingInput } from "@/lib/market";
+
+const inputClasses = "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700 dark:bg-night-raised";
+
+export default function CreateRequestPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [published, setPublished] = useState(false);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState("");
+  const [extra, setExtra] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        router.replace("/login?redirectTo=%2Fcreate%2Frequest");
+        return;
+      }
+      const { data } = await supabase.from("profiles").select("username").eq("id", user.id).maybeSingle();
+      if (!active) return;
+      setPublished(Boolean(data?.username));
+      setLoading(false);
+    }
+    void load();
+    return () => { active = false; };
+  }, [router]);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const validation = validateListingInput({ title, description, category, extra });
+    if (!validation.ok) {
+      setError(validation.error);
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      router.replace("/login?redirectTo=%2Fcreate%2Frequest");
+      return;
+    }
+    const { data, error: insertError } = await supabase
+      .from("requests")
+      .insert({ requester_id: user.id, title: validation.value.title, description: validation.value.description, category: validation.value.category, location: validation.value.extra })
+      .select("id")
+      .single();
+    if (insertError || !data) {
+      setSubmitting(false);
+      setError("النشر غير متاح حالياً. حاول مرة أخرى لاحقاً.");
+      return;
+    }
+    router.push(`/requests/${data.id}`);
+  }
+
+  if (loading) return <div className="flex min-h-80 items-center justify-center"><Spinner className="h-6 w-6 text-primary" /></div>;
+
+  return (
+    <div dir="rtl" className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
+      <p className="text-sm font-semibold text-primary">إنشاء طلب</p>
+      <h1 className="mt-2 text-3xl font-bold">انشر طلب عمل</h1>
+      {published ? (
+        <form onSubmit={submit} className="mt-8 grid gap-5">
+          <label className="grid gap-1.5 text-sm font-semibold">
+            العنوان
+            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثال: أحتاج سباك لصيانة منزلية" className={inputClasses} />
+          </label>
+          <label className="grid gap-1.5 text-sm font-semibold">
+            الوصف
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={6} placeholder="اشرح التفاصيل بوضوح…" className={inputClasses} />
+          </label>
+          <label className="grid gap-1.5 text-sm font-semibold">
+            التصنيف
+            <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputClasses}>
+              <option value="">اختر التصنيف</option>
+              {listingCategories.map((c) => <option key={c} value={c}>{categoryLabels[c]}</option>)}
+            </select>
+          </label>
+          <label className="grid gap-1.5 text-sm font-semibold">
+            الموقع (اختياري)
+            <input value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="القاهرة" className={inputClasses} />
+          </label>
+          {error && <p role="alert" className="text-sm font-medium text-coral">{error}</p>}
+          <button type="submit" disabled={submitting} className="justify-self-start rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60">
+            {submitting ? "جارٍ النشر…" : "انشر الطلب"}
+          </button>
+        </form>
+      ) : (
+        <div className="mt-8 rounded-xl border border-gray-200 p-6 dark:border-gray-800">
+          <p className="leading-7 text-gray-600 dark:text-gray-300">للنشر على مِهني، أكمل ملفك المهني واختر اسم مستخدم أولاً حتى يرتبط النشر بملفك العام.</p>
+          <Link href="/profile" className="mt-4 inline-block rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90">أكمل ملفي المهني</Link>
+        </div>
+      )}
+    </div>
+  );
+}

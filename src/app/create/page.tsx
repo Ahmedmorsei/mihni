@@ -70,6 +70,8 @@ export default function CreatePage() {
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <span className="rounded-xl border-2 border-primary bg-primary/5 p-4 font-semibold">منشور مهني<span className="mt-1 block text-sm font-normal text-gray-500">شارك خبرة أو عملاً أنجزته</span></span>
         <Link href="/create/job" className="rounded-xl border border-gray-200 p-4 font-semibold transition hover:border-primary dark:border-gray-800">فرصة عمل<span className="mt-1 block text-sm font-normal text-gray-500">انشر فرصة وابحث عن محترف</span></Link>
+        <Link href="/create/service" className="rounded-xl border border-gray-200 p-4 font-semibold transition hover:border-primary dark:border-gray-800">خدمة<span className="mt-1 block text-sm font-normal text-gray-500">اعرض خدمة تقدمها</span></Link>
+        <Link href="/create/request" className="rounded-xl border border-gray-200 p-4 font-semibold transition hover:border-primary dark:border-gray-800">طلب عمل<span className="mt-1 block text-sm font-normal text-gray-500">اطلب خدمة تحتاجها</span></Link>
       </div>
       {username ? (
         <form onSubmit={submit} className="mt-8">
