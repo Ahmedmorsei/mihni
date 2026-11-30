@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { categoryLabels, type RequestRow } from "@/lib/market";
 import ListingOwnerControls from "@/components/ListingOwnerControls";
 import StartConversationButton from "@/components/StartConversationButton";
+import ReportButton from "@/components/ReportButton";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export default async function RequestsDetailPage({ params }: { params: { id: str
     <main dir="rtl" className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <Link href="/requests" className="text-sm font-semibold text-primary hover:underline">عودة إلى الطلبات</Link>
       <article className="mt-5 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-night-raised">
-        <div className="h-2 bg-gradient-to-l from-primary to-violet" />
+        <div className="h-2 bg-gradient-to-l from-primary to-turquoise" />
         <div className="p-6 sm:p-10">
           <h1 className="text-2xl font-bold sm:text-3xl">{row.title}</h1>
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -72,9 +73,12 @@ export default async function RequestsDetailPage({ params }: { params: { id: str
             <div className="mt-4">
               <StartConversationButton otherUserId={row.requester_id} />
             </div>
+            <div className="mt-4">
+              <ReportButton targetType="request" targetId={row.id} />
+            </div>
           </section>
 
-          <ListingOwnerControls table="requests" listingId={row.id} ownerId={row.requester_id} status={row.status} listHref="/requests" closeLabel="إغلاق الطلب" />
+          <ListingOwnerControls table="requests" listingId={row.id} ownerId={row.requester_id} status={row.status} />
         </div>
       </article>
     </main>

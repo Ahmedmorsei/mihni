@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { categoryLabels, type ServiceRow } from "@/lib/market";
 import ListingOwnerControls from "@/components/ListingOwnerControls";
 import StartConversationButton from "@/components/StartConversationButton";
+import ReportButton from "@/components/ReportButton";
 
 export const dynamic = "force-dynamic";
 
@@ -72,9 +73,12 @@ export default async function ServicesDetailPage({ params }: { params: { id: str
             <div className="mt-4">
               <StartConversationButton otherUserId={row.provider_id} />
             </div>
+            <div className="mt-4">
+              <ReportButton targetType="service" targetId={row.id} />
+            </div>
           </section>
 
-          <ListingOwnerControls table="services" listingId={row.id} ownerId={row.provider_id} status={row.status} listHref="/services" closeLabel="إغلاق الخدمة" />
+          <ListingOwnerControls table="services" listingId={row.id} ownerId={row.provider_id} status={row.status} />
         </div>
       </article>
     </main>
