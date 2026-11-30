@@ -38,13 +38,13 @@ export const metadata: Metadata = {
 
 // Applied before hydration so the correct theme is set on first paint and
 // there's no light -> dark (or dark -> light) flash for returning visitors.
+// Electric Social is dark-first: visitors without a stored preference get
+// dark mode, while a stored choice always wins.
 const themeInitScript = `
 (function () {
   try {
     var stored = localStorage.getItem("theme");
-    var systemPrefersDark =
-      window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    var isDark = stored ? stored === "dark" : systemPrefersDark;
+    var isDark = stored ? stored === "dark" : true;
     if (isDark) {
       document.documentElement.classList.add("dark");
     }
