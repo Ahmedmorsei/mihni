@@ -6,6 +6,8 @@ import { availabilityStatusSchema } from "@/lib/profileIdentity";
 import type { PostRow } from "@/lib/posts";
 import DeletePostButton from "@/components/DeletePostButton";
 import StartConversationButton from "@/components/StartConversationButton";
+import ReviewForm from "@/components/ReviewForm";
+import { averageRating, categoryLabels, type ReviewRow, type ServiceRow } from "@/lib/market";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +93,41 @@ export default async function PublicProfessionalProfile({
     .limit(10);
   if (!postsError) posts = (postRows ?? []) as PostRow[];
 
+
+  // Services and reviews are optional content: until their tables exist
+  // the queries fail and the sections stay hidden.
+  let services: ServiceRow[] = [];
+  const { data: serviceRows, error: servicesError } = await supabase
+    .from("services")
+    .select("id,provider_id,title,description,category,price_note,status,created_at")
+    .eq("provider_id", profile.id)
+    .eq("status", "open")
+    .order("created_at", { ascending: false })
+    .limit(10);
+  if (!servicesError) services = (serviceRows ?? []) as ServiceRow[];
+
+  let reviews: ReviewRow[] = [];
+  const reviewerNames = new Map<string, string>();
+  const { data: reviewRows, error: reviewsError } = await supabase
+    .from("reviews")
+    .select("id,reviewer_id,reviewee_id,rating,body,created_at")
+    .eq("reviewee_id", profile.id)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (!reviewsError) {
+    reviews = (reviewRows ?? []) as ReviewRow[];
+    if (reviews.length) {
+      const { data: reviewers } = await supabase
+        .from("profiles")
+        .select("id,full_name,username")
+        .in("id", Array.from(new Set(reviews.map((review) => review.reviewer_id))));
+      for (const reviewer of reviewers ?? []) {
+        reviewerNames.set(reviewer.id, reviewer.full_name || reviewer.username || "مهني");
+      }
+    }
+  }
+  const ratingAverage = averageRating(reviews);
+
   // Only verified availability values render an indicator; missing or
   // unknown values hide it instead of defaulting to "unavailable".
   const availability = availabilityStatusSchema.safeParse(profile.availability_status);
@@ -174,6 +211,54 @@ export default async function PublicProfessionalProfile({
               </ul>
             </section>
           )}
+
+
+          {services.length > 0 && (
+            <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
+              <h2 className="text-base font-bold">الخدمات</h2>
+              <ul className="mt-4 space-y-3">
+                {services.map((service) => (
+                  <li key={service.id}>
+                    <Link href={`/services/${service.id}`} className="block rounded-xl bg-gray-50 p-4 transition hover:border-primary dark:bg-night">
+                      <span className="font-bold">{service.title}</span>
+                      <span className="mt-2 flex flex-wrap gap-1.5">
+                        <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">{categoryLabels[service.category]}</span>
+                        {service.price_note && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-night-raised dark:text-gray-300">{service.price_note}</span>}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
+            <h2 className="text-base font-bold">التقييمات</h2>
+            {reviews.length ? (
+              <>
+                <p className="mt-2 text-sm text-gray-500">
+                  متوسط التقييم {ratingAverage?.toFixed(1)} من {reviews.length} تقييم
+                </p>
+                <ul className="mt-4 space-y-3">
+                  {reviews.map((review) => (
+                    <li key={review.id} className="rounded-xl bg-gray-50 p-4 dark:bg-night">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold">{reviewerNames.get(review.reviewer_id) ?? "مهني"}</span>
+                        <span aria-label={`${review.rating} من 5`} className="text-amber-400">{"★".repeat(review.rating)}</span>
+                        <time dateTime={review.created_at} className="text-xs text-gray-500">
+                          {new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium" }).format(new Date(review.created_at))}
+                        </time>
+                      </div>
+                      {review.body && <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-gray-600 dark:text-gray-300">{review.body}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="mt-3 text-sm text-gray-500">لا توجد تقييمات بعد.</p>
+            )}
+            <ReviewForm revieweeId={profile.id} />
+          </section>
 
           <div className="mt-10 flex flex-wrap gap-3 border-t border-gray-200 pt-7 dark:border-gray-800">
             <StartConversationButton otherUserId={profile.id} />
