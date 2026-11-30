@@ -7,6 +7,8 @@ import type { PostRow } from "@/lib/posts";
 import DeletePostButton from "@/components/DeletePostButton";
 import StartConversationButton from "@/components/StartConversationButton";
 import ReviewForm from "@/components/ReviewForm";
+import BlockButton from "@/components/BlockButton";
+import ReportButton from "@/components/ReportButton";
 import { averageRating, categoryLabels, type ReviewRow, type ServiceRow } from "@/lib/market";
 
 export const dynamic = "force-dynamic";
@@ -81,7 +83,6 @@ export default async function PublicProfessionalProfile({
     skills = (data ?? []) as PublicSkill[];
   }
 
-
   // Posts are optional content: until the posts table exists (migration
   // applied), the query fails and the section simply stays hidden.
   let posts: PostRow[] = [];
@@ -92,7 +93,6 @@ export default async function PublicProfessionalProfile({
     .order("created_at", { ascending: false })
     .limit(10);
   if (!postsError) posts = (postRows ?? []) as PostRow[];
-
 
   // Services and reviews are optional content: until their tables exist
   // the queries fail and the sections stay hidden.
@@ -192,7 +192,6 @@ export default async function PublicProfessionalProfile({
             ) : <p className="mt-3 text-sm text-gray-500">لم تتم إضافة مهارات بعد.</p>}
           </section>
 
-
           {posts.length > 0 && (
             <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
               <h2 className="text-base font-bold">المنشورات</h2>
@@ -200,18 +199,20 @@ export default async function PublicProfessionalProfile({
                 {posts.map((post) => (
                   <li key={post.id} className="rounded-xl bg-gray-50 p-4 dark:bg-night">
                     <p className="whitespace-pre-wrap text-sm leading-8 text-gray-700 dark:text-gray-200">{post.body}</p>
-                    <div className="mt-3 flex items-center justify-between gap-3">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                       <time dateTime={post.created_at} className="text-xs text-gray-500">
                         {new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium" }).format(new Date(post.created_at))}
                       </time>
-                      <DeletePostButton postId={post.id} authorId={post.author_id} />
+                      <span className="flex items-center gap-3">
+                        <ReportButton targetType="post" targetId={post.id} />
+                        <DeletePostButton postId={post.id} authorId={post.author_id} />
+                      </span>
                     </div>
                   </li>
                 ))}
               </ul>
             </section>
           )}
-
 
           {services.length > 0 && (
             <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
@@ -260,11 +261,15 @@ export default async function PublicProfessionalProfile({
             <ReviewForm revieweeId={profile.id} />
           </section>
 
-          <div className="mt-10 flex flex-wrap gap-3 border-t border-gray-200 pt-7 dark:border-gray-800">
+          <div className="mt-10 flex flex-wrap items-start gap-3 border-t border-gray-200 pt-7 dark:border-gray-800">
             <StartConversationButton otherUserId={profile.id} />
+            <BlockButton otherUserId={profile.id} />
             <Link href="/discover" className="inline-block rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700">
               اكتشف المزيد من المهنيين
             </Link>
+          </div>
+          <div className="mt-4">
+            <ReportButton targetType="profile" targetId={profile.id} />
           </div>
         </div>
       </article>
