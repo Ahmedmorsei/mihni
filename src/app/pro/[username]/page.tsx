@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { availabilityStatusSchema } from "@/lib/profileIdentity";
@@ -10,6 +11,26 @@ const availabilityLabels = {
   busy: "مشغول حالياً",
   unavailable: "غير متاح",
 } as const;
+
+const availabilityDotClasses = {
+  available: "bg-emerald-500",
+  busy: "bg-amber-500",
+  unavailable: "bg-gray-400",
+} as const;
+
+// Skill categories come from the catalog data; accents stay restrained and
+// never encode trust or quality.
+const categoryMeta: Record<string, { label: string; chipClasses: string }> = {
+  Technology: { label: "تقنية", chipClasses: "bg-primary/10 text-primary" },
+  "Technical Trades": {
+    label: "حرف تقنية",
+    chipClasses: "bg-turquoise/15 text-teal-700 dark:text-turquoise",
+  },
+  Business: {
+    label: "أعمال",
+    chipClasses: "bg-violet/10 text-violet dark:text-violet",
+  },
+};
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey =
@@ -55,25 +76,38 @@ export default async function PublicProfessionalProfile({
     skills = (data ?? []) as PublicSkill[];
   }
 
+  // Only verified availability values render an indicator; missing or
+  // unknown values hide it instead of defaulting to "unavailable".
   const availability = availabilityStatusSchema.safeParse(profile.availability_status);
-  const status = availability.success ? availability.data : "unavailable";
   const accountType = profile.account_type === "company" ? "شركة" : "مهني";
+
+  const skillsByCategory = new Map<string, PublicSkill[]>();
+  for (const skill of skills) {
+    const group = skillsByCategory.get(skill.category) ?? [];
+    group.push(skill);
+    skillsByCategory.set(skill.category, group);
+  }
 
   return (
     <main dir="rtl" className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
-      <article className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950">
-        <div className="h-2 bg-primary" />
+      <article className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-night-raised">
+        <div className="h-2 bg-gradient-to-l from-primary to-violet" />
         <div className="p-6 sm:p-10">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            {profile.avatar_url ? <Image src={profile.avatar_url} alt={`الصورة الشخصية لـ ${profile.full_name ?? "المهني"}`} width={96} height={96} unoptimized className="h-24 w-24 rounded-full object-cover" /> : <div aria-hidden="true" className="flex h-24 w-24 items-center justify-center rounded-full bg-gray-100 text-3xl text-gray-400 dark:bg-gray-800">م</div>}
+            {profile.avatar_url ? <Image src={profile.avatar_url} alt={`الصورة الشخصية لـ ${profile.full_name ?? "المهني"}`} width={96} height={96} unoptimized className="h-24 w-24 rounded-full object-cover ring-2 ring-primary/40" /> : <div aria-hidden="true" className="flex h-24 w-24 items-center justify-center rounded-full bg-gray-100 text-3xl text-gray-400 ring-2 ring-primary/40 dark:bg-night">م</div>}
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold sm:text-3xl">{profile.full_name || profile.username}</h1>
-                <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">{accountType}</span>
+                <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-night dark:text-gray-300">{accountType}</span>
               </div>
               {profile.headline && <p className="mt-2 text-lg text-gray-700 dark:text-gray-200">{profile.headline}</p>}
               {profile.location && <p className="mt-2 text-sm text-gray-500">{profile.location}</p>}
-              <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-primary"><span aria-hidden="true" className={`h-2 w-2 rounded-full ${status === "available" ? "bg-emerald-500" : status === "busy" ? "bg-amber-500" : "bg-gray-400"}`} />{availabilityLabels[status]}</p>
+              {availability.success && (
+                <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 dark:bg-night dark:text-gray-200">
+                  <span aria-hidden="true" className={`h-2 w-2 rounded-full ${availabilityDotClasses[availability.data]}`} />
+                  {availabilityLabels[availability.data]}
+                </p>
+              )}
             </div>
           </div>
 
@@ -84,10 +118,33 @@ export default async function PublicProfessionalProfile({
 
           <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
             <h2 className="text-base font-bold">المهارات</h2>
-            {skills.length ? <ul className="mt-4 flex flex-wrap gap-2">
-              {skills.map((skill) => <li key={skill.id} className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary">{skill.name}</li>)}
-            </ul> : <p className="mt-3 text-sm text-gray-500">لم تتم إضافة مهارات بعد.</p>}
+            {skills.length ? (
+              <div className="mt-4 space-y-5">
+                {Array.from(skillsByCategory.entries()).map(([category, group]) => {
+                  const meta = categoryMeta[category] ?? {
+                    label: category,
+                    chipClasses: "bg-primary/10 text-primary",
+                  };
+                  return (
+                    <div key={category}>
+                      <h3 className="text-sm font-semibold text-gray-500">{meta.label}</h3>
+                      <ul className="mt-2 flex flex-wrap gap-2">
+                        {group.map((skill) => (
+                          <li key={skill.id} className={`rounded-full px-3 py-1.5 text-sm font-medium ${meta.chipClasses}`}>{skill.name}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : <p className="mt-3 text-sm text-gray-500">لم تتم إضافة مهارات بعد.</p>}
           </section>
+
+          <div className="mt-10 border-t border-gray-200 pt-7 dark:border-gray-800">
+            <Link href="/discover" className="inline-block rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700">
+              اكتشف المزيد من المهنيين
+            </Link>
+          </div>
         </div>
       </article>
     </main>
