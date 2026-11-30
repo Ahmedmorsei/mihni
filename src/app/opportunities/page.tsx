@@ -10,6 +10,8 @@ import {
   workModes,
   type JobRow,
 } from "@/lib/jobs";
+import EmptyState from "@/components/EmptyState";
+import ListPageHeader from "@/components/ListPageHeader";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "فرص العمل" };
@@ -68,33 +70,32 @@ export default async function OpportunitiesPage({
 
   return (
     <main dir="rtl" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="text-sm font-semibold text-primary">فرص العمل</p>
-      <h1 className="mt-2 text-3xl font-bold">فرص مهنية حقيقية</h1>
+      <ListPageHeader eyebrow="فرص العمل" title="فرص مهنية حقيقية" subtitle="ابحث عن فرص عمل حقيقية من شركات ومهنيين يبحثون عن مهاراتك." />
 
-      <form method="get" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" role="search">
-        <label className="grid gap-1 text-sm font-medium lg:col-span-2">
+      <form method="get" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-12" role="search">
+        <label className="grid gap-1 text-sm font-medium sm:col-span-2 lg:col-span-4">
           بحث
           <input name="q" defaultValue={params.q} placeholder="عنوان الفرصة أو كلمة من الوصف" className={inputClasses} />
         </label>
-        <label className="grid gap-1 text-sm font-medium">
+        <label className="grid gap-1 text-sm font-medium lg:col-span-2">
           نوع الفرصة
           <select name="type" defaultValue={params.jobType} className={inputClasses}>
             <option value="">كل الأنواع</option>
             {jobTypes.map((type) => <option key={type} value={type}>{jobTypeLabels[type]}</option>)}
           </select>
         </label>
-        <label className="grid gap-1 text-sm font-medium">
+        <label className="grid gap-1 text-sm font-medium lg:col-span-2">
           نمط العمل
           <select name="mode" defaultValue={params.workMode} className={inputClasses}>
             <option value="">كل الأنماط</option>
             {workModes.map((mode) => <option key={mode} value={mode}>{workModeLabels[mode]}</option>)}
           </select>
         </label>
-        <label className="grid gap-1 text-sm font-medium">
+        <label className="grid gap-1 text-sm font-medium lg:col-span-2">
           الموقع
           <input name="location" defaultValue={params.location} placeholder="القاهرة" className={inputClasses} />
         </label>
-        <div className="flex items-end gap-3">
+        <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-2">
           <button type="submit" className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90">بحث</button>
           {hasFilters && <Link href="/opportunities" className="py-2.5 text-sm font-semibold text-primary hover:underline">مسح الفلاتر</Link>}
         </div>
@@ -136,9 +137,11 @@ export default async function OpportunitiesPage({
           })}
         </ul>
       ) : (
-        <p className="mt-4 text-gray-500">
-          {hasFilters ? "لا توجد فرص مطابقة لبحثك. جرّب تعديل الفلاتر." : "لا توجد فرص مفتوحة بعد. عد قريباً أو انشر فرصة من صفحة الإنشاء."}
-        </p>
+        hasFilters ? (
+          <EmptyState title="لا توجد فرص مطابقة" description="جرّب تعديل البحث أو إزالة بعض الفلاتر." ctaHref="/opportunities" ctaLabel="مسح الفلاتر" ctaVariant="secondary" />
+        ) : (
+          <EmptyState title="لا توجد فرص مفتوحة بعد" description="عد قريباً، أو انشر أول فرصة ليصل إليها المحترفون." ctaHref="/create/job" ctaLabel="انشر فرصة" />
+        )
       )}
     </main>
   );

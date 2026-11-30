@@ -10,6 +10,8 @@ import {
   splitVisibleSkills,
   type DiscoverParams,
 } from "@/lib/discover";
+import EmptyState from "@/components/EmptyState";
+import ListPageHeader from "@/components/ListPageHeader";
 
 export const metadata = { title: "اكتشف المحترفين" };
 export const dynamic = "force-dynamic";
@@ -207,13 +209,10 @@ export default async function DiscoverPage({
 
     return (
       <section dir="rtl" className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-        <h1 className="text-3xl font-bold">اكتشف المحترفين</h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-300">
-          ابحث عن أصحاب المهارات والشركات وتصفح ملفاتهم المهنية.
-        </p>
+        <ListPageHeader eyebrow="اكتشف" title="اكتشف المحترفين" subtitle="ابحث عن أصحاب المهارات والشركات وتصفح ملفاتهم المهنية." />
 
-        <form method="get" action="/discover" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="lg:col-span-2">
+        <form method="get" action="/discover" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="sm:col-span-2 lg:col-span-3">
             <label htmlFor="discover-q" className="mb-1.5 block text-sm font-medium">
               البحث
             </label>
@@ -226,7 +225,7 @@ export default async function DiscoverPage({
               className={inputClasses}
             />
           </div>
-          <div>
+          <div className="lg:col-span-2">
             <label htmlFor="discover-skill" className="mb-1.5 block text-sm font-medium">
               المهارة
             </label>
@@ -239,7 +238,7 @@ export default async function DiscoverPage({
               ))}
             </select>
           </div>
-          <div>
+          <div className="lg:col-span-2">
             <label htmlFor="discover-location" className="mb-1.5 block text-sm font-medium">
               الموقع
             </label>
@@ -252,7 +251,7 @@ export default async function DiscoverPage({
               className={inputClasses}
             />
           </div>
-          <div>
+          <div className="lg:col-span-2">
             <label htmlFor="discover-availability" className="mb-1.5 block text-sm font-medium">
               حالة التوفر
             </label>
@@ -268,7 +267,7 @@ export default async function DiscoverPage({
               <option value="unavailable">غير متاح</option>
             </select>
           </div>
-          <div>
+          <div className="lg:col-span-2">
             <label htmlFor="discover-account-type" className="mb-1.5 block text-sm font-medium">
               نوع الحساب
             </label>
@@ -283,7 +282,7 @@ export default async function DiscoverPage({
               <option value="company">شركة</option>
             </select>
           </div>
-          <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-5">
+          <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-1 lg:flex-col lg:items-stretch lg:justify-end">
             <button
               type="submit"
               className={`rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white ${focusClasses}`}
@@ -341,31 +340,9 @@ export default async function DiscoverPage({
         </p>
 
         {publishedCount === 0 ? (
-          <div className="mt-8 rounded-2xl border border-gray-200 p-8 text-center dark:border-gray-800">
-            <p className="font-semibold">لا توجد ملفات منشورة بعد</p>
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-              أكمل ملفك المهني واختر اسم مستخدم ليظهر ملفك هنا.
-            </p>
-            <Link
-              href="/profile"
-              className={`mt-5 inline-block rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white ${focusClasses}`}
-            >
-              أكمل ملفك المهني
-            </Link>
-          </div>
+          <EmptyState title="لا توجد ملفات منشورة بعد" description="أكمل ملفك المهني واختر اسم مستخدم ليظهر ملفك هنا." ctaHref="/profile" ctaLabel="أكمل ملفك المهني" />
         ) : profiles.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-gray-200 p-8 text-center dark:border-gray-800">
-            <p className="font-semibold">لا توجد نتائج مطابقة</p>
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-              جرّب تعديل البحث أو إزالة بعض الفلاتر.
-            </p>
-            <Link
-              href="/discover"
-              className={`mt-5 inline-block rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold dark:border-gray-700 ${focusClasses}`}
-            >
-              مسح كل الفلاتر
-            </Link>
-          </div>
+          <EmptyState title="لا توجد نتائج مطابقة" description="جرّب تعديل البحث أو إزالة بعض الفلاتر." ctaHref="/discover" ctaLabel="مسح كل الفلاتر" ctaVariant="secondary" />
         ) : (
           <>
             <ul className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -466,18 +443,7 @@ export default async function DiscoverPage({
     return (
       <section dir="rtl" className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <h1 className="text-3xl font-bold">اكتشف المحترفين</h1>
-        <div className="mt-8 rounded-2xl border border-gray-200 p-8 text-center dark:border-gray-800">
-          <p className="font-semibold">حدث خطأ أثناء تحميل النتائج</p>
-          <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-            تحقق من اتصالك ثم حاول مرة أخرى.
-          </p>
-          <Link
-            href={buildDiscoverHref(params)}
-            className={`mt-5 inline-block rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white ${focusClasses}`}
-          >
-            إعادة المحاولة
-          </Link>
-        </div>
+        <EmptyState title="حدث خطأ أثناء تحميل النتائج" description="تحقق من اتصالك ثم حاول مرة أخرى." ctaHref={buildDiscoverHref(params)} ctaLabel="إعادة المحاولة" />
       </section>
     );
   }
