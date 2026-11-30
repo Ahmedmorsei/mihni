@@ -51,7 +51,10 @@
     "availableLoading": "Loading available professionals…",
     "availableEmpty": "No professionals are available right now. Try Discover to browse all published profiles.",
     "postsLabel": "Professional posts",
-    "postsTitle": "Latest posts"
+    "postsTitle": "Latest posts",
+    "jobsLabel": "Open opportunities",
+    "jobsTitle": "Latest opportunities",
+    "jobsViewAll": "View all opportunities"
   },
   "theme": {
     "toggleLabel": "Toggle dark mode",
