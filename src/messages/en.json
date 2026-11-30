@@ -11,7 +11,8 @@
     "logout": "Log out",
     "label": "Main navigation",
     "menu": "Menu",
-    "close": "Close"
+    "close": "Close",
+    "create": "Create"
   },
   "footer": {
     "tagline": "Work. Verified. Trusted."
@@ -48,7 +49,9 @@
     "availableTitle": "Professionals available for work",
     "availableViewAll": "View all in Discover",
     "availableLoading": "Loading available professionals…",
-    "availableEmpty": "No professionals are available right now. Try Discover to browse all published profiles."
+    "availableEmpty": "No professionals are available right now. Try Discover to browse all published profiles.",
+    "postsLabel": "Professional posts",
+    "postsTitle": "Latest posts"
   },
   "theme": {
     "toggleLabel": "Toggle dark mode",
