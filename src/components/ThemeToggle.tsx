@@ -18,11 +18,9 @@ function getInitialTheme(): boolean {
     // localStorage can be unavailable (privacy mode, SSR, etc.) - ignore.
   }
 
-  if (typeof window.matchMedia === "function") {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  }
-
-  return false;
+  // Electric Social is dark-first: without a stored choice, default to
+  // dark so this matches the pre-hydration theme script in the layout.
+  return true;
 }
 
 export default function ThemeToggle() {
