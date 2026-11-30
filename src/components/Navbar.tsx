@@ -24,8 +24,8 @@ export default function Navbar() {
   useEffect(() => setMenuOpen(false), [pathname]);
 
   const links = user
-    ? [[t("navbar.home"), "/"], [t("navbar.discover"), "/discover"], [t("navbar.opportunities"), "/opportunities"], [t("navbar.create"), "/create"], [t("navbar.messages"), "/messages"], [t("navbar.myWork"), "/dashboard"], [t("navbar.profile"), "/profile"]]
-    : [[t("navbar.home"), "/"], [t("navbar.discover"), "/discover"], [t("navbar.opportunities"), "/opportunities"], [t("navbar.how"), "/#how-it-works"]];
+    ? [[t("navbar.home"), "/"], [t("navbar.discover"), "/discover"], [t("navbar.opportunities"), "/opportunities"], [t("navbar.services"), "/services"], [t("navbar.requests"), "/requests"], [t("navbar.create"), "/create"], [t("navbar.messages"), "/messages"], [t("navbar.myWork"), "/dashboard"], [t("navbar.profile"), "/profile"]]
+    : [[t("navbar.home"), "/"], [t("navbar.discover"), "/discover"], [t("navbar.opportunities"), "/opportunities"], [t("navbar.services"), "/services"], [t("navbar.requests"), "/requests"], [t("navbar.how"), "/#how-it-works"]];
 
   const logout = async () => {
     await supabase.auth.signOut();
