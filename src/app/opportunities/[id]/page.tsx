@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { jobTypeLabels, workModeLabels, type JobRow } from "@/lib/jobs";
 import JobOwnerControls from "@/components/JobOwnerControls";
+import StartConversationButton from "@/components/StartConversationButton";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,10 @@ export default async function JobDetailPage({ params }: { params: { id: string }
               </span>
             </Link>
           </section>
+
+          <div className="mt-6">
+            <StartConversationButton otherUserId={row.poster_id} />
+          </div>
 
           <JobOwnerControls jobId={row.id} posterId={row.poster_id} status={row.status} />
         </div>
