@@ -13,7 +13,9 @@
     "menu": "القائمة",
     "close": "إغلاق",
     "create": "إنشاء",
-    "messages": "الرسائل"
+    "messages": "الرسائل",
+    "services": "الخدمات",
+    "requests": "الطلبات"
   },
   "footer": {
     "tagline": "سوق الشغل الحقيقي.. بثقة."
