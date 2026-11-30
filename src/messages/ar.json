@@ -51,7 +51,10 @@
     "availableLoading": "جارٍ تحميل المهنيين المتاحين…",
     "availableEmpty": "لا يوجد مهنيون متاحون الآن. جرّب اكتشف لتصفح كل الملفات المنشورة.",
     "postsLabel": "منشورات مهنية",
-    "postsTitle": "أحدث المنشورات"
+    "postsTitle": "أحدث المنشورات",
+    "jobsLabel": "فرص مفتوحة",
+    "jobsTitle": "أحدث الفرص",
+    "jobsViewAll": "عرض كل الفرص"
   },
   "theme": {
     "toggleLabel": "تغيير المظهر الداكن",
