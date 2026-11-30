@@ -133,6 +133,92 @@ function AvailableProfessionals() {
   );
 }
 
+
+type LatestPost = {
+  id: string;
+  body: string;
+  created_at: string;
+  authorName: string;
+  authorUsername: string;
+  authorAvatar: string | null;
+};
+
+function LatestPosts() {
+  const { t, locale } = useLanguage();
+  const [posts, setPosts] = useState<LatestPost[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("posts")
+          .select("id,author_id,body,created_at")
+          .order("created_at", { ascending: false })
+          .limit(6);
+        if (error) throw error;
+        const rows = data ?? [];
+        if (!rows.length) return;
+        const authorIds = Array.from(new Set(rows.map((row) => row.author_id)));
+        const { data: authors, error: authorsError } = await supabase
+          .from("profiles")
+          .select("id,full_name,username,avatar_url")
+          .in("id", authorIds)
+          .not("username", "is", null);
+        if (authorsError) throw authorsError;
+        const byId = new Map((authors ?? []).map((a) => [a.id, a]));
+        const mapped = rows.flatMap((row) => {
+          const author = byId.get(row.author_id);
+          if (!author?.username) return [];
+          return [{
+            id: row.id,
+            body: row.body,
+            created_at: row.created_at,
+            authorName: author.full_name || author.username,
+            authorUsername: author.username,
+            authorAvatar: author.avatar_url,
+          }];
+        });
+        if (!cancelled) setPosts(mapped);
+      } catch {
+        // Posts are optional on the landing page; stay hidden on failure.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  if (!posts.length) return null;
+
+  return (
+    <section className="px-4 py-16 sm:py-20">
+      <div className="mx-auto max-w-6xl">
+        <p className="text-sm font-semibold text-primary">{t("home.postsLabel")}</p>
+        <h2 className="mt-2 text-3xl font-bold">{t("home.postsTitle")}</h2>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post) => (
+            <li key={post.id} className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-night-raised">
+              <Link href={`/pro/${post.authorUsername}`} className="flex items-center gap-3">
+                {post.authorAvatar ? (
+                  <Image src={post.authorAvatar} alt="" width={40} height={40} unoptimized className="h-10 w-10 rounded-full object-cover" />
+                ) : (
+                  <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-night">م</span>
+                )}
+                <span className="min-w-0">
+                  <span className="block truncate font-bold">{post.authorName}</span>
+                  <time dateTime={post.created_at} className="block text-xs text-gray-500">
+                    {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(post.created_at))}
+                  </time>
+                </span>
+              </Link>
+              <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-gray-600 dark:text-gray-300">{post.body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export default function HomePage() {
   const { t, locale } = useLanguage();
   const steps = [1, 2, 3];
@@ -157,6 +243,8 @@ export default function HomePage() {
       </section>
 
       <AvailableProfessionals />
+
+      <LatestPosts />
 
       <section id="how-it-works" className="px-4 py-16 sm:py-20">
         <div className="mx-auto max-w-6xl">
