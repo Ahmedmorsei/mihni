@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { availabilityStatusSchema } from "@/lib/profileIdentity";
 import type { PostRow } from "@/lib/posts";
 import DeletePostButton from "@/components/DeletePostButton";
+import StartConversationButton from "@/components/StartConversationButton";
 
 export const dynamic = "force-dynamic";
 
@@ -174,7 +175,8 @@ export default async function PublicProfessionalProfile({
             </section>
           )}
 
-          <div className="mt-10 border-t border-gray-200 pt-7 dark:border-gray-800">
+          <div className="mt-10 flex flex-wrap gap-3 border-t border-gray-200 pt-7 dark:border-gray-800">
+            <StartConversationButton otherUserId={profile.id} />
             <Link href="/discover" className="inline-block rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700">
               اكتشف المزيد من المهنيين
             </Link>
