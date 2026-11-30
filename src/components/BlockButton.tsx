@@ -1,0 +1,59 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
+
+// Block/unblock toggle for a published profile. Hidden for signed-out
+// visitors and on your own profile. Blocking stops messages and
+// reviews in both directions (enforced by RLS).
+export default function BlockButton({ otherUserId }: { otherUserId: string }) {
+  const [me, setMe] = useState<string | null | undefined>(undefined);
+  const [blocked, setBlocked] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!active) return;
+      const id = data.user?.id ?? null;
+      setMe(id);
+      if (!id || id === otherUserId) return;
+      const { data: row } = await supabase
+        .from("blocks")
+        .select("blocked_id")
+        .eq("blocker_id", id)
+        .eq("blocked_id", otherUserId)
+        .maybeSingle();
+      if (active) setBlocked(Boolean(row));
+    });
+    return () => { active = false; };
+  }, [otherUserId]);
+
+  if (me === undefined || me === null || me === otherUserId || blocked === null) return null;
+
+  async function toggle() {
+    if (!me) return;
+    setBusy(true);
+    setError(null);
+    const { error: writeError } = blocked
+      ? await supabase.from("blocks").delete().eq("blocker_id", me).eq("blocked_id", otherUserId)
+      : await supabase.from("blocks").insert({ blocker_id: me, blocked_id: otherUserId });
+    setBusy(false);
+    if (writeError) {
+      setError("تعذر تنفيذ الإجراء حالياً.");
+      return;
+    }
+    setBlocked(!blocked);
+  }
+
+  return (
+    <span className="inline-flex flex-col gap-1">
+      <button type="button" onClick={toggle} disabled={busy} className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold hover:border-coral hover:text-coral disabled:opacity-60 dark:border-gray-700">
+        {busy ? "جارٍ التنفيذ…" : blocked ? "إلغاء الحظر" : "حظر"}
+      </button>
+      {blocked && <span className="text-xs text-gray-500">هذا المهني محظور: لا رسائل ولا تقييمات بينكما.</span>}
+      {error && <span role="alert" className="text-sm text-coral">{error}</span>}
+    </span>
+  );
+}
