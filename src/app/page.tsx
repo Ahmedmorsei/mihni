@@ -219,6 +219,61 @@ function LatestPosts() {
   );
 }
 
+
+type LatestJob = { id: string; title: string; job_type: string; work_mode: string; location: string | null; created_at: string };
+
+function LatestJobs() {
+  const { t, locale } = useLanguage();
+  const [jobs, setJobs] = useState<LatestJob[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from("jobs")
+          .select("id,title,job_type,work_mode,location,created_at")
+          .eq("status", "open")
+          .order("created_at", { ascending: false })
+          .limit(3);
+        if (error) throw error;
+        if (!cancelled) setJobs((data ?? []) as LatestJob[]);
+      } catch {
+        // Opportunities are optional on the landing page; stay hidden.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  if (!jobs.length) return null;
+
+  return (
+    <section className="px-4 py-16 sm:py-20">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold text-primary">{t("home.jobsLabel")}</p>
+            <h2 className="mt-2 text-3xl font-bold">{t("home.jobsTitle")}</h2>
+          </div>
+          <Link href="/opportunities" className="text-sm font-semibold text-primary hover:underline">{t("home.jobsViewAll")}</Link>
+        </div>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {jobs.map((job) => (
+            <li key={job.id}>
+              <Link href={`/opportunities/${job.id}`} className="block h-full rounded-2xl border border-gray-200 bg-white p-5 transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800 dark:bg-night-raised">
+                <span className="block font-bold">{job.title}</span>
+                <span className="mt-2 block text-sm text-gray-500">
+                  {[job.location, new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(job.created_at))].filter(Boolean).join(" · ")}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export default function HomePage() {
   const { t, locale } = useLanguage();
   const steps = [1, 2, 3];
@@ -245,6 +300,8 @@ export default function HomePage() {
       <AvailableProfessionals />
 
       <LatestPosts />
+
+      <LatestJobs />
 
       <section id="how-it-works" className="px-4 py-16 sm:py-20">
         <div className="mx-auto max-w-6xl">
