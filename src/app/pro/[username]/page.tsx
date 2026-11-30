@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { availabilityStatusSchema } from "@/lib/profileIdentity";
+import type { PostRow } from "@/lib/posts";
+import DeletePostButton from "@/components/DeletePostButton";
 
 export const dynamic = "force-dynamic";
 
@@ -76,6 +78,18 @@ export default async function PublicProfessionalProfile({
     skills = (data ?? []) as PublicSkill[];
   }
 
+
+  // Posts are optional content: until the posts table exists (migration
+  // applied), the query fails and the section simply stays hidden.
+  let posts: PostRow[] = [];
+  const { data: postRows, error: postsError } = await supabase
+    .from("posts")
+    .select("id,author_id,body,created_at")
+    .eq("author_id", profile.id)
+    .order("created_at", { ascending: false })
+    .limit(10);
+  if (!postsError) posts = (postRows ?? []) as PostRow[];
+
   // Only verified availability values render an indicator; missing or
   // unknown values hide it instead of defaulting to "unavailable".
   const availability = availabilityStatusSchema.safeParse(profile.availability_status);
@@ -139,6 +153,26 @@ export default async function PublicProfessionalProfile({
               </div>
             ) : <p className="mt-3 text-sm text-gray-500">لم تتم إضافة مهارات بعد.</p>}
           </section>
+
+
+          {posts.length > 0 && (
+            <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
+              <h2 className="text-base font-bold">المنشورات</h2>
+              <ul className="mt-4 space-y-4">
+                {posts.map((post) => (
+                  <li key={post.id} className="rounded-xl bg-gray-50 p-4 dark:bg-night">
+                    <p className="whitespace-pre-wrap text-sm leading-8 text-gray-700 dark:text-gray-200">{post.body}</p>
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <time dateTime={post.created_at} className="text-xs text-gray-500">
+                        {new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium" }).format(new Date(post.created_at))}
+                      </time>
+                      <DeletePostButton postId={post.id} authorId={post.author_id} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <div className="mt-10 border-t border-gray-200 pt-7 dark:border-gray-800">
             <Link href="/discover" className="inline-block rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700">
