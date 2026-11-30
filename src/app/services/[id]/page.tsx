@@ -78,7 +78,7 @@ export default async function ServicesDetailPage({ params }: { params: { id: str
             </div>
           </section>
 
-          <ListingOwnerControls table="services" listingId={row.id} ownerId={row.provider_id} status={row.status} />
+          <ListingOwnerControls table="services" listingId={row.id} ownerId={row.provider_id} status={row.status} listHref="/services" closeLabel="إغلاق الخدمة" />
         </div>
       </article>
     </main>
