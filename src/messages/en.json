@@ -13,7 +13,9 @@
     "menu": "Menu",
     "close": "Close",
     "create": "Create",
-    "messages": "Messages"
+    "messages": "Messages",
+    "services": "Services",
+    "requests": "Requests"
   },
   "footer": {
     "tagline": "Work. Verified. Trusted."
