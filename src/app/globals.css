@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 body {
-  @apply bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100;
+  @apply bg-white text-gray-900 dark:bg-night dark:text-gray-100;
   font-family: Arial, "Noto Sans Arabic", sans-serif;
 }
 
@@ -16,6 +16,6 @@ body {
 }
 
 *:focus-visible {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid #2e6bff;
   outline-offset: 2px;
 }
