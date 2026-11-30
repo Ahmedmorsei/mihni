@@ -43,7 +43,12 @@
     "trustDescription": "Mihni is built around professional identity, work shared by its creators, and a reputation that grows over time. We are starting with professional profiles and will add trust and verification tools in future phases.",
     "ctaTitle": "Ready to get started?",
     "ctaDescription": "Create your professional profile and take your first step with Mihni.",
-    "ctaButton": "Get started"
+    "ctaButton": "Get started",
+    "availableLabel": "Available now",
+    "availableTitle": "Professionals available for work",
+    "availableViewAll": "View all in Discover",
+    "availableLoading": "Loading available professionals…",
+    "availableEmpty": "No professionals are available right now. Try Discover to browse all published profiles."
   },
   "theme": {
     "toggleLabel": "Toggle dark mode",
