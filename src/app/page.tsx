@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { supabase } from "@/lib/supabaseClient";
-import { splitSkills } from "@/lib/discover";
+import { splitVisibleSkills } from "@/lib/discover";
 
 type AvailableProfile = {
   id: string;
@@ -93,7 +93,7 @@ function AvailableProfessionals() {
         ) : (
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {profiles.map((profile) => {
-              const { visible, remaining } = splitSkills(profile.skills);
+              const { visible, remaining } = splitVisibleSkills(profile.skills);
               return (
                 <li key={profile.id}>
                   <Link
