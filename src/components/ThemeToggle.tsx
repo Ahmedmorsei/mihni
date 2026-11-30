@@ -42,7 +42,7 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={() => setDark((prev) => !prev)}
-      className="text-sm px-3 py-1 rounded border border-gray-300 dark:border-gray-700"
+      className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700"
       aria-label={t("theme.toggleLabel")}
     >
       {dark ? t("theme.light") : t("theme.dark")}

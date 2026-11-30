@@ -11,7 +11,7 @@ export default function LanguageSwitcher() {
       value={locale}
       onChange={(event) => setLocale(event.target.value as Locale)}
       aria-label={t("language.label")}
-      className="w-[100px] shrink-0 rounded border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+      className="h-9 w-[100px] shrink-0 rounded-lg border border-gray-300 bg-white px-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
     >
       {locales.map((code) => (
         <option key={code} value={code}>

@@ -24,9 +24,30 @@ export default function Navbar() {
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
-  const links = user
-    ? [[t("navbar.home"), "/"], [t("navbar.discover"), "/discover"], [t("navbar.opportunities"), "/opportunities"], [t("navbar.services"), "/services"], [t("navbar.requests"), "/requests"], [t("navbar.create"), "/create"], [t("navbar.messages"), "/messages"], [t("navbar.myWork"), "/dashboard"], [t("navbar.profile"), "/profile"]]
-    : [[t("navbar.home"), "/"], [t("navbar.discover"), "/discover"], [t("navbar.opportunities"), "/opportunities"], [t("navbar.services"), "/services"], [t("navbar.requests"), "/requests"], [t("navbar.how"), "/#how-it-works"]];
+  // Signed-in primary navigation follows the five product destinations
+  // (Home, Discover, Create, Messages, Profile). Listing surfaces and the
+  // dashboard workspace stay reachable from the mobile menu and footer so
+  // the desktop bar stays uncrowded and Dashboard does not compete as a
+  // primary destination.
+  const primaryLinks = user
+    ? [[t("navbar.home"), "/"], [t("navbar.discover"), "/discover"], [t("navbar.create"), "/create"], [t("navbar.messages"), "/messages"], [t("navbar.profile"), "/profile"]]
+    : [[t("navbar.home"), "/"], [t("navbar.discover"), "/discover"], [t("navbar.opportunities"), "/opportunities"], [t("navbar.services"), "/services"], [t("navbar.requests"), "/requests"]];
+  const secondaryLinks = user
+    ? [[t("navbar.opportunities"), "/opportunities"], [t("navbar.services"), "/services"], [t("navbar.requests"), "/requests"], [t("navbar.myWork"), "/dashboard"]]
+    : [];
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
+  const linkClasses = (href: string) =>
+    `whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium hover:text-primary ${
+      isActive(href) ? "font-semibold text-primary" : "text-gray-700 dark:text-gray-200"
+    }`;
+
+  const mobileLinkClasses = (href: string) =>
+    `flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 py-3 text-sm font-medium hover:bg-gray-100 hover:text-primary dark:hover:bg-night-raised ${
+      isActive(href) ? "font-semibold text-primary" : "text-gray-700 dark:text-gray-200"
+    }`;
 
   const logout = async () => {
     await supabase.auth.signOut();
@@ -35,24 +56,57 @@ export default function Navbar() {
 
   return (
     <header dir={locale === "ar" ? "rtl" : "ltr"} className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 dark:border-gray-800 dark:bg-night/95">
-      <nav aria-label={t("navbar.label")} className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="shrink-0 text-xl font-extrabold tracking-tight text-gray-950 dark:text-white">
+      <nav aria-label={t("navbar.label")} className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+        <Link href="/" className="shrink-0 whitespace-nowrap text-xl font-extrabold tracking-tight text-gray-950 dark:text-white">
           <span className="text-primary">مِهني</span><span className="ms-2 text-xs font-medium text-gray-500">mihni.work</span>
         </Link>
-        <button type="button" aria-expanded={menuOpen} aria-controls="site-navigation" onClick={() => setMenuOpen((open) => !open)} className="rounded-md border border-gray-300 px-3 py-2 text-sm sm:hidden">
+        <button type="button" aria-expanded={menuOpen} aria-controls="site-navigation" onClick={() => setMenuOpen((open) => !open)} className="min-h-11 min-w-11 shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 lg:hidden">
           {menuOpen ? t("navbar.close") : t("navbar.menu")}
         </button>
-        <div id="site-navigation" className={`${menuOpen ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 border-b border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-night sm:static sm:flex sm:flex-row sm:items-center sm:gap-5 sm:border-0 sm:bg-transparent sm:p-0 dark:sm:bg-transparent`}>
-          {links.map(([label, href]) => <Link key={href} href={href} className="rounded px-2 py-2 text-sm font-medium text-gray-700 hover:text-primary dark:text-gray-200">{label}</Link>)}
+        <div className="hidden items-center gap-1 lg:flex xl:gap-2">
+          {primaryLinks.map(([label, href]) => (
+            <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={linkClasses(href)}>{label}</Link>
+          ))}
           {user && <NotificationBell />}
-          {user ? <button type="button" onClick={logout} className="rounded px-2 py-2 text-start text-sm font-medium text-gray-500 hover:text-primary">{t("navbar.logout")}</button> : <>
-            <Link href="/login" className="rounded px-2 py-2 text-sm font-medium text-gray-700 hover:text-primary dark:text-gray-200">{t("navbar.login")}</Link>
-            <Link href="/signup" className="rounded-lg bg-primary px-4 py-2 text-center text-sm font-semibold text-white hover:bg-primary/90">{t("navbar.start")}</Link>
-          </>}
+          {user ? (
+            <button type="button" onClick={logout} className="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium text-gray-500 hover:text-primary">{t("navbar.logout")}</button>
+          ) : (
+            <>
+              <Link href="/login" className={linkClasses("/login")}>{t("navbar.login")}</Link>
+              <Link href="/signup" className="whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-center text-sm font-semibold text-white hover:bg-primary/90">{t("navbar.start")}</Link>
+            </>
+          )}
+          <div className="ms-1 flex shrink-0 items-center gap-2">
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
+        </div>
+      </nav>
+      <div id="site-navigation" className={`${menuOpen ? "flex" : "hidden"} flex-col gap-1 border-t border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-night lg:hidden`}>
+        {primaryLinks.map(([label, href]) => (
+          <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={mobileLinkClasses(href)}>{label}</Link>
+        ))}
+        {secondaryLinks.length > 0 && (
+          <div className="mt-2 border-t border-gray-200 pt-2 dark:border-gray-800">
+            {secondaryLinks.map(([label, href]) => (
+              <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={mobileLinkClasses(href)}>{label}</Link>
+            ))}
+          </div>
+        )}
+        {user && <NotificationBell />}
+        {user ? (
+          <button type="button" onClick={logout} className="flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 py-3 text-start text-sm font-medium text-gray-500 hover:text-primary">{t("navbar.logout")}</button>
+        ) : (
+          <>
+            <Link href="/login" className={mobileLinkClasses("/login")}>{t("navbar.login")}</Link>
+            <Link href="/signup" className="flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg bg-primary px-4 py-3 text-center text-sm font-semibold text-white hover:bg-primary/90">{t("navbar.start")}</Link>
+          </>
+        )}
+        <div className="mt-2 flex items-center gap-2 border-t border-gray-200 pt-3 dark:border-gray-800">
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
-      </nav>
+      </div>
     </header>
   );
 }

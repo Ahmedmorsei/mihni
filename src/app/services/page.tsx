@@ -3,6 +3,8 @@ import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import { escapeIlikeTerm } from "@/lib/discover";
 import { categoryLabels, listingCategories, parseListingParams, type ServiceRow } from "@/lib/market";
+import EmptyState from "@/components/EmptyState";
+import ListPageHeader from "@/components/ListPageHeader";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "الخدمات" };
@@ -57,22 +59,21 @@ export default async function ServicesPage({
 
   return (
     <main dir="rtl" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="text-sm font-semibold text-primary">الخدمات</p>
-      <h1 className="mt-2 text-3xl font-bold">خدمات مهنية</h1>
+      <ListPageHeader eyebrow="الخدمات" title="خدمات مهنية" subtitle="ابحث عن مقدم خدمة يناسب احتياجك، أو اعرض خدمتك للمهنيين والعملاء." />
 
-      <form method="get" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="search">
-        <label className="grid gap-1 text-sm font-medium lg:col-span-2">
+      <form method="get" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-12" role="search">
+        <label className="grid gap-1 text-sm font-medium sm:col-span-2 lg:col-span-6">
           بحث
           <input name="q" defaultValue={params.q} placeholder="عنوان أو كلمة من الوصف" className={inputClasses} />
         </label>
-        <label className="grid gap-1 text-sm font-medium">
+        <label className="grid gap-1 text-sm font-medium lg:col-span-3">
           التصنيف
           <select name="category" defaultValue={params.category} className={inputClasses}>
             <option value="">كل التصنيفات</option>
             {listingCategories.map((category) => <option key={category} value={category}>{categoryLabels[category]}</option>)}
           </select>
         </label>
-        <div className="flex items-end gap-3">
+        <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-3">
           <button type="submit" className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90">بحث</button>
           {hasFilters && <Link href="/services" className="py-2.5 text-sm font-semibold text-primary hover:underline">مسح الفلاتر</Link>}
         </div>
@@ -113,9 +114,11 @@ export default async function ServicesPage({
           })}
         </ul>
       ) : (
-        <p className="mt-4 text-gray-500">
-          {hasFilters ? "لا توجد نتائج مطابقة لبحثك. جرّب تعديل الفلاتر." : "لا توجد خدمات متاحة بعد. عد قريباً أو اعرض خدمتك من صفحة الإنشاء."}
-        </p>
+        hasFilters ? (
+          <EmptyState title="لا توجد نتائج مطابقة" description="جرّب تعديل البحث أو إزالة بعض الفلاتر." ctaHref="/services" ctaLabel="مسح الفلاتر" ctaVariant="secondary" />
+        ) : (
+          <EmptyState title="لا توجد خدمات متاحة بعد" description="عد قريباً، أو اعرض خدمتك لتكون أول خدمة هنا." ctaHref="/create/service" ctaLabel="اعرض خدمتك" />
+        )
       )}
     </main>
   );
