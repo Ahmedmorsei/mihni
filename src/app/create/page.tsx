@@ -67,6 +67,10 @@ export default function CreatePage() {
     <div dir="rtl" className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
       <p className="text-sm font-semibold text-primary">إنشاء</p>
       <h1 className="mt-2 text-3xl font-bold">شارك منشوراً مهنياً</h1>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <span className="rounded-xl border-2 border-primary bg-primary/5 p-4 font-semibold">منشور مهني<span className="mt-1 block text-sm font-normal text-gray-500">شارك خبرة أو عملاً أنجزته</span></span>
+        <Link href="/create/job" className="rounded-xl border border-gray-200 p-4 font-semibold transition hover:border-primary dark:border-gray-800">فرصة عمل<span className="mt-1 block text-sm font-normal text-gray-500">انشر فرصة وابحث عن محترف</span></Link>
+      </div>
       {username ? (
         <form onSubmit={submit} className="mt-8">
           <label htmlFor="post-body" className="text-sm font-semibold">نص المنشور</label>

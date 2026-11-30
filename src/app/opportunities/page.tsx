@@ -1,7 +1,145 @@
-import ComingSoon from "@/components/ComingSoon";
+import Image from "next/image";
+import Link from "next/link";
+import { createClient } from "@supabase/supabase-js";
+import { escapeIlikeTerm } from "@/lib/discover";
+import {
+  jobTypeLabels,
+  jobTypes,
+  parseJobParams,
+  workModeLabels,
+  workModes,
+  type JobRow,
+} from "@/lib/jobs";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "فرص العمل" };
 
-export default function OpportunitiesPage() {
-  return <ComingSoon title="فرص العمل" description="نعمل على إعداد مساحة لاكتشاف فرص العمل والتعاون المهني. ستتوفر قريباً." />;
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseKey =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+const supabase = createClient(supabaseUrl, supabaseKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
+
+type Poster = { id: string; full_name: string | null; username: string; avatar_url: string | null };
+
+export default async function OpportunitiesPage({
+  searchParams,
+}: {
+  searchParams: Record<string, string | string[] | undefined>;
+}) {
+  const params = parseJobParams(searchParams);
+  const hasFilters = Boolean(params.q || params.jobType || params.workMode || params.location);
+
+  let query = supabase
+    .from("jobs")
+    .select("id,poster_id,title,description,job_type,work_mode,location,status,created_at")
+    .eq("status", "open")
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: true })
+    .limit(50);
+  if (params.q) {
+    const term = escapeIlikeTerm(params.q);
+    query = query.or(`title.ilike."%${term}%",description.ilike."%${term}%"`);
+  }
+  if (params.jobType) query = query.eq("job_type", params.jobType);
+  if (params.workMode) query = query.eq("work_mode", params.workMode);
+  if (params.location) query = query.ilike("location", `%${escapeIlikeTerm(params.location)}%`);
+
+  const { data, error } = await query;
+  // Until the jobs migration is applied the table is missing; treat that
+  // as "no opportunities yet" instead of an error page.
+  const jobs = (error ? [] : (data ?? [])) as JobRow[];
+
+  const posters = new Map<string, Poster>();
+  if (jobs.length) {
+    const { data: rows } = await supabase
+      .from("profiles")
+      .select("id,full_name,username,avatar_url")
+      .in("id", Array.from(new Set(jobs.map((job) => job.poster_id))))
+      .not("username", "is", null);
+    for (const row of (rows ?? []) as Poster[]) posters.set(row.id, row);
+  }
+  const visibleJobs = jobs.filter((job) => posters.has(job.poster_id));
+
+  const inputClasses = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700 dark:bg-night-raised";
+
+  return (
+    <main dir="rtl" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <p className="text-sm font-semibold text-primary">فرص العمل</p>
+      <h1 className="mt-2 text-3xl font-bold">فرص مهنية حقيقية</h1>
+
+      <form method="get" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" role="search">
+        <label className="grid gap-1 text-sm font-medium lg:col-span-2">
+          بحث
+          <input name="q" defaultValue={params.q} placeholder="عنوان الفرصة أو كلمة من الوصف" className={inputClasses} />
+        </label>
+        <label className="grid gap-1 text-sm font-medium">
+          نوع الفرصة
+          <select name="type" defaultValue={params.jobType} className={inputClasses}>
+            <option value="">كل الأنواع</option>
+            {jobTypes.map((type) => <option key={type} value={type}>{jobTypeLabels[type]}</option>)}
+          </select>
+        </label>
+        <label className="grid gap-1 text-sm font-medium">
+          نمط العمل
+          <select name="mode" defaultValue={params.workMode} className={inputClasses}>
+            <option value="">كل الأنماط</option>
+            {workModes.map((mode) => <option key={mode} value={mode}>{workModeLabels[mode]}</option>)}
+          </select>
+        </label>
+        <label className="grid gap-1 text-sm font-medium">
+          الموقع
+          <input name="location" defaultValue={params.location} placeholder="القاهرة" className={inputClasses} />
+        </label>
+        <div className="flex items-end gap-3">
+          <button type="submit" className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90">بحث</button>
+          {hasFilters && <Link href="/opportunities" className="py-2.5 text-sm font-semibold text-primary hover:underline">مسح الفلاتر</Link>}
+        </div>
+      </form>
+
+      <p aria-live="polite" className="mt-6 text-sm text-gray-500">
+        {visibleJobs.length ? `${visibleJobs.length} فرصة مفتوحة` : ""}
+      </p>
+
+      {visibleJobs.length ? (
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+          {visibleJobs.map((job) => {
+            const poster = posters.get(job.poster_id)!;
+            return (
+              <li key={job.id}>
+                <Link href={`/opportunities/${job.id}`} className="block h-full rounded-2xl border border-gray-200 bg-white p-5 transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800 dark:bg-night-raised">
+                  <span className="flex items-center gap-3">
+                    {poster.avatar_url ? (
+                      <Image src={poster.avatar_url} alt="" width={40} height={40} unoptimized className="h-10 w-10 rounded-full object-cover" />
+                    ) : (
+                      <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-night">م</span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate font-bold">{poster.full_name || poster.username}</span>
+                      <time dateTime={job.created_at} className="block text-xs text-gray-500">
+                        {new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium" }).format(new Date(job.created_at))}
+                      </time>
+                    </span>
+                  </span>
+                  <span className="mt-3 block text-lg font-bold">{job.title}</span>
+                  <span className="mt-2 flex flex-wrap gap-1.5">
+                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">{jobTypeLabels[job.job_type]}</span>
+                    <span className="rounded-full bg-turquoise/15 px-2.5 py-1 text-xs font-medium text-teal-700 dark:text-turquoise">{workModeLabels[job.work_mode]}</span>
+                    {job.location && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-night dark:text-gray-300">{job.location}</span>}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="mt-4 text-gray-500">
+          {hasFilters ? "لا توجد فرص مطابقة لبحثك. جرّب تعديل الفلاتر." : "لا توجد فرص مفتوحة بعد. عد قريباً أو انشر فرصة من صفحة الإنشاء."}
+        </p>
+      )}
+    </main>
+  );
 }
