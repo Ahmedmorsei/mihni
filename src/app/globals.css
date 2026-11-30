@@ -4,7 +4,12 @@
 
 body {
   @apply bg-white text-gray-900 dark:bg-night dark:text-gray-100;
-  font-family: Arial, "Noto Sans Arabic", sans-serif;
+  font-family: var(--font-noto-arabic), "Noto Sans Arabic", Arial, sans-serif;
+}
+
+html {
+  /* Keep anchored sections clear of the sticky header. */
+  scroll-padding-top: 5.5rem;
 }
 
 :root {
@@ -18,4 +23,14 @@ body {
 *:focus-visible {
   outline: 2px solid #2e6bff;
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
