@@ -12,7 +12,8 @@
     "label": "Main navigation",
     "menu": "Menu",
     "close": "Close",
-    "create": "Create"
+    "create": "Create",
+    "messages": "Messages"
   },
   "footer": {
     "tagline": "Work. Verified. Trusted."
