@@ -1,0 +1,122 @@
+import Image from "next/image";
+import Link from "next/link";
+import { createClient } from "@supabase/supabase-js";
+import { escapeIlikeTerm } from "@/lib/discover";
+import { categoryLabels, listingCategories, parseListingParams, type ServiceRow } from "@/lib/market";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "الخدمات" };
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseKey =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+const supabase = createClient(supabaseUrl, supabaseKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
+
+type Owner = { id: string; full_name: string | null; username: string; avatar_url: string | null };
+
+export default async function ServicesPage({
+  searchParams,
+}: {
+  searchParams: Record<string, string | string[] | undefined>;
+}) {
+  const params = parseListingParams(searchParams);
+  const hasFilters = Boolean(params.q || params.category || params.location);
+
+  let query = supabase
+    .from("services")
+    .select("id,provider_id,title,description,category,price_note,status,created_at")
+    .eq("status", "open")
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: true })
+    .limit(50);
+  if (params.q) {
+    const term = escapeIlikeTerm(params.q);
+    query = query.or(`title.ilike."%${term}%",description.ilike."%${term}%"`);
+  }
+  if (params.category) query = query.eq("category", params.category);
+
+  const { data, error } = await query;
+  const rows = (error ? [] : (data ?? [])) as ServiceRow[];
+
+  const owners = new Map<string, Owner>();
+  if (rows.length) {
+    const { data: ownerRows } = await supabase
+      .from("profiles")
+      .select("id,full_name,username,avatar_url")
+      .in("id", Array.from(new Set(rows.map((row) => row.provider_id))))
+      .not("username", "is", null);
+    for (const owner of (ownerRows ?? []) as Owner[]) owners.set(owner.id, owner);
+  }
+  const visible = rows.filter((row) => owners.has(row.provider_id));
+
+  const inputClasses = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700 dark:bg-night-raised";
+
+  return (
+    <main dir="rtl" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <p className="text-sm font-semibold text-primary">الخدمات</p>
+      <h1 className="mt-2 text-3xl font-bold">خدمات مهنية</h1>
+
+      <form method="get" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="search">
+        <label className="grid gap-1 text-sm font-medium lg:col-span-2">
+          بحث
+          <input name="q" defaultValue={params.q} placeholder="عنوان أو كلمة من الوصف" className={inputClasses} />
+        </label>
+        <label className="grid gap-1 text-sm font-medium">
+          التصنيف
+          <select name="category" defaultValue={params.category} className={inputClasses}>
+            <option value="">كل التصنيفات</option>
+            {listingCategories.map((category) => <option key={category} value={category}>{categoryLabels[category]}</option>)}
+          </select>
+        </label>
+        <div className="flex items-end gap-3">
+          <button type="submit" className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90">بحث</button>
+          {hasFilters && <Link href="/services" className="py-2.5 text-sm font-semibold text-primary hover:underline">مسح الفلاتر</Link>}
+        </div>
+      </form>
+
+      <p aria-live="polite" className="mt-6 text-sm text-gray-500">
+        {visible.length ? `${visible.length} خدمة متاحة` : ""}
+      </p>
+
+      {visible.length ? (
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+          {visible.map((row) => {
+            const owner = owners.get(row.provider_id)!;
+            return (
+              <li key={row.id}>
+                <Link href={`/services/${row.id}`} className="block h-full rounded-2xl border border-gray-200 bg-white p-5 transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800 dark:bg-night-raised">
+                  <span className="flex items-center gap-3">
+                    {owner.avatar_url ? (
+                      <Image src={owner.avatar_url} alt="" width={40} height={40} unoptimized className="h-10 w-10 rounded-full object-cover" />
+                    ) : (
+                      <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-night">م</span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate font-bold">{owner.full_name || owner.username}</span>
+                      <time dateTime={row.created_at} className="block text-xs text-gray-500">
+                        {new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium" }).format(new Date(row.created_at))}
+                      </time>
+                    </span>
+                  </span>
+                  <span className="mt-3 block text-lg font-bold">{row.title}</span>
+                  <span className="mt-2 flex flex-wrap gap-1.5">
+                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">{categoryLabels[row.category]}</span>
+                    {row.price_note && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-night dark:text-gray-300">{row.price_note}</span>}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="mt-4 text-gray-500">
+          {hasFilters ? "لا توجد نتائج مطابقة لبحثك. جرّب تعديل الفلاتر." : "لا توجد خدمات متاحة بعد. عد قريباً أو اعرض خدمتك من صفحة الإنشاء."}
+        </p>
+      )}
+    </main>
+  );
+}
