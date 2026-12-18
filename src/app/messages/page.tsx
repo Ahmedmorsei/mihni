@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
@@ -17,6 +18,7 @@ type ConversationListItem = {
 };
 
 export default function MessagesPage() {
+  const router = useRouter();
   const [items, setItems] = useState<ConversationListItem[] | null>(null);
   const [unavailable, setUnavailable] = useState(false);
 
@@ -24,7 +26,10 @@ export default function MessagesPage() {
     let active = true;
     async function load() {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) {
+        router.replace("/login?redirectTo=%2Fmessages");
+        return;
+      }
       const { data, error } = await supabase
         .from("conversations")
         .select("id,user_a,user_b,created_at,last_message_at,a_last_read_at,b_last_read_at")
@@ -75,7 +80,7 @@ export default function MessagesPage() {
     }
     void load();
     return () => { active = false; };
-  }, []);
+  }, [router]);
 
   if (items === null) return <div className="flex min-h-80 items-center justify-center"><Spinner className="h-6 w-6 text-primary" /></div>;
 

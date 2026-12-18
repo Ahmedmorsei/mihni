@@ -100,15 +100,18 @@ export default function RootLayout({
         <Providers>
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-md"
+            className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 focus:bg-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-md"
           >
             Skip to main content
           </a>
           <Navbar />
-          <main id="main-content" className="min-h-[80vh]">
-            {children}
-          </main>
-          <SiteFooter />
+          {/* Reserve space for the mobile bottom nav (+ safe area). */}
+          <div className="pb-[calc(84px+env(safe-area-inset-bottom))] lg:pb-0">
+            <main id="main-content" className="min-h-[80vh]">
+              {children}
+            </main>
+            <SiteFooter />
+          </div>
         </Providers>
       </body>
     </html>

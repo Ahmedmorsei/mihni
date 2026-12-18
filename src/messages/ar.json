@@ -15,7 +15,12 @@
     "create": "إنشاء",
     "messages": "الرسائل",
     "services": "الخدمات",
-    "requests": "الطلبات"
+    "requests": "الطلبات",
+    "discoverShort": "اكتشف",
+    "bottomLabel": "التنقل السفلي",
+    "notifications": "الإشعارات",
+    "unreadNotifications": "إشعار غير مقروء",
+    "signInFirst": "سجّل الدخول أولًا"
   },
   "footer": {
     "tagline": "سوق الشغل الحقيقي.. بثقة."
@@ -83,7 +88,24 @@
     "viewProfile": "عرض ملفك",
     "joinCommunity": "انضم للمجتمع",
     "feedEmpty": "لا توجد منشورات منشورة بعد. كن أول من يشارك عمله.",
-    "feedLoading": "جارٍ تحميل منشورات المجتمع…"
+    "feedLoading": "جارٍ تحميل منشورات المجتمع…",
+    "learningTitle": "تابع تعلمك",
+    "learningEmptyTitle": "لا توجد سلسلة بدأتها بعد",
+    "learningEmptyText": "سلاسل الدروس التعليمية قادمة إلى مِهني. حتى تصل، اكتشف مهنيين ومنشورات حقيقية من المجتمع.",
+    "learningCta": "اكتشف المجتمع",
+    "comingTitle": "قادم إلى مِهني",
+    "comingSoon": "قريبًا",
+    "seriesTitle": "سلاسل دروس",
+    "seriesText": "ريلز تعليمية مرتبة درسًا بعد درس.",
+    "carouselTitle": "سلاسل صور",
+    "carouselText": "شرح خطوة بخطوة بشرائح صور متسلسلة.",
+    "quizTitle": "اختبارات قصيرة",
+    "quizText": "تحقق من فهمك بعد كل درس.",
+    "pollTitle": "استطلاعات رأي",
+    "pollText": "شارك رأيك وناقش مع المجتمع.",
+    "postBadge": "منشور مهني",
+    "jobBadge": "فرصة عمل",
+    "viewAuthor": "عرض ملف الكاتب"
   },
   "theme": {
     "toggleLabel": "تغيير المظهر الداكن",

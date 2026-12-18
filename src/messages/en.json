@@ -15,7 +15,12 @@
     "create": "Create",
     "messages": "Messages",
     "services": "Services",
-    "requests": "Requests"
+    "requests": "Requests",
+    "discoverShort": "Discover",
+    "bottomLabel": "Bottom navigation",
+    "notifications": "Notifications",
+    "unreadNotifications": "unread notifications",
+    "signInFirst": "sign in first"
   },
   "footer": {
     "tagline": "Work. Verified. Trusted."
@@ -83,7 +88,24 @@
     "viewProfile": "View your profile",
     "joinCommunity": "Join the community",
     "feedEmpty": "No published posts yet. Be the first to share your work.",
-    "feedLoading": "Loading community posts…"
+    "feedLoading": "Loading community posts…",
+    "learningTitle": "Continue learning",
+    "learningEmptyTitle": "No series started yet",
+    "learningEmptyText": "Learning lesson series are coming to Mihni. Until then, discover real professionals and posts from the community.",
+    "learningCta": "Discover the community",
+    "comingTitle": "Coming to Mihni",
+    "comingSoon": "Coming soon",
+    "seriesTitle": "Lesson series",
+    "seriesText": "Learning reels ordered lesson by lesson.",
+    "carouselTitle": "Image threads",
+    "carouselText": "Step-by-step explanations in sequential image slides.",
+    "quizTitle": "Short quizzes",
+    "quizText": "Check your understanding after each lesson.",
+    "pollTitle": "Polls",
+    "pollText": "Share your view and discuss with the community.",
+    "postBadge": "Professional post",
+    "jobBadge": "Work opportunity",
+    "viewAuthor": "View author profile"
   },
   "theme": {
     "toggleLabel": "Toggle dark mode",

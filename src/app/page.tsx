@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { supabase } from "@/lib/supabaseClient";
 import { splitVisibleSkills } from "@/lib/discover";
+import { BookIcon, CarouselIcon, PlaySeriesIcon, PollIcon, QuizIcon } from "@/components/icons";
 
 type AvailableProfile = {
   id: string;
@@ -279,21 +280,6 @@ export default function HomePage() {
               </button>
             </form>
 
-            <div className="mt-4 flex gap-2 overflow-x-auto pb-1 lg:hidden" aria-label={t("navbar.label")}>
-              {sideLinks.slice(0, 5).map(([label, href, active]) => (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold ${
-                    active ? "bg-true-black text-soft-white" : "bg-canvas text-gray-700 ring-1 ring-border-light dark:bg-true-black dark:text-gray-200"
-                  }`}
-                >
-                  {label}
-                </Link>
-              ))}
-            </div>
-
             {/* Stories-like row: real published profiles only, honest empty state. */}
             <div className="mt-9 lg:hidden">
               <h2 className="font-extrabold">{t("home.storiesTitle")}</h2>
@@ -316,6 +302,23 @@ export default function HomePage() {
                 </ul>
               )}
             </div>
+
+            {/* Learning continuation: honest empty state until lesson series exist. */}
+            <section aria-labelledby="home-learning-title" className="mt-9 rounded-[2.5rem] bg-[#EFEBF6] p-7 dark:bg-purple/15 sm:p-8">
+              <div className="flex items-start gap-4">
+                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/80 text-true-black dark:bg-true-black/40 dark:text-soft-white">
+                  <BookIcon />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-extrabold text-[#5B73C9]">{t("home.learningTitle")}</p>
+                  <h2 id="home-learning-title" className="mt-1 text-xl font-extrabold">{t("home.learningEmptyTitle")}</h2>
+                  <p className="mt-2 leading-7 text-gray-600 dark:text-gray-300">{t("home.learningEmptyText")}</p>
+                  <Link href="/discover" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-true-black px-6 font-bold text-soft-white hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    {t("home.learningCta")}
+                  </Link>
+                </div>
+              </div>
+            </section>
 
             <div className="mt-10 flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -348,20 +351,19 @@ export default function HomePage() {
                           {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(post.created_at))}
                         </time>
                       </span>
-                      <span aria-hidden="true" className="ms-auto flex gap-1">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#E8B7B0]" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#CFC4E8]" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#BFD8D2]" />
-                      </span>
+                      <span className="ms-auto shrink-0 rounded-full bg-white/80 px-3 py-1 text-xs font-extrabold text-true-black dark:bg-true-black/40 dark:text-soft-white">{t("home.postBadge")}</span>
                     </Link>
                     <p className="mt-6 whitespace-pre-wrap text-lg leading-9 text-gray-800 dark:text-gray-100">{post.body}</p>
+                    <Link href={`/pro/${post.authorUsername}`} className="mt-5 inline-flex min-h-12 items-center rounded-full bg-white/80 px-5 text-sm font-extrabold text-true-black hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white">
+                      {t("home.viewAuthor")}
+                    </Link>
                   </li>
                 ))}
               </ul>
             )}
 
             {/* Floating composer: leads to the real create flow. */}
-            <div className="sticky bottom-5 z-20 mt-9 rounded-[2.5rem] border border-white/80 bg-white/95 p-3 shadow-[0_18px_50px_rgba(37,60,70,0.18)] backdrop-blur dark:border-white/10 dark:bg-night-raised/95">
+            <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 mt-9 lg:bottom-5 rounded-[2.5rem] border border-white/80 bg-white/95 p-3 shadow-[0_18px_50px_rgba(37,60,70,0.18)] backdrop-blur dark:border-white/10 dark:bg-night-raised/95">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#BFD8D2] to-[#B9CBE8] font-extrabold text-true-black sm:flex">م</span>
                 <Link href="/create" className="flex min-h-12 flex-1 items-center rounded-full bg-canvas px-5 text-gray-500 ring-1 ring-border-light transition hover:ring-primary dark:bg-true-black dark:text-gray-300 dark:ring-white/10">
@@ -397,6 +399,27 @@ export default function HomePage() {
                 </ul>
               </section>
             )}
+            {/* Coming soon: disabled placeholders, no counters or fake actions. */}
+            <section aria-labelledby="home-coming-title" className="mt-12">
+              <h2 id="home-coming-title" className="text-2xl font-extrabold">{t("home.comingTitle")}</h2>
+              <ul className="mt-6 grid grid-cols-2 gap-4">
+                {[
+                  { icon: <PlaySeriesIcon />, title: t("home.seriesTitle"), text: t("home.seriesText"), style: pastelCards[0] },
+                  { icon: <CarouselIcon />, title: t("home.carouselTitle"), text: t("home.carouselText"), style: pastelCards[1] },
+                  { icon: <QuizIcon />, title: t("home.quizTitle"), text: t("home.quizText"), style: pastelCards[2] },
+                  { icon: <PollIcon />, title: t("home.pollTitle"), text: t("home.pollText"), style: pastelCards[3] },
+                ].map((item) => (
+                  <li key={item.title}>
+                    <article className={`h-full rounded-[2rem] p-6 ${item.style}`}>
+                      <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/80 text-true-black dark:bg-true-black/40 dark:text-soft-white">{item.icon}</span>
+                      <h3 className="mt-4 font-extrabold">{item.title}</h3>
+                      <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">{item.text}</p>
+                      <span className="mt-3 inline-block rounded-full bg-true-black px-3 py-1 text-xs font-extrabold text-soft-white dark:bg-soft-white dark:text-true-black">{t("home.comingSoon")}</span>
+                    </article>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </section>
 
           {/* End rail: stories, real suggestions, recommendations. */}
@@ -447,7 +470,6 @@ export default function HomePage() {
                                 {remaining > 0 ? ` +${remaining}` : ""}
                               </span>
                             </span>
-                            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-true-black font-extrabold text-soft-white dark:bg-soft-white dark:text-true-black">+</span>
                           </Link>
                         </li>
                       );
