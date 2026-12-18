@@ -8,8 +8,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { supabase } from "@/lib/supabaseClient";
 import PasswordInput from "@/components/PasswordInput";
 import Spinner from "@/components/Spinner";
-import { useToast } from "@/components/Toast";
 import { loginSchema, type LoginFormValues } from "@/lib/validation/authSchemas";
+import { AUTH_NETWORK_ERROR, mapAuthError } from "@/lib/authErrors";
 
 // Only allow redirecting back to a same-origin, relative path. This stops
 // the redirectTo query param (which is attacker-controllable) from being
@@ -24,7 +24,7 @@ function sanitizeRedirectTo(value: string | null): string {
 function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
-  const { showToast } = useToast();
+  const [formError, setFormError] = useState<string | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = sanitizeRedirectTo(searchParams.get("redirectTo"));
@@ -41,37 +41,54 @@ function LoginPage() {
 
   const handleLogin = async (values: LoginFormValues) => {
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword(values);
-    if (error) {
+    setFormError(null);
+    try {
+      const { error } = await supabase.auth.signInWithPassword(values);
+      if (error) {
+        setFormError(mapAuthError(error));
+        return;
+      }
+      setRedirecting(true);
+      // Refresh server components/middleware session state before navigating
+      // so a successful login cannot bounce silently back to /login.
+      router.refresh();
+      router.push(redirectTo);
+    } catch {
+      setFormError(AUTH_NETWORK_ERROR);
+    } finally {
       setLoading(false);
-      showToast(error.message, "error");
-      return;
     }
-    // Use the router instead of a hard navigation so the transition to
-    // the dashboard is a fast client-side swap, not a full page reload.
-    setRedirecting(true);
-    router.push(redirectTo);
   };
 
   const handleGoogleLogin = async () => {
-    const callbackUrl = new URL("/auth/callback", window.location.origin);
-    callbackUrl.searchParams.set("redirectTo", redirectTo);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: callbackUrl.toString() },
-    });
-    if (error) showToast(error.message, "error");
+    setFormError(null);
+    try {
+      const callbackUrl = new URL("/auth/callback", window.location.origin);
+      callbackUrl.searchParams.set("redirectTo", redirectTo);
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: callbackUrl.toString() },
+      });
+      if (error) setFormError(mapAuthError(error));
+    } catch {
+      setFormError(AUTH_NETWORK_ERROR);
+    }
   };
 
   // same oauth pattern as google, just a different provider name
   const handleGithubLogin = async () => {
-    const callbackUrl = new URL("/auth/callback", window.location.origin);
-    callbackUrl.searchParams.set("redirectTo", redirectTo);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "github",
-      options: { redirectTo: callbackUrl.toString() },
-    });
-    if (error) showToast(error.message, "error");
+    setFormError(null);
+    try {
+      const callbackUrl = new URL("/auth/callback", window.location.origin);
+      callbackUrl.searchParams.set("redirectTo", redirectTo);
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "github",
+        options: { redirectTo: callbackUrl.toString() },
+      });
+      if (error) setFormError(mapAuthError(error));
+    } catch {
+      setFormError(AUTH_NETWORK_ERROR);
+    }
   };
 
   if (redirecting) {
@@ -93,6 +110,11 @@ function LoginPage() {
         <h1 className="text-2xl font-bold mb-1">أهلاً بعودتك</h1>
         <p className="text-sm text-gray-500 mb-6">سجّل الدخول للمتابعة إلى حسابك.</p>
         <form onSubmit={handleSubmit(handleLogin)} className="flex flex-col gap-4">
+          {formError && (
+            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+              {formError}
+            </p>
+          )}
           <div>
             <label className="block text-xs font-medium text-gray-500 mb-1.5">
               البريد الإلكتروني

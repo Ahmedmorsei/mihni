@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
+import { createSupabaseServerClient } from "@/lib/supabaseServer";
 import { categoryLabels, type RequestRow } from "@/lib/market";
 import ListingOwnerControls from "@/components/ListingOwnerControls";
 import StartConversationButton from "@/components/StartConversationButton";
@@ -9,14 +9,7 @@ import ReportButton from "@/components/ReportButton";
 
 export const dynamic = "force-dynamic";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseKey =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: { autoRefreshToken: false, persistSession: false },
-});
+const supabase = createSupabaseServerClient();
 
 export default async function RequestsDetailPage({ params }: { params: { id: string } }) {
   const { data } = await supabase

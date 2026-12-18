@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { validateReviewInput } from "@/lib/market";
+import { mapReviewError, submitReview } from "@/lib/reviewSubmit";
 
 // One review per reviewer/reviewee pair: submitting again updates the
 // existing review. Hidden on your own profile.
@@ -44,16 +45,23 @@ export default function ReviewForm({ revieweeId }: { revieweeId: string }) {
     }
     setSubmitting(true);
     setError(null);
-    const { error: upsertError } = await supabase
-      .from("reviews")
-      .upsert(
-        { reviewer_id: me, reviewee_id: revieweeId, rating: validation.value.rating, body: validation.value.body },
-        { onConflict: "reviewer_id,reviewee_id" }
-      );
-    setSubmitting(false);
-    if (upsertError) {
-      setError("التقييم غير متاح حالياً. تأكد أن ملفك منشور باسم مستخدم.");
+    setSaved(false);
+    try {
+      const { error: submitError } = await submitReview(supabase, {
+        reviewerId: me,
+        revieweeId,
+        rating: validation.value.rating,
+        body: validation.value.body,
+      });
+      if (submitError) {
+        setError(mapReviewError(submitError));
+        return;
+      }
+    } catch {
+      setError("تعذر الاتصال بالخادم. تحقق من اتصالك ثم حاول مرة أخرى.");
       return;
+    } finally {
+      setSubmitting(false);
     }
     setSaved(true);
     router.refresh();

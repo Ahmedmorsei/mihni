@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { createClient } from "@supabase/supabase-js";
+import { createSupabaseServerClient } from "@/lib/supabaseServer";
 import { availabilityStatusSchema } from "@/lib/profileIdentity";
 import {
   DISCOVER_PAGE_SIZE,
@@ -28,16 +28,9 @@ const availabilityDotClasses = {
   unavailable: "bg-gray-400",
 } as const;
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseKey =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-
 // Anonymous client only. RLS and column grants limit reads to published
 // profiles and their public fields; no private data is selected.
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: { autoRefreshToken: false, persistSession: false },
-});
+const supabase = createSupabaseServerClient();
 
 type Skill = { id: string; name: string; slug: string; category: string };
 
@@ -353,7 +346,7 @@ export default async function DiscoverPage({
                 const profileSkills = skillsByProfile.get(profile.id) ?? [];
                 const { visible, remaining } = splitVisibleSkills(profileSkills);
                 return (
-                  <li key={profile.id}>
+                  <li key={profile.id} data-testid="discover-profile-card">
                     <Link
                       href={`/pro/${profile.username}`}
                       className={`flex h-full gap-4 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-950 ${focusClasses}`}

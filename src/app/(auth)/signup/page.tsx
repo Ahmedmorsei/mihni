@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,10 +10,22 @@ import PasswordStrengthMeter from "@/components/PasswordStrengthMeter";
 import Spinner from "@/components/Spinner";
 import { useToast } from "@/components/Toast";
 import { signupSchema, type SignupFormValues } from "@/lib/validation/authSchemas";
+import { AUTH_NETWORK_ERROR, SIGNUP_NEUTRAL_MESSAGE, mapAuthError, resendCooldownSeconds } from "@/lib/authErrors";
 
 export default function SignupPage() {
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [resendEmail, setResendEmail] = useState("");
+  const [resending, setResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendNotice, setResendNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => setResendCooldown((value) => Math.max(0, value - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
   const { showToast } = useToast();
 
   const {
@@ -30,35 +42,86 @@ export default function SignupPage() {
 
   const handleSignup = async (values: SignupFormValues) => {
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email: values.email,
-      password: values.password,
-      options: { data: { username: values.username } },
-    });
-    setLoading(false);
-    if (error) {
-      showToast(error.message, "error");
-    } else {
+    setFormError(null);
+    // Rebind resend to this attempt's email; never keep a previous address.
+    setResendEmail(values.email);
+    setResendNotice(null);
+    setResendCooldown(0);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: values.email,
+        password: values.password,
+        options: {
+          data: { username: values.username },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (error) {
+        setFormError(mapAuthError(error));
+        return;
+      }
+      setResendEmail(values.email);
+      if (data.user && (data.user.identities?.length ?? 0) === 0) {
+        setFormError(SIGNUP_NEUTRAL_MESSAGE);
+        return;
+      }
       setSuccess(true);
       showToast("تحقق من بريدك الإلكتروني لتأكيد حسابك.", "success");
+    } catch {
+      setFormError(AUTH_NETWORK_ERROR);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResend = async () => {
+    if (!resendEmail || resendCooldown > 0) return;
+    setResending(true);
+    setResendNotice(null);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: resendEmail,
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      });
+      setResendNotice(
+        error
+          ? mapAuthError(error)
+          : "إذا كان الحساب بانتظار التأكيد، ستصلك رسالة جديدة. تحقق أيضاً من البريد غير المرغوب فيه."
+      );
+      setResendCooldown(resendCooldownSeconds(error));
+    } catch {
+      setResendNotice(AUTH_NETWORK_ERROR);
+    } finally {
+      setResending(false);
     }
   };
 
   const handleGoogleSignup = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-    if (error) showToast(error.message, "error");
+    setFormError(null);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (error) setFormError(mapAuthError(error));
+    } catch {
+      setFormError(AUTH_NETWORK_ERROR);
+    }
   };
 
   // same oauth pattern as google, just a different provider name
   const handleGithubSignup = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "github",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-    if (error) showToast(error.message, "error");
+    setFormError(null);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "github",
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (error) setFormError(mapAuthError(error));
+    } catch {
+      setFormError(AUTH_NETWORK_ERROR);
+    }
   };
 
   return (
@@ -74,9 +137,26 @@ export default function SignupPage() {
             className="text-green-600 text-sm bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-lg px-3 py-3"
           >
             تحقق من بريدك الإلكتروني لتأكيد حسابك.
+            <span className="mt-3 block">
+              <button type="button" onClick={handleResend} disabled={resending || resendCooldown > 0} className="font-semibold text-primary hover:underline disabled:opacity-60">
+                {resending ? "جارٍ إعادة الإرسال…" : resendCooldown > 0 ? `إعادة الإرسال بعد ${resendCooldown} ثانية` : "إعادة إرسال رسالة التأكيد"}
+              </button>
+            </span>
+            {resendNotice && <span role="status" className="mt-2 block">{resendNotice}</span>}
           </p>
         ) : (
           <form onSubmit={handleSubmit(handleSignup)} className="flex flex-col gap-4">
+            {formError && (
+              <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+                {formError}
+                {resendEmail && (
+                  <button type="button" onClick={handleResend} disabled={resending || resendCooldown > 0} className="mt-2 block font-semibold text-primary hover:underline disabled:opacity-60">
+                    {resending ? "جارٍ إعادة الإرسال…" : resendCooldown > 0 ? `إعادة إرسال التأكيد بعد ${resendCooldown} ثانية` : "إعادة إرسال رسالة التأكيد"}
+                  </button>
+                )}
+                {resendNotice && <span role="status" className="mt-2 block">{resendNotice}</span>}
+              </p>
+            )}
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1.5">
                 اسم المستخدم

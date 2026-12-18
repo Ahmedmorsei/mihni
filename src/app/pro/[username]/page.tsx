@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
+import { createSupabaseServerClient } from "@/lib/supabaseServer";
 import { availabilityStatusSchema } from "@/lib/profileIdentity";
 import type { PostRow } from "@/lib/posts";
 import DeletePostButton from "@/components/DeletePostButton";
@@ -39,14 +39,7 @@ const categoryMeta: Record<string, { label: string; chipClasses: string }> = {
   },
 };
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseKey =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: { autoRefreshToken: false, persistSession: false },
-});
+const supabase = createSupabaseServerClient();
 
 type PublicSkill = { id: string; name: string; slug: string; category: string };
 
@@ -83,8 +76,8 @@ export default async function PublicProfessionalProfile({
     skills = (data ?? []) as PublicSkill[];
   }
 
-  // Posts are optional content: until the posts table exists (migration
-  // applied), the query fails and the section simply stays hidden.
+  // Query failures are logged and shown explicitly; silently hiding a
+  // section made real outages indistinguishable from empty content.
   let posts: PostRow[] = [];
   const { data: postRows, error: postsError } = await supabase
     .from("posts")
@@ -92,10 +85,10 @@ export default async function PublicProfessionalProfile({
     .eq("author_id", profile.id)
     .order("created_at", { ascending: false })
     .limit(10);
-  if (!postsError) posts = (postRows ?? []) as PostRow[];
+  if (postsError) console.error("profile posts query failed", postsError.code ?? "unknown");
+  else posts = (postRows ?? []) as PostRow[];
 
-  // Services and reviews are optional content: until their tables exist
-  // the queries fail and the sections stay hidden.
+  // Services/reviews follow the same explicit-error rule as posts.
   let services: ServiceRow[] = [];
   const { data: serviceRows, error: servicesError } = await supabase
     .from("services")
@@ -104,7 +97,8 @@ export default async function PublicProfessionalProfile({
     .eq("status", "open")
     .order("created_at", { ascending: false })
     .limit(10);
-  if (!servicesError) services = (serviceRows ?? []) as ServiceRow[];
+  if (servicesError) console.error("profile services query failed", servicesError.code ?? "unknown");
+  else services = (serviceRows ?? []) as ServiceRow[];
 
   let reviews: ReviewRow[] = [];
   const reviewerNames = new Map<string, string>();
@@ -114,7 +108,9 @@ export default async function PublicProfessionalProfile({
     .eq("reviewee_id", profile.id)
     .order("created_at", { ascending: false })
     .limit(20);
-  if (!reviewsError) {
+  if (reviewsError) {
+    console.error("profile reviews query failed", reviewsError.code ?? "unknown");
+  } else {
     reviews = (reviewRows ?? []) as ReviewRow[];
     if (reviews.length) {
       const { data: reviewers } = await supabase
@@ -192,9 +188,14 @@ export default async function PublicProfessionalProfile({
             ) : <p className="mt-3 text-sm text-gray-500">لم تتم إضافة مهارات بعد.</p>}
           </section>
 
-          {posts.length > 0 && (
-            <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
+          {(
+            <section data-testid="profile-posts" className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
               <h2 className="text-base font-bold">المنشورات</h2>
+              {postsError ? (
+                <p role="alert" className="mt-3 text-sm font-medium text-coral">تعذر تحميل المنشورات حالياً. حاول تحديث الصفحة بعد قليل.</p>
+              ) : posts.length === 0 ? (
+                <p className="mt-3 text-sm text-gray-500">لا توجد منشورات بعد.</p>
+              ) : null}
               <ul className="mt-4 space-y-4">
                 {posts.map((post) => (
                   <li key={post.id} className="rounded-xl bg-gray-50 p-4 dark:bg-night">
@@ -214,6 +215,9 @@ export default async function PublicProfessionalProfile({
             </section>
           )}
 
+          {servicesError && (
+            <p role="alert" className="mt-9 border-t border-gray-200 pt-7 text-sm font-medium text-coral dark:border-gray-800">تعذر تحميل الخدمات حالياً. حاول تحديث الصفحة بعد قليل.</p>
+          )}
           {services.length > 0 && (
             <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
               <h2 className="text-base font-bold">الخدمات</h2>
@@ -235,7 +239,9 @@ export default async function PublicProfessionalProfile({
 
           <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
             <h2 className="text-base font-bold">التقييمات</h2>
-            {reviews.length ? (
+            {reviewsError ? (
+              <p role="alert" className="mt-3 text-sm font-medium text-coral">تعذر تحميل التقييمات حالياً. حاول تحديث الصفحة بعد قليل.</p>
+            ) : reviews.length ? (
               <>
                 <p className="mt-2 text-sm text-gray-500">
                   متوسط التقييم {ratingAverage?.toFixed(1)} من {reviews.length} تقييم

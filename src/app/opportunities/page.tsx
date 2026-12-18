@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { createClient } from "@supabase/supabase-js";
+import { createSupabaseServerClient } from "@/lib/supabaseServer";
 import { escapeIlikeTerm } from "@/lib/discover";
 import {
   jobTypeLabels,
@@ -16,14 +16,7 @@ import ListPageHeader from "@/components/ListPageHeader";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "فرص العمل" };
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseKey =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: { autoRefreshToken: false, persistSession: false },
-});
+const supabase = createSupabaseServerClient();
 
 type Poster = { id: string; full_name: string | null; username: string; avatar_url: string | null };
 
