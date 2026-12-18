@@ -101,7 +101,7 @@ create policy "participants can send messages"
     )
   );
 
-drop policy "reviewers can add reviews" on public.reviews;
+drop policy "published profiles can review others" on public.reviews;
 create policy "reviewers can add reviews"
   on public.reviews for insert
   to authenticated
