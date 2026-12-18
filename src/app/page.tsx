@@ -17,9 +17,68 @@ type AvailableProfile = {
   skills: string[];
 };
 
-function AvailableProfessionals() {
-  const { t } = useLanguage();
+type LatestPost = {
+  id: string;
+  body: string;
+  created_at: string;
+  authorName: string;
+  authorUsername: string;
+  authorAvatar: string | null;
+};
+
+type LatestJob = {
+  id: string;
+  title: string;
+  job_type: string;
+  work_mode: string;
+  location: string | null;
+  created_at: string;
+};
+
+const pastelCards = [
+  "bg-pastel-blue dark:bg-primary/20",
+  "bg-pastel-yellow dark:bg-coral/15",
+  "bg-pastel-mint dark:bg-turquoise/15",
+  "bg-pastel-lavender dark:bg-purple/20",
+];
+
+const categoryStyles = [
+  "bg-pastel-blue text-true-black dark:bg-primary/25 dark:text-soft-white",
+  "bg-pastel-pink text-true-black dark:bg-coral/25 dark:text-soft-white",
+  "bg-pastel-lavender text-true-black dark:bg-purple/25 dark:text-soft-white",
+  "bg-pastel-yellow text-true-black dark:bg-coral/15 dark:text-soft-white",
+];
+
+function Avatar({ src, name, size = 48 }: { src: string | null; name: string; size?: number }) {
+  if (src) {
+    return (
+      <Image
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        unoptimized
+        className="shrink-0 rounded-full object-cover ring-4 ring-white dark:ring-night-raised"
+        style={{ width: size, height: size }}
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-turquoise via-primary to-purple font-extrabold text-white ring-4 ring-white dark:ring-night-raised"
+      style={{ width: size, height: size }}
+    >
+      {name.trim().charAt(0) || "م"}
+    </span>
+  );
+}
+
+export default function HomePage() {
+  const { t, locale } = useLanguage();
   const [profiles, setProfiles] = useState<AvailableProfile[] | null>(null);
+  const [posts, setPosts] = useState<LatestPost[] | null>(null);
+  const [jobs, setJobs] = useState<LatestJob[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -64,7 +123,6 @@ function AvailableProfessionals() {
           setProfiles(rows.map((row) => ({ ...row, skills: skillsByProfile.get(row.id) ?? [] })));
         }
       } catch {
-        // The landing page stays usable if live data cannot load.
         if (!cancelled) setProfiles([]);
       }
     })();
@@ -72,80 +130,6 @@ function AvailableProfessionals() {
       cancelled = true;
     };
   }, []);
-
-  return (
-    <section className="px-4 py-16 sm:py-20">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-sm font-semibold text-primary">{t("home.availableLabel")}</p>
-            <h2 className="mt-2 text-3xl font-bold">{t("home.availableTitle")}</h2>
-          </div>
-          <Link href="/discover" className="text-sm font-semibold text-primary hover:underline">
-            {t("home.availableViewAll")}
-          </Link>
-        </div>
-
-        {profiles === null ? (
-          <p role="status" className="mt-8 text-gray-500">{t("home.availableLoading")}</p>
-        ) : profiles.length === 0 ? (
-          <p className="mt-8 text-gray-500">{t("home.availableEmpty")}</p>
-        ) : (
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {profiles.map((profile) => {
-              const { visible, remaining } = splitVisibleSkills(profile.skills);
-              return (
-                <li key={profile.id}>
-                  <Link
-                    href={`/pro/${profile.username}`}
-                    className="block h-full rounded-2xl border border-gray-200 bg-white p-5 transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800 dark:bg-night-raised"
-                  >
-                    <span className="flex items-center gap-3">
-                      {profile.avatar_url ? (
-                        <Image src={profile.avatar_url} alt="" width={48} height={48} unoptimized className="h-12 w-12 rounded-full object-cover" />
-                      ) : (
-                        <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-night">م</span>
-                      )}
-                      <span className="min-w-0">
-                        <span className="block truncate font-bold">{profile.full_name || profile.username}</span>
-                        {profile.location && <span className="block truncate text-sm text-gray-500">{profile.location}</span>}
-                      </span>
-                    </span>
-                    {profile.headline && <span className="mt-3 block text-sm text-gray-600 dark:text-gray-300">{profile.headline}</span>}
-                    {visible.length > 0 && (
-                      <span className="mt-3 flex flex-wrap gap-1.5">
-                        {visible.map((skill) => (
-                          <span key={skill} className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">{skill}</span>
-                        ))}
-                        {remaining > 0 && (
-                          <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-night dark:text-gray-300">+{remaining}</span>
-                        )}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-    </section>
-  );
-}
-
-
-type LatestPost = {
-  id: string;
-  body: string;
-  created_at: string;
-  authorName: string;
-  authorUsername: string;
-  authorAvatar: string | null;
-};
-
-function LatestPosts() {
-  const { t, locale } = useLanguage();
-  const [posts, setPosts] = useState<LatestPost[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -158,7 +142,10 @@ function LatestPosts() {
           .limit(6);
         if (error) throw error;
         const rows = data ?? [];
-        if (!rows.length) return;
+        if (!rows.length) {
+          if (!cancelled) setPosts([]);
+          return;
+        }
         const authorIds = Array.from(new Set(rows.map((row) => row.author_id)));
         const { data: authors, error: authorsError } = await supabase
           .from("profiles")
@@ -170,61 +157,26 @@ function LatestPosts() {
         const mapped = rows.flatMap((row) => {
           const author = byId.get(row.author_id);
           if (!author?.username) return [];
-          return [{
-            id: row.id,
-            body: row.body,
-            created_at: row.created_at,
-            authorName: author.full_name || author.username,
-            authorUsername: author.username,
-            authorAvatar: author.avatar_url,
-          }];
+          return [
+            {
+              id: row.id,
+              body: row.body,
+              created_at: row.created_at,
+              authorName: author.full_name || author.username,
+              authorUsername: author.username,
+              authorAvatar: author.avatar_url,
+            },
+          ];
         });
         if (!cancelled) setPosts(mapped);
       } catch {
-        // Posts are optional on the landing page; stay hidden on failure.
+        if (!cancelled) setPosts([]);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
-
-  if (!posts.length) return null;
-
-  return (
-    <section className="px-4 py-16 sm:py-20">
-      <div className="mx-auto max-w-6xl">
-        <p className="text-sm font-semibold text-primary">{t("home.postsLabel")}</p>
-        <h2 className="mt-2 text-3xl font-bold">{t("home.postsTitle")}</h2>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => (
-            <li key={post.id} className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-night-raised">
-              <Link href={`/pro/${post.authorUsername}`} className="flex items-center gap-3">
-                {post.authorAvatar ? (
-                  <Image src={post.authorAvatar} alt="" width={40} height={40} unoptimized className="h-10 w-10 rounded-full object-cover" />
-                ) : (
-                  <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-night">م</span>
-                )}
-                <span className="min-w-0">
-                  <span className="block truncate font-bold">{post.authorName}</span>
-                  <time dateTime={post.created_at} className="block text-xs text-gray-500">
-                    {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(post.created_at))}
-                  </time>
-                </span>
-              </Link>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-gray-600 dark:text-gray-300">{post.body}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-
-type LatestJob = { id: string; title: string; job_type: string; work_mode: string; location: string | null; created_at: string };
-
-function LatestJobs() {
-  const { t, locale } = useLanguage();
-  const [jobs, setJobs] = useState<LatestJob[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -239,121 +191,328 @@ function LatestJobs() {
         if (error) throw error;
         if (!cancelled) setJobs((data ?? []) as LatestJob[]);
       } catch {
-        // Opportunities are optional on the landing page; stay hidden.
+        if (!cancelled) setJobs([]);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  if (!jobs.length) return null;
+  const sideLinks = [
+    [t("navbar.home"), "/", true],
+    [t("navbar.messages"), "/messages", false],
+    [t("navbar.discover"), "/discover", false],
+    [t("navbar.opportunities"), "/opportunities", false],
+    [t("navbar.services"), "/services", false],
+    [t("navbar.requests"), "/requests", false],
+    [t("navbar.profile"), "/profile", false],
+  ] as const;
 
   return (
-    <section className="px-4 py-16 sm:py-20">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-sm font-semibold text-primary">{t("home.jobsLabel")}</p>
-            <h2 className="mt-2 text-3xl font-bold">{t("home.jobsTitle")}</h2>
-          </div>
-          <Link href="/opportunities" className="text-sm font-semibold text-primary hover:underline">{t("home.jobsViewAll")}</Link>
-        </div>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {jobs.map((job) => (
-            <li key={job.id}>
-              <Link href={`/opportunities/${job.id}`} className="block h-full rounded-2xl border border-gray-200 bg-white p-5 transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800 dark:bg-night-raised">
-                <span className="block font-bold">{job.title}</span>
-                <span className="mt-2 block text-sm text-gray-500">
-                  {[job.location, new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(job.created_at))].filter(Boolean).join(" · ")}
+    <div dir={locale === "ar" ? "rtl" : "ltr"} className="relative overflow-hidden px-3 pb-16 pt-4 sm:px-5 sm:pt-6">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 start-[8%] h-64 w-64 rounded-full bg-pastel-pink/70 blur-3xl dark:bg-coral/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute top-72 end-[4%] h-72 w-72 rounded-full bg-pastel-blue/80 blur-3xl dark:bg-primary/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-10 start-[35%] h-56 w-56 rounded-full bg-pastel-yellow/80 blur-3xl dark:bg-coral/10" />
+
+      <div className="relative mx-auto max-w-7xl rounded-bubble border border-white/80 bg-white/85 p-4 shadow-[0_24px_80px_rgba(37,60,70,0.12)] backdrop-blur sm:p-6 lg:p-8 dark:border-white/10 dark:bg-night-raised/90">
+        <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)_280px] xl:gap-8">
+          {/* Logical start sidebar: right in Arabic RTL, left in English LTR. */}
+          <aside className="hidden lg:block">
+            <div className="sticky top-28">
+              <div className="text-center">
+                <span aria-hidden="true" className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-pastel-pink via-pastel-lavender to-pastel-blue text-3xl font-extrabold text-true-black ring-8 ring-canvas dark:ring-true-black">
+                  م
                 </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-export default function HomePage() {
-  const { t, locale } = useLanguage();
-  const steps = [1, 2, 3];
-  const categories = [1, 2, 3, 4];
-  return (
-    <div dir={locale === "ar" ? "rtl" : "ltr"} className={locale === "ar" ? "text-right" : "text-left"}>
-      <section className="border-b border-gray-200 bg-white px-4 py-20 dark:border-gray-800 dark:bg-night sm:py-28">
-        <div className="mx-auto max-w-6xl">
-          <p className="mb-5 text-sm font-semibold text-primary">{t("home.brandLine")}</p>
-          <h1 className="max-w-3xl text-4xl font-extrabold leading-tight text-gray-950 dark:text-white sm:text-6xl">
-            {t("home.titleLead")} <span className="text-primary">{t("home.titleHighlight")}</span>
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-gray-600 dark:text-gray-300">
-            {t("home.description")}
-          </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link href="/discover" className="rounded-lg bg-primary px-6 py-3 text-center font-semibold text-white hover:bg-primary/90">{t("home.findProfessional")}</Link>
-            <Link href="/signup" className="rounded-lg border border-gray-300 px-6 py-3 text-center font-semibold text-gray-800 hover:border-primary hover:text-primary dark:border-gray-700 dark:text-gray-100">{t("home.ctaButton")}</Link>
-          </div>
-          <p className="mt-5 text-sm text-gray-500">{t("home.tagline")}</p>
-        </div>
-      </section>
-
-      <AvailableProfessionals />
-
-      <LatestPosts />
-
-      <LatestJobs />
-
-      <section id="how-it-works" className="px-4 py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl">
-          <p className="text-sm font-semibold text-primary">{t("home.howLabel")}</p>
-          <h2 className="mt-2 text-3xl font-bold">{t("home.howTitle")}</h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-3">
-            {steps.map((step) => (
-              <article key={step} className="border-t-2 border-primary pt-5">
-                <span className="text-sm font-bold text-primary">{new Intl.NumberFormat(locale).format(step)}</span>
-                <h3 className="mt-2 text-lg font-bold">{t(`home.step${step}Title`)}</h3>
-                <p className="mt-2 leading-7 text-gray-600 dark:text-gray-300">{t(`home.step${step}Description`)}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-gray-50 px-4 py-16 dark:bg-night-raised/50 sm:py-20">
-        <div className="mx-auto max-w-6xl">
-          <p className="text-sm font-semibold text-primary">{t("home.categoriesLabel")}</p>
-          <h2 className="mt-2 text-3xl font-bold">{t("home.categoriesTitle")}</h2>
-          <ul className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {categories.map((category) => (
-              <li key={category}>
-                <Link href="/discover" className="block rounded-lg border border-gray-200 bg-white p-5 font-semibold transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800 dark:bg-night">
-                  {t(`home.category${category}`)}
+                <h2 className="mt-4 text-xl font-extrabold">{t("home.sidebarTitle")}</h2>
+                <p className="mx-auto mt-2 max-w-[210px] text-sm leading-6 text-gray-500 dark:text-gray-300">{t("home.sidebarText")}</p>
+              </div>
+              <nav aria-label={t("navbar.label")} className="mt-7 space-y-2">
+                {sideLinks.map(([label, href, active]) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex min-h-12 items-center gap-3 rounded-full px-5 font-bold transition ${
+                      active
+                        ? "bg-true-black text-soft-white shadow-md dark:bg-soft-white dark:text-true-black"
+                        : "text-gray-700 hover:bg-pastel-blue hover:text-true-black dark:text-gray-200 dark:hover:bg-true-black dark:hover:text-soft-white"
+                    }`}
+                  >
+                    <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${active ? "bg-turquoise" : "bg-coral"}`} />
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+              <div className="mt-8 rounded-panel border-2 border-dashed border-purple/40 bg-pastel-lavender/60 p-5 text-center dark:bg-purple/15">
+                <p className="font-extrabold">{t("home.nextStepTitle")}</p>
+                <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">{t("home.nextStepText")}</p>
+                <Link href="/signup" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-true-black px-5 font-bold text-soft-white hover:bg-primary">
+                  {t("home.joinCommunity")}
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+              </div>
+            </div>
+          </aside>
 
-      <section className="px-4 py-16 sm:py-20">
-        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-2 md:items-center">
-          <div>
-            <p className="text-sm font-semibold text-primary">{t("home.trustLabel")}</p>
-            <h2 className="mt-2 text-3xl font-bold">{t("home.trustTitle")}</h2>
-          </div>
-          <p className="leading-8 text-gray-600 dark:text-gray-300">{t("home.trustDescription")}</p>
-        </div>
-      </section>
+          {/* Central visual feed */}
+          <section aria-labelledby="home-feed-title" className="min-w-0">
+            <p className="inline-flex rounded-full bg-pastel-mint px-4 py-1.5 text-sm font-extrabold text-true-black dark:bg-turquoise/20 dark:text-turquoise">
+              {t("home.communityLabel")}
+            </p>
+            <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-[1.3] sm:text-5xl sm:leading-[1.25]">
+              {t("home.titleLead")}{" "}
+              <span className="underline decoration-coral decoration-4 underline-offset-8">{t("home.titleHighlight")}</span>
+            </h1>
+            <p className="mt-4 max-w-2xl leading-8 text-gray-600 dark:text-gray-300">{t("home.description")}</p>
 
-      <section className="bg-night px-4 py-16 text-white sm:py-20">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-3xl font-bold">{t("home.ctaTitle")}</h2>
-            <p className="mt-2 text-gray-300">{t("home.ctaDescription")}</p>
-          </div>
-          <Link href="/signup" className="rounded-lg bg-white px-6 py-3 text-center font-semibold text-gray-950 hover:bg-gray-100">{t("home.ctaButton")}</Link>
+            <form action="/discover" method="get" role="search" className="mt-6 flex flex-col gap-2 rounded-panel bg-canvas p-2 shadow-inner ring-1 ring-border-light sm:flex-row sm:items-center sm:rounded-full dark:bg-true-black dark:ring-white/10">
+              <label htmlFor="home-search" className="sr-only">{t("home.searchLabel")}</label>
+              <input
+                id="home-search"
+                name="q"
+                type="search"
+                placeholder={t("home.searchPlaceholder")}
+                className="min-h-12 flex-1 rounded-full bg-transparent px-5 text-base outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-primary"
+              />
+              <button type="submit" className="min-h-12 rounded-full bg-primary px-7 font-extrabold text-white transition hover:bg-true-black">
+                {t("home.searchButton")}
+              </button>
+            </form>
+
+            <div className="mt-4 flex gap-2 overflow-x-auto pb-1 lg:hidden" aria-label={t("navbar.label")}>
+              {sideLinks.slice(0, 5).map(([label, href, active]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold ${
+                    active ? "bg-true-black text-soft-white" : "bg-canvas text-gray-700 ring-1 ring-border-light dark:bg-true-black dark:text-gray-200"
+                  }`}
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
+
+            {/* Stories-like row: real published profiles only, honest empty state. */}
+            <div className="mt-7 lg:hidden">
+              <h2 className="font-extrabold">{t("home.storiesTitle")}</h2>
+              {profiles === null ? (
+                <p role="status" className="mt-3 text-sm text-gray-500">{t("home.availableLoading")}</p>
+              ) : profiles.length === 0 ? (
+                <p className="mt-3 rounded-soft bg-pastel-yellow px-4 py-3 text-sm text-gray-600 dark:bg-coral/15 dark:text-gray-300">{t("home.storiesEmpty")}</p>
+              ) : (
+                <ul className="mt-3 flex gap-4 overflow-x-auto pb-2">
+                  {profiles.map((profile) => (
+                    <li key={profile.id} className="w-20 shrink-0 text-center">
+                      <Link href={`/pro/${profile.username}`} className="block rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        <span className="mx-auto block w-fit rounded-full bg-gradient-to-br from-coral via-purple to-primary p-1">
+                          <Avatar src={profile.avatar_url} name={profile.full_name || profile.username} size={64} />
+                        </span>
+                        <span className="mt-2 block truncate text-xs font-bold">{profile.full_name || profile.username}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-sm font-extrabold text-primary">{t("home.postsLabel")}</p>
+                <h2 id="home-feed-title" className="mt-1 text-3xl font-extrabold">{t("home.feedTitle")}</h2>
+              </div>
+              <Link href="/create" className="rounded-full bg-pastel-pink px-4 py-2 text-sm font-extrabold text-true-black hover:bg-coral hover:text-white dark:bg-coral/20 dark:text-soft-white">
+                {t("home.createWork")}
+              </Link>
+            </div>
+
+            {posts === null ? (
+              <p role="status" className="mt-6 rounded-panel bg-pastel-blue px-5 py-6 text-gray-600 dark:bg-primary/15 dark:text-gray-300">{t("home.feedLoading")}</p>
+            ) : posts.length === 0 ? (
+              <div className="mt-6 rounded-panel bg-pastel-yellow px-6 py-8 text-center dark:bg-coral/15">
+                <p className="leading-8 text-gray-700 dark:text-gray-200">{t("home.feedEmpty")}</p>
+                <Link href="/create" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-true-black px-6 font-bold text-soft-white hover:bg-primary">
+                  {t("home.createWork")}
+                </Link>
+              </div>
+            ) : (
+              <ul className="mt-6 space-y-5">
+                {posts.map((post, index) => (
+                  <li key={post.id} className={`rounded-panel p-5 shadow-sm sm:p-6 ${pastelCards[index % pastelCards.length]}`}>
+                    <Link href={`/pro/${post.authorUsername}`} className="flex items-center gap-3 rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      <Avatar src={post.authorAvatar} name={post.authorName} size={48} />
+                      <span className="min-w-0">
+                        <span className="block truncate font-extrabold">{post.authorName}</span>
+                        <time dateTime={post.created_at} className="block text-xs font-semibold text-gray-500 dark:text-gray-300">
+                          {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(post.created_at))}
+                        </time>
+                      </span>
+                      <span aria-hidden="true" className="ms-auto flex gap-1">
+                        <span className="h-2.5 w-2.5 rounded-full bg-coral" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-purple" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-turquoise" />
+                      </span>
+                    </Link>
+                    <p className="mt-4 whitespace-pre-wrap text-base leading-8 text-gray-800 dark:text-gray-100">{post.body}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {/* Floating composer: leads to the real create flow. */}
+            <div className="sticky bottom-4 z-20 mt-7 rounded-panel border border-white/80 bg-white/95 p-3 shadow-[0_18px_50px_rgba(37,60,70,0.18)] backdrop-blur dark:border-white/10 dark:bg-night-raised/95">
+              <div className="flex items-center gap-3">
+                <span aria-hidden="true" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-turquoise to-primary font-extrabold text-white sm:flex">م</span>
+                <Link href="/create" className="flex min-h-12 flex-1 items-center rounded-full bg-canvas px-5 text-gray-500 ring-1 ring-border-light transition hover:ring-primary dark:bg-true-black dark:text-gray-300 dark:ring-white/10">
+                  {t("home.composerPlaceholder")}
+                </Link>
+                <Link href="/create" className="flex min-h-12 shrink-0 items-center rounded-full bg-true-black px-6 font-extrabold text-soft-white hover:bg-primary">
+                  {t("home.composerButton")}
+                </Link>
+              </div>
+              <p className="mt-2 px-2 text-xs font-semibold text-gray-400">{t("home.composerHint")}</p>
+            </div>
+
+            {jobs.length > 0 && (
+              <section aria-labelledby="home-jobs-title" className="mt-10">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-extrabold text-primary">{t("home.jobsLabel")}</p>
+                    <h2 id="home-jobs-title" className="mt-1 text-2xl font-extrabold">{t("home.jobsTitle")}</h2>
+                  </div>
+                  <Link href="/opportunities" className="text-sm font-extrabold text-primary hover:underline">{t("home.jobsViewAll")}</Link>
+                </div>
+                <ul className="mt-5 grid gap-4 sm:grid-cols-3">
+                  {jobs.map((job, index) => (
+                    <li key={job.id}>
+                      <Link href={`/opportunities/${job.id}`} className={`block h-full rounded-panel p-5 shadow-sm transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${pastelCards[(index + 1) % pastelCards.length]}`}>
+                        <span className="block font-extrabold leading-7">{job.title}</span>
+                        <span className="mt-2 block text-sm font-semibold text-gray-500 dark:text-gray-300">
+                          {[job.location, new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(job.created_at))].filter(Boolean).join(" · ")}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </section>
+
+          {/* End rail: stories, real suggestions, recommendations. */}
+          <aside className="hidden lg:block">
+            <div className="sticky top-28 space-y-8">
+              <section aria-labelledby="home-stories-title">
+                <h2 id="home-stories-title" className="text-xl font-extrabold">{t("home.storiesTitle")}</h2>
+                {profiles === null ? (
+                  <p role="status" className="mt-4 text-sm text-gray-500">{t("home.availableLoading")}</p>
+                ) : profiles.length === 0 ? (
+                  <p className="mt-4 rounded-panel bg-pastel-yellow px-5 py-5 text-sm leading-7 text-gray-600 dark:bg-coral/15 dark:text-gray-300">{t("home.storiesEmpty")}</p>
+                ) : (
+                  <ul className="mt-4 grid grid-cols-2 gap-3">
+                    {profiles.slice(0, 4).map((profile, index) => (
+                      <li key={profile.id}>
+                        <Link href={`/pro/${profile.username}`} className={`flex min-h-36 flex-col items-center justify-center rounded-panel p-4 text-center shadow-sm transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${pastelCards[index % pastelCards.length]}`}>
+                          <Avatar src={profile.avatar_url} name={profile.full_name || profile.username} size={64} />
+                          <span className="mt-3 line-clamp-2 text-sm font-extrabold">{profile.full_name || profile.username}</span>
+                          {profile.headline && <span className="mt-1 line-clamp-2 text-xs font-semibold text-gray-500 dark:text-gray-300">{profile.headline}</span>}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section aria-labelledby="home-suggestions-title">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 id="home-suggestions-title" className="text-xl font-extrabold">{t("home.suggestionsTitle")}</h2>
+                  <Link href="/discover" className="text-sm font-extrabold text-primary hover:underline">{t("home.availableViewAll")}</Link>
+                </div>
+                {profiles === null ? (
+                  <p role="status" className="mt-4 text-sm text-gray-500">{t("home.availableLoading")}</p>
+                ) : profiles.length === 0 ? (
+                  <p className="mt-4 rounded-panel bg-pastel-blue px-5 py-5 text-sm leading-7 text-gray-600 dark:bg-primary/15 dark:text-gray-300">{t("home.suggestionsEmpty")}</p>
+                ) : (
+                  <ul className="mt-4 space-y-3">
+                    {profiles.slice(0, 4).map((profile) => {
+                      const { visible, remaining } = splitVisibleSkills(profile.skills);
+                      return (
+                        <li key={profile.id}>
+                          <Link href={`/pro/${profile.username}`} className="flex items-center gap-3 rounded-panel bg-canvas p-3 ring-1 ring-border-light transition hover:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black dark:ring-white/10">
+                            <Avatar src={profile.avatar_url} name={profile.full_name || profile.username} size={48} />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate font-extrabold">{profile.full_name || profile.username}</span>
+                              <span className="block truncate text-xs font-semibold text-gray-500 dark:text-gray-300">
+                                {profile.headline || profile.location || visible.join(" · ")}
+                                {remaining > 0 ? ` +${remaining}` : ""}
+                              </span>
+                            </span>
+                            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-true-black font-extrabold text-soft-white dark:bg-soft-white dark:text-true-black">+</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+
+              <section aria-labelledby="home-recommendations-title">
+                <h2 id="home-recommendations-title" className="text-xl font-extrabold">{t("home.recommendationsTitle")}</h2>
+                <ul className="mt-4 flex flex-wrap gap-3">
+                  {[1, 2, 3, 4].map((category, index) => (
+                    <li key={category}>
+                      <Link href="/discover" className={`flex h-24 w-24 items-center justify-center rounded-full p-3 text-center text-sm font-extrabold shadow-sm transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${categoryStyles[index]}`}>
+                        {t(`home.category${category}`)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+          </aside>
         </div>
-      </section>
+
+        {/* Mobile/tablet real suggestions below the feed. */}
+        <section aria-labelledby="home-mobile-suggestions" className="mt-10 lg:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="home-mobile-suggestions" className="text-2xl font-extrabold">{t("home.suggestionsTitle")}</h2>
+            <Link href="/discover" className="text-sm font-extrabold text-primary hover:underline">{t("home.availableViewAll")}</Link>
+          </div>
+          {profiles === null ? (
+            <p role="status" className="mt-4 text-gray-500">{t("home.availableLoading")}</p>
+          ) : profiles.length === 0 ? (
+            <p className="mt-4 rounded-panel bg-pastel-blue px-5 py-5 leading-7 text-gray-600 dark:bg-primary/15 dark:text-gray-300">{t("home.availableEmpty")}</p>
+          ) : (
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+              {profiles.map((profile, index) => {
+                const { visible, remaining } = splitVisibleSkills(profile.skills);
+                return (
+                  <li key={profile.id}>
+                    <Link href={`/pro/${profile.username}`} className={`block h-full rounded-panel p-5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${pastelCards[index % pastelCards.length]}`}>
+                      <span className="flex items-center gap-3">
+                        <Avatar src={profile.avatar_url} name={profile.full_name || profile.username} size={52} />
+                        <span className="min-w-0">
+                          <span className="block truncate font-extrabold">{profile.full_name || profile.username}</span>
+                          {profile.location && <span className="block truncate text-sm font-semibold text-gray-500 dark:text-gray-300">{profile.location}</span>}
+                        </span>
+                      </span>
+                      {profile.headline && <span className="mt-3 block text-sm leading-7 text-gray-700 dark:text-gray-200">{profile.headline}</span>}
+                      {visible.length > 0 && (
+                        <span className="mt-3 flex flex-wrap gap-1.5">
+                          {visible.map((skill) => (
+                            <span key={skill} className="rounded-full bg-white/80 px-2.5 py-1 text-xs font-bold text-true-black dark:bg-true-black/40 dark:text-soft-white">{skill}</span>
+                          ))}
+                          {remaining > 0 && <span className="rounded-full bg-white/80 px-2.5 py-1 text-xs font-bold text-true-black dark:bg-true-black/40 dark:text-soft-white">+{remaining}</span>}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

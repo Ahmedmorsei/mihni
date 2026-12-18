@@ -18,9 +18,9 @@ function getInitialTheme(): boolean {
     // localStorage can be unavailable (privacy mode, SSR, etc.) - ignore.
   }
 
-  // Electric Social is dark-first: without a stored choice, default to
-  // dark so this matches the pre-hydration theme script in the layout.
-  return true;
+  // Owner visual reference is a light cream canvas: without a stored
+  // choice, default to light, matching the layout theme script.
+  return false;
 }
 
 export default function ThemeToggle() {

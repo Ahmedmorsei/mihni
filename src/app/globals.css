@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 body {
-  @apply bg-white text-gray-900 dark:bg-night dark:text-gray-100;
-  font-family: var(--font-noto-arabic), "Noto Sans Arabic", Arial, sans-serif;
+  @apply bg-canvas text-true-black dark:bg-true-black dark:text-soft-white;
+  font-family: var(--font-noto-arabic), var(--font-manrope), "Noto Sans Arabic", Arial, sans-serif;
 }
 
 html {
@@ -21,7 +21,7 @@ html {
 }
 
 *:focus-visible {
-  outline: 2px solid #2e6bff;
+  outline: 2px solid #4263ff;
   outline-offset: 2px;
 }
 

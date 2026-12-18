@@ -11,7 +11,7 @@ import {
 
 import en from "@/messages/en.json";
 import ar from "@/messages/ar.json";
-import { defaultLocale, locales, type Locale } from "./config";
+import { defaultLocale, detectBrowserLocale, locales, type Locale } from "./config";
 
 type Messages = typeof en;
 
@@ -56,18 +56,21 @@ const defaultContextValue: LanguageContextValue = {
 const LanguageContext = createContext<LanguageContextValue>(defaultContextValue);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>(defaultLocale);
+  const [locale, setLocaleState] = useState<Locale>(defaultLocale);
   const [localeReady, setLocaleReady] = useState(false);
 
   useEffect(() => {
+    let initialLocale = detectBrowserLocale();
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored && (locales as readonly string[]).includes(stored)) {
-        setLocale(stored as Locale);
+        // Manual choice always overrides browser/region detection.
+        initialLocale = stored as Locale;
       }
     } catch {
       // localStorage can be unavailable (privacy mode, SSR, etc.) - ignore.
     }
+    setLocaleState(initialLocale);
     setLocaleReady(true);
   }, []);
 
@@ -75,13 +78,16 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (!localeReady) return;
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+  }, [locale, localeReady]);
 
+  const setLocale = (nextLocale: Locale) => {
+    setLocaleState(nextLocale);
     try {
-      window.localStorage.setItem(STORAGE_KEY, locale);
+      window.localStorage.setItem(STORAGE_KEY, nextLocale);
     } catch {
       // Ignore write errors (e.g. storage disabled/full).
     }
-  }, [locale, localeReady]);
+  };
 
   const value = useMemo<LanguageContextValue>(
     () => ({ locale, setLocale, t: createTranslator(locale) }),

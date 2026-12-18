@@ -3,12 +3,19 @@ import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import Providers from "@/components/Providers";
 import type { Metadata } from "next";
-import { Noto_Sans_Arabic } from "next/font/google";
+import { Manrope, Noto_Sans_Arabic } from "next/font/google";
 
 const notoSansArabic = Noto_Sans_Arabic({
   subsets: ["arabic"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-noto-arabic",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-manrope",
   display: "swap",
 });
 
@@ -46,16 +53,35 @@ export const metadata: Metadata = {
 
 // Applied before hydration so the correct theme is set on first paint and
 // there's no light -> dark (or dark -> light) flash for returning visitors.
-// Electric Social is dark-first: visitors without a stored preference get
-// dark mode, while a stored choice always wins.
+// Owner visual reference is a light cream canvas: visitors without a
+// stored preference get light, while a stored choice always wins.
 const themeInitScript = `
 (function () {
   try {
     var stored = localStorage.getItem("theme");
-    var isDark = stored ? stored === "dark" : true;
+    var isDark = stored ? stored === "dark" : false;
     if (isDark) {
       document.documentElement.classList.add("dark");
     }
+  } catch (e) {}
+  try {
+    var storedLocale = localStorage.getItem("locale");
+    var locale = storedLocale === "ar" || storedLocale === "en" ? storedLocale : null;
+    if (!locale) {
+      var languages = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+      var arabicRegions = ["EG","SA","AE","KW","QA","BH","OM","JO","LB","SY","IQ","YE","PS","SD","LY","TN","DZ","MA","MR","SO","DJ","KM"];
+      var arabic = languages.some(function (language) {
+        var parts = String(language).toLowerCase().split("-");
+        return parts[0] === "ar" || (parts[1] && arabicRegions.indexOf(parts[1].toUpperCase()) !== -1);
+      });
+      if (!arabic) {
+        var timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        arabic = ["Africa/Cairo","Africa/Algiers","Africa/Casablanca","Africa/Khartoum","Africa/Tripoli","Africa/Tunis","Africa/Nouakchott","Africa/Mogadishu","Africa/Djibouti","Indian/Comoro","Asia/Riyadh","Asia/Dubai","Asia/Kuwait","Asia/Qatar","Asia/Bahrain","Asia/Muscat","Asia/Amman","Asia/Beirut","Asia/Damascus","Asia/Baghdad","Asia/Aden","Asia/Gaza","Asia/Hebron"].indexOf(timeZone) !== -1;
+      }
+      locale = arabic ? "ar" : "en";
+    }
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
   } catch (e) {}
 })();
 `;
@@ -66,7 +92,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning className={notoSansArabic.variable}>
+    <html lang="ar" dir="rtl" suppressHydrationWarning className={`${notoSansArabic.variable} ${manrope.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
