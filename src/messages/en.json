@@ -105,7 +105,17 @@
     "pollText": "Share your view and discuss with the community.",
     "postBadge": "Professional post",
     "jobBadge": "Work opportunity",
-    "viewAuthor": "View author profile"
+    "viewAuthor": "View author profile",
+    "feedsTitle": "Feeds",
+    "feedTabAll": "All",
+    "feedTabPosts": "Posts",
+    "feedTabOpportunities": "Opportunities",
+    "loadError": "This content could not be loaded right now. Please try again.",
+    "retry": "Retry",
+    "sidebarSignedText": "Your professional space on Mihni.",
+    "completeProfile": "Complete your profile",
+    "jobsLoading": "Loading opportunities…",
+    "jobsEmpty": "No open opportunities right now."
   },
   "theme": {
     "toggleLabel": "Toggle dark mode",

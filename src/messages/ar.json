@@ -105,7 +105,17 @@
     "pollText": "شارك رأيك وناقش مع المجتمع.",
     "postBadge": "منشور مهني",
     "jobBadge": "فرصة عمل",
-    "viewAuthor": "عرض ملف الكاتب"
+    "viewAuthor": "عرض ملف الكاتب",
+    "feedsTitle": "المنشورات",
+    "feedTabAll": "الكل",
+    "feedTabPosts": "المنشورات",
+    "feedTabOpportunities": "الفرص",
+    "loadError": "تعذر تحميل هذا المحتوى الآن. حاول مرة أخرى.",
+    "retry": "إعادة المحاولة",
+    "sidebarSignedText": "مساحتك المهنية على مِهني.",
+    "completeProfile": "أكمل ملفك",
+    "jobsLoading": "جارٍ تحميل الفرص…",
+    "jobsEmpty": "لا توجد فرص مفتوحة الآن."
   },
   "theme": {
     "toggleLabel": "تغيير المظهر الداكن",
