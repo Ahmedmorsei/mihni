@@ -202,7 +202,7 @@ export default async function DiscoverPage({
     );
 
     return (
-      <section dir="rtl" className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <section dir="rtl" className="mihni-rise mx-auto my-4 max-w-6xl rounded-[2.5rem] bg-white px-4 py-10 shadow-[0_24px_80px_rgba(70,85,110,0.20)] sm:my-8 sm:px-8 sm:py-14 dark:bg-night-raised">
         <ListPageHeader eyebrow="اكتشف" title="اكتشف المحترفين" subtitle="ابحث عن أصحاب المهارات والشركات وتصفح ملفاتهم المهنية." />
         <nav aria-label="روابط سريعة" className="mt-4 flex flex-wrap gap-2">
           <Link href="/opportunities" className={`inline-flex min-h-11 items-center rounded-full bg-pastel-yellow px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light ${focusClasses}`}>فرص العمل</Link>
@@ -243,7 +243,7 @@ export default async function DiscoverPage({
               </div>
             </div>
             <div className="flex gap-2">
-              <button type="submit" className={`min-h-11 flex-1 rounded-full bg-pastel-blue px-5 text-sm font-extrabold text-true-black ring-1 ring-feed-blue/40 ${focusClasses}`}>بحث</button>
+              <button type="submit" className={`min-h-11 flex-1 rounded-full bg-true-black px-5 text-sm font-extrabold text-white ${focusClasses}`}>بحث</button>
               {hasActiveFilters && (<Link href="/discover" className={`inline-flex min-h-11 items-center rounded-full border border-gray-300 px-4 text-sm font-semibold dark:border-gray-700 ${focusClasses}`}>مسح</Link>)}
             </div>
           </form>
@@ -322,7 +322,7 @@ export default async function DiscoverPage({
           <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-1 lg:flex-col lg:items-stretch lg:justify-end">
             <button
               type="submit"
-              className={`min-h-11 rounded-full bg-pastel-blue px-5 py-2.5 text-sm font-extrabold text-true-black ring-1 ring-feed-blue/40 ${focusClasses}`}
+              className={`min-h-11 rounded-full bg-true-black px-5 py-2.5 text-sm font-extrabold text-white ${focusClasses}`}
             >
               بحث
             </button>
@@ -383,7 +383,7 @@ export default async function DiscoverPage({
         ) : (
           <>
             <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-              {profiles.map((profile) => {
+              {profiles.map((profile, index) => {
                 const availability = availabilityStatusSchema.safeParse(
                   profile.availability_status
                 );
@@ -393,7 +393,7 @@ export default async function DiscoverPage({
                   <li key={profile.id} data-testid="discover-profile-card">
                     <Link
                       href={`/pro/${profile.username}`}
-                      className={`flex h-full gap-4 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-950 ${focusClasses}`}
+                      style={{ animationDelay: `${Math.min(index, 7) * 70}ms` }} className={`mihni-rise mihni-card flex h-full gap-4 rounded-[2rem] p-5 ${["bg-ref-sky","bg-ref-cream","bg-ref-lavender","bg-ref-mint"][index % 4]} dark:bg-gray-950 ${focusClasses}`}
                     >
                       {profile.avatar_url ? (
                         <Image

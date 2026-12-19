@@ -117,8 +117,8 @@ export default function BottomNav({ user }: { user: User | null | undefined }) {
             >
               {"central" in item && item.central ? (
                 <span
-                  className={`flex h-12 w-12 items-center justify-center rounded-full shadow-md ring-4 ring-pastel-yellow transition dark:ring-night-raised ${
-                    item.active ? "bg-feed-blue text-white" : "bg-true-black text-soft-white dark:bg-soft-white dark:text-true-black"
+                  className={`flex h-12 w-12 items-center justify-center rounded-full shadow-md ring-4 ring-white transition duration-200 active:scale-95 dark:ring-night-raised ${
+                    item.active ? "bg-ref-pink text-true-black" : "bg-true-black text-white dark:bg-soft-white dark:text-true-black"
                   }`}
                 >
                   {item.icon}

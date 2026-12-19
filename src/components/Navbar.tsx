@@ -90,7 +90,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header dir={locale === "ar" ? "rtl" : "ltr"} className="sticky top-0 z-40 lg:bg-ref-outer lg:px-5 lg:pt-3 dark:lg:from-night dark:lg:via-night dark:lg:to-night">
+      <header dir={locale === "ar" ? "rtl" : "ltr"} className="sticky top-0 z-40 bg-gradient-to-br from-ref-outer via-ref-outer-mid to-ref-outer-end lg:px-5 lg:pt-3 dark:lg:from-night dark:lg:via-night dark:lg:to-night">
         {/* Mobile top bar */}
         <nav
           aria-label={t("navbar.label")}

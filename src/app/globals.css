@@ -3,7 +3,9 @@
 @tailwind utilities;
 
 body {
-  @apply bg-canvas text-true-black dark:bg-true-black dark:text-soft-white;
+  @apply text-true-black dark:bg-true-black dark:text-soft-white;
+  background: linear-gradient(135deg, #9298ae 0%, #b9c0d2 48%, #cbd8e4 100%);
+  background-attachment: fixed;
   font-family: var(--font-noto-arabic), var(--font-manrope), "Noto Sans Arabic", Arial, sans-serif;
 }
 
@@ -40,4 +42,15 @@ html {
 .dark ::placeholder { color: #b8bec9; }
 @media (prefers-reduced-motion: reduce) {
   .hover\:-translate-y-0\.5:hover { transform: none !important; }
+}
+
+@keyframes mihni-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.mihni-rise { animation: mihni-rise 520ms cubic-bezier(.22,.8,.32,1) both; }
+.mihni-card { transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
+.mihni-card:hover { transform: translateY(-3px); }
+.mihni-card:active { transform: translateY(-1px) scale(.995); }
+button, a { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .mihni-rise { animation: none !important; }
+  .mihni-card:hover, .mihni-card:active { transform: none !important; }
 }

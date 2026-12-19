@@ -94,7 +94,7 @@ function LoginPage() {
   if (redirecting) {
     return (
       <div className="flex items-center justify-center px-4 py-16 min-h-[80vh]">
-        <div className="w-full max-w-sm bg-[#FFFEFA] dark:bg-gray-900 border border-border-light dark:border-gray-800 rounded-[2rem] shadow-xl shadow-[#E9E2D6]/60 dark:shadow-black/30 p-8 ring-4 ring-pastel-lavender/50 flex flex-col items-center gap-3 text-center">
+        <div className="w-full max-w-sm bg-white dark:bg-gray-900 border border-border-light dark:border-gray-800 rounded-[2rem] shadow-xl shadow-[#E9E2D6]/60 dark:shadow-black/30 p-8 ring-4 ring-ref-pink/60 flex flex-col items-center gap-3 text-center">
           <Spinner className="h-6 w-6 text-primary" />
           <p role="status" className="text-sm text-gray-500">
             Logging you in...
@@ -106,7 +106,7 @@ function LoginPage() {
 
   return (
     <div className="flex items-center justify-center px-4 py-16 min-h-[80vh]">
-      <div className="w-full max-w-sm bg-[#FFFEFA] dark:bg-gray-900 border border-border-light dark:border-gray-800 rounded-[2rem] shadow-xl shadow-[#E9E2D6]/60 dark:shadow-black/30 p-8 ring-4 ring-pastel-lavender/50">
+      <div className="w-full max-w-sm bg-white dark:bg-gray-900 border border-border-light dark:border-gray-800 rounded-[2rem] shadow-xl shadow-[#E9E2D6]/60 dark:shadow-black/30 p-8 ring-4 ring-ref-pink/60">
         <h1 className="text-2xl font-bold mb-1">أهلاً بعودتك</h1>
         <p className="text-sm text-gray-500 mb-6">سجّل الدخول للمتابعة إلى حسابك.</p>
         <form onSubmit={handleSubmit(handleLogin)} className="flex flex-col gap-4">
@@ -166,7 +166,7 @@ function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex items-center justify-center gap-2 bg-pastel-blue hover:bg-ref-sky text-true-black ring-1 ring-feed-blue/40 disabled:opacity-60 disabled:cursor-not-allowed rounded-full px-3 py-2.5 text-sm font-extrabold transition"
+            className="flex items-center justify-center gap-2 bg-true-black hover:bg-ref-pink text-white hover:text-true-black disabled:opacity-60 disabled:cursor-not-allowed rounded-full px-3 py-2.5 text-sm font-extrabold transition"
           >
             {loading ? <><Spinner /> جارٍ تسجيل الدخول...</> : "تسجيل الدخول"}
           </button>

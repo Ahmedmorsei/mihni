@@ -40,10 +40,10 @@ type LatestJob = {
 };
 
 const pastelCards = [
-  "bg-[#E8F0F7] lg:bg-ref-sky dark:bg-primary/15",
-  "bg-[#FAF0D8] lg:bg-ref-cream dark:bg-coral/10",
-  "bg-[#EFEBF6] lg:bg-ref-lavender dark:bg-purple/15",
-  "bg-[#E9F3EC] lg:bg-ref-mint dark:bg-turquoise/10",
+  "bg-ref-sky dark:bg-primary/15",
+  "bg-ref-cream dark:bg-coral/10",
+  "bg-ref-lavender dark:bg-purple/15",
+  "bg-ref-mint dark:bg-turquoise/10",
 ];
 
 const categoryStyles = [
@@ -246,12 +246,12 @@ export default function HomePage() {
   ] as const;
 
   return (
-    <div dir={locale === "ar" ? "rtl" : "ltr"} className="relative overflow-hidden px-3 pb-20 pt-5 sm:px-6 sm:pt-8 lg:bg-gradient-to-br lg:from-ref-outer lg:via-ref-outer-mid lg:to-ref-outer-end lg:px-8 lg:pb-10 dark:lg:from-night dark:lg:via-night dark:lg:to-night">
+    <div dir={locale === "ar" ? "rtl" : "ltr"} className="relative overflow-hidden px-3 pb-20 pt-5 sm:px-6 sm:pt-8 bg-gradient-to-br from-ref-outer via-ref-outer-mid to-ref-outer-end lg:px-8 lg:pb-10 dark:lg:from-night dark:lg:via-night dark:lg:to-night">
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 start-[8%] h-64 w-64 rounded-full bg-pastel-pink/60 blur-3xl dark:bg-coral/10" />
       <div aria-hidden="true" className="pointer-events-none absolute top-72 end-[4%] h-72 w-72 rounded-full bg-pastel-blue/70 blur-3xl dark:bg-primary/10" />
       <div aria-hidden="true" className="pointer-events-none absolute bottom-10 start-[35%] h-56 w-56 rounded-full bg-pastel-yellow/70 blur-3xl dark:bg-coral/10" />
 
-      <div className="relative mx-auto max-w-7xl rounded-[3.25rem] border border-white/90 bg-[#FFFEFA] p-5 shadow-[0_24px_80px_rgba(80,72,58,0.10)] sm:p-8 lg:max-w-[1500px] lg:rounded-[3.75rem] lg:border-white lg:bg-ref-container lg:p-8 lg:shadow-[0_28px_90px_rgba(70,85,110,0.22)] xl:p-10 dark:border-white/10 dark:bg-night-raised/90">
+      <div className="relative mx-auto max-w-7xl rounded-[3.25rem] border border-white/90 bg-white p-5 shadow-[0_24px_80px_rgba(80,72,58,0.10)] sm:p-8 lg:max-w-[1500px] lg:rounded-[3.75rem] lg:border-white lg:bg-white lg:p-8 lg:shadow-[0_28px_90px_rgba(70,85,110,0.22)] xl:p-10 dark:border-white/10 dark:bg-night-raised/90">
         <div className="grid gap-8 lg:grid-cols-[215px_minmax(0,1fr)] lg:gap-7 xl:grid-cols-[240px_minmax(0,1fr)_285px] xl:gap-9">
           {/* Logical start sidebar: right in Arabic RTL, left in English LTR. */}
           <aside className="hidden lg:block">
@@ -374,7 +374,7 @@ export default function HomePage() {
 
             <div className="mt-10 hidden flex-wrap items-center justify-between gap-4 lg:flex">
               <h2 className="text-3xl font-extrabold">{t("home.feedsTitle")}</h2>
-              <div aria-label={t("home.feedsTitle")} className="flex rounded-full bg-pastel-blue p-1 dark:bg-night">
+              <div aria-label={t("home.feedsTitle")} className="flex rounded-full bg-ref-sky p-1 dark:bg-night">
                 {([["all", t("home.feedTabAll")], ["posts", t("home.feedTabPosts")], ["opportunities", t("home.feedTabOpportunities")]] as const).map(([value, label]) => (
                   <button key={value} type="button" aria-pressed={feedTab === value} onClick={() => setFeedTab(value)} className={`min-h-11 rounded-full px-4 text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${feedTab === value ? "bg-true-black text-soft-white shadow" : "text-gray-600 hover:text-true-black dark:text-gray-300"}`}>{label}</button>
                 ))}
@@ -395,14 +395,14 @@ export default function HomePage() {
             ) : posts.length === 0 ? (
               <div className="mt-7 rounded-[2.75rem] bg-pastel-yellow px-8 py-10 text-center dark:bg-coral/15">
                 <p className="leading-8 text-gray-700 dark:text-gray-200">{t("home.feedEmpty")}</p>
-                <Link href="/create" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-true-black px-6 font-bold text-soft-white hover:bg-primary">
+                <Link href="/create" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-true-black px-6 font-bold text-white transition hover:bg-ref-pink hover:text-true-black active:scale-95">
                   {t("home.createWork")}
                 </Link>
               </div>
             ) : (
               <ul className={`mt-7 space-y-7 ${feedTab === "opportunities" ? "lg:hidden" : ""}`}>
                 {posts.map((post, index) => (
-                  <li key={post.id} className={`min-h-48 rounded-[2.75rem] p-7 shadow-[0_14px_40px_rgba(80,72,58,0.07)] sm:min-h-56 sm:p-9 ${pastelCards[index % pastelCards.length]}`}>
+                  <li key={post.id} style={{ animationDelay: `${Math.min(index, 7) * 80}ms` }} className={`mihni-rise mihni-card min-h-48 rounded-[2.75rem] p-7 shadow-[0_14px_40px_rgba(80,72,58,0.07)] sm:min-h-56 sm:p-9 ${pastelCards[index % pastelCards.length]}`}>
                     <Link href={`/pro/${post.authorUsername}`} className="flex items-center gap-3 rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                       <Avatar src={post.authorAvatar} name={post.authorName} size={56} />
                       <span className="min-w-0">
@@ -423,13 +423,13 @@ export default function HomePage() {
             )}</div>
 
             {/* Floating composer: leads to the real create flow. */}
-            <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 mt-9 lg:bottom-5 rounded-[2.5rem] border border-white/80 bg-white p-3 shadow-[0_18px_50px_rgba(37,60,70,0.18)] dark:border-white/10 dark:bg-night-raised/95">
+            <div className="mihni-rise sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 mt-9 lg:bottom-5 rounded-[2.5rem] border border-white/80 bg-white p-3 shadow-[0_18px_50px_rgba(37,60,70,0.18)] dark:border-white/10 dark:bg-night-raised/95">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage to-pastel-sky font-extrabold text-true-black sm:flex">م</span>
                 <Link href="/create" className="flex min-h-12 flex-1 items-center rounded-full bg-canvas px-5 text-gray-500 ring-1 ring-border-light transition hover:ring-primary dark:bg-true-black dark:text-gray-300 dark:ring-white/10">
                   {t("home.composerPlaceholder")}
                 </Link>
-                <Link href="/create" className="flex min-h-12 shrink-0 items-center rounded-full bg-true-black px-6 font-extrabold text-soft-white hover:bg-primary">
+                <Link href="/create" className="flex min-h-12 shrink-0 items-center rounded-full bg-true-black px-6 font-extrabold text-white transition hover:bg-ref-pink hover:text-true-black active:scale-95">
                   {t("home.composerButton")}
                 </Link>
               </div>
@@ -449,7 +449,7 @@ export default function HomePage() {
                 <ul className="mt-6 grid gap-5 sm:grid-cols-3">
                   {jobs.map((job, index) => (
                     <li key={job.id}>
-                      <Link href={`/opportunities/${job.id}`} className={`block h-full min-h-44 rounded-[2.5rem] p-7 shadow-[0_14px_40px_rgba(80,72,58,0.07)] transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${pastelCards[(index + 1) % pastelCards.length]}`}>
+                      <Link href={`/opportunities/${job.id}`} style={{ animationDelay: `${Math.min(index, 7) * 70}ms` }} className={`block h-full min-h-44 mihni-rise mihni-card rounded-[2.5rem] p-7 shadow-[0_14px_40px_rgba(80,72,58,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${pastelCards[(index + 1) % pastelCards.length]}`}>
                         <span className="block font-extrabold leading-7">{job.title}</span>
                         <span className="mt-2 block text-sm font-semibold text-gray-500 dark:text-gray-300">
                           {[job.location, new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(job.created_at))].filter(Boolean).join(" · ")}
@@ -496,7 +496,7 @@ export default function HomePage() {
                   <ul className="mt-5 grid grid-cols-2 gap-4">
                     {faceProfiles.map((profile, index) => (
                       <li key={profile.id}>
-                        <Link href={`/pro/${profile.username}`} className={`flex min-h-36 flex-col items-center justify-center rounded-[2.5rem] p-5 text-center shadow-sm transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${pastelCards[index % pastelCards.length]}`}>
+                        <Link href={`/pro/${profile.username}`} style={{ animationDelay: `${Math.min(index, 7) * 70}ms` }} className={`flex min-h-36 flex-col items-center justify-center mihni-rise mihni-card rounded-[2.5rem] p-5 text-center shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${pastelCards[index % pastelCards.length]}`}>
                           <Avatar src={profile.avatar_url} name={profile.full_name || profile.username} size={64} />
                           <span className="mt-3 line-clamp-2 text-sm font-extrabold">{profile.full_name || profile.username}</span>
                           {profile.headline && <span className="mt-1 line-clamp-2 text-xs font-semibold text-gray-500 dark:text-gray-300">{profile.headline}</span>}
@@ -544,7 +544,7 @@ export default function HomePage() {
                 <ul className="mt-5 flex flex-wrap gap-4">
                   {[1, 2, 3, 4].map((category, index) => (
                     <li key={category}>
-                      <Link href="/discover" className={`flex h-24 w-24 items-center justify-center rounded-full p-3 text-center text-sm font-extrabold shadow-sm transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${categoryStyles[index]}`}>
+                      <Link href="/discover" style={{ animationDelay: `${index * 70}ms` }} className={`flex h-24 w-24 items-center justify-center mihni-rise mihni-card rounded-full p-3 text-center text-sm font-extrabold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${categoryStyles[index]}`}>
                         {t(`home.category${category}`)}
                       </Link>
                     </li>
