@@ -71,14 +71,26 @@ grant insert (
 grant update (alt_text, position) on public.post_media to authenticated;
 grant delete on public.post_media to authenticated;
 
--- Media rows follow post visibility (posts are public), hidden from a
--- blocked pair for signed-in readers; the owner always sees their own.
+-- Posts have no visibility column: they are public while their author
+-- profile is published. Media therefore requires the linked post and a
+-- published author, and is hidden from a blocked pair for signed-in
+-- readers; the owner always sees their own rows.
 create policy "post media is readable with its post"
   on public.post_media for select
   to anon, authenticated
   using (
     owner_id = (select auth.uid())
-    or not public.pair_blocked(owner_id)
+    or (
+      not public.pair_blocked(owner_id)
+      and exists (
+        select 1
+        from public.posts p
+        join public.profiles author on author.id = p.author_id
+        where p.id = post_id
+          and p.author_id = owner_id
+          and author.username is not null
+      )
+    )
   );
 
 create policy "post authors can attach media"
@@ -90,8 +102,12 @@ create policy "post authors can attach media"
     -- post must be theirs; neither can be borrowed from another user.
     and storage_path like (select auth.uid())::text || '/%'
     and exists (
-      select 1 from public.posts p
-      where p.id = post_id and p.author_id = (select auth.uid())
+      select 1
+      from public.posts p
+      join public.profiles author on author.id = p.author_id
+      where p.id = post_id
+        and p.author_id = (select auth.uid())
+        and author.username is not null
     )
   );
 
@@ -115,8 +131,9 @@ create policy "owners can upload post media"
     and (storage.foldername(name))[1] = (select auth.uid())::text
   );
 
--- Public read only for objects actually linked from a post_media row
--- (posts themselves are public). Unlinked/orphan objects stay owner-only.
+-- Public read only for objects linked to a post by a published author,
+-- matching the post_media row policy (including block enforcement).
+-- Unlinked/orphan objects stay owner-only.
 create policy "linked post media is readable"
   on storage.objects for select
   to anon, authenticated
@@ -125,7 +142,14 @@ create policy "linked post media is readable"
     and (
       (storage.foldername(name))[1] = (select auth.uid())::text
       or exists (
-        select 1 from public.post_media m where m.storage_path = name
+        select 1
+        from public.post_media m
+        join public.posts p on p.id = m.post_id
+        join public.profiles author on author.id = p.author_id
+        where m.storage_path = name
+          and p.author_id = m.owner_id
+          and author.username is not null
+          and not public.pair_blocked(m.owner_id)
       )
     )
   );
@@ -270,7 +294,12 @@ create policy "users can report visible targets as themselves"
         where p.id = target_id and p.username is not null
       )
       when 'post' then exists (
-        select 1 from public.posts p where p.id = target_id
+        select 1
+        from public.posts p
+        join public.profiles author on author.id = p.author_id
+        where p.id = target_id
+          and author.username is not null
+          and not public.pair_blocked(p.author_id)
       )
       when 'series' then exists (
         select 1 from public.content_series s where s.id = target_id
@@ -279,7 +308,14 @@ create policy "users can report visible targets as themselves"
         select 1 from public.lessons l where l.id = target_id
       )
       when 'post_media' then exists (
-        select 1 from public.post_media m where m.id = target_id
+        select 1
+        from public.post_media m
+        join public.posts p on p.id = m.post_id
+        join public.profiles author on author.id = p.author_id
+        where m.id = target_id
+          and p.author_id = m.owner_id
+          and author.username is not null
+          and not public.pair_blocked(m.owner_id)
       )
       -- job/service/request keep the previous behaviour in this slice;
       -- tightening them needs their visibility rules reviewed separately.
