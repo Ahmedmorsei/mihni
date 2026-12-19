@@ -24,5 +24,12 @@ describe("next.config.js security headers", () => {
     expect(headerMap["Permissions-Policy"]).toContain("camera=()");
     expect(headerMap["Content-Security-Policy"]).toContain("default-src 'self'");
     expect(headerMap["Content-Security-Policy"]).toContain("frame-ancestors 'none'");
+    // Official lesson embeds only; no other frame source may be added
+    // without updating src/lib/embeds.ts and the rights review.
+    expect(headerMap["Content-Security-Policy"]).toContain(
+      "frame-src https://www.youtube-nocookie.com https://player.vimeo.com"
+    );
+    expect(headerMap["Content-Security-Policy"]).not.toContain("instagram");
+    expect(headerMap["Content-Security-Policy"]).not.toContain("tiktok");
   });
 });

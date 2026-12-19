@@ -48,7 +48,7 @@ type Profile = {
 
 const focusClasses =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
-const inputClasses = `w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-950 ${focusClasses}`;
+const inputClasses = `min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-950 ${focusClasses}`;
 
 async function loadDiscover(params: DiscoverParams, skills: Skill[]) {
   const { count: publishedCount, error: publishedError } = await supabase
@@ -211,7 +211,7 @@ export default async function DiscoverPage({
         </nav>
 
         <details className="mt-6 rounded-2xl border border-border-light bg-white p-3 dark:border-gray-800 dark:bg-gray-950 lg:hidden" open={hasActiveFilters}>
-          <summary className="flex min-h-11 cursor-pointer items-center justify-between px-2 font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">البحث والفلاتر<span aria-hidden="true" className="text-gray-500">▾</span></summary>
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between px-2 font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">البحث والفلاتر<span aria-hidden="true" className="text-gray-600">▾</span></summary>
           <form method="get" action="/discover" className="mt-3 grid gap-3">
             <div>
               <label htmlFor="discover-q-m" className="mb-1 block text-sm font-medium">البحث</label>
@@ -329,7 +329,7 @@ export default async function DiscoverPage({
             {hasActiveFilters && (
               <Link
                 href="/discover"
-                className={`rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold dark:border-gray-700 ${focusClasses}`}
+                className={`inline-flex min-h-11 items-center rounded-full border border-gray-300 px-4 text-sm font-extrabold dark:border-gray-700 ${focusClasses}`}
               >
                 مسح كل الفلاتر
               </Link>
@@ -423,7 +423,7 @@ export default async function DiscoverPage({
                           <p className="mt-1 text-sm text-gray-700 dark:text-gray-200">{profile.headline}</p>
                         )}
                         {profile.location && (
-                          <p className="mt-1 text-sm text-gray-500">{profile.location}</p>
+                          <p className="mt-1 text-sm font-semibold text-gray-600 dark:text-gray-300"><bdi>{profile.location}</bdi></p>
                         )}
                         {availability.success && (
                           <p className={`mt-2 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-sm font-bold ${availability.data === "available" ? "bg-pastel-mint text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200" : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200"}`}>
@@ -462,7 +462,7 @@ export default async function DiscoverPage({
               <div className="mt-8 text-center">
                 <Link
                   href={buildDiscoverHref(params, { batches: params.batches + 1 })}
-                  className={`inline-block rounded-lg border border-gray-300 px-6 py-2.5 text-sm font-semibold dark:border-gray-700 ${focusClasses}`}
+                  className={`inline-flex min-h-11 items-center rounded-full border border-gray-300 bg-white px-6 text-sm font-extrabold text-true-black dark:border-gray-700 dark:bg-night dark:text-soft-white ${focusClasses}`}
                 >
                   عرض المزيد
                 </Link>
@@ -480,7 +480,7 @@ export default async function DiscoverPage({
     return (
       <section dir="rtl" className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <h1 className="text-3xl font-bold">اكتشف المحترفين</h1>
-        <EmptyState title="حدث خطأ أثناء تحميل النتائج" description="تحقق من اتصالك ثم حاول مرة أخرى." ctaHref={buildDiscoverHref(params)} ctaLabel="إعادة المحاولة" />
+        <EmptyState tone="error" title="حدث خطأ أثناء تحميل النتائج" description="تحقق من اتصالك ثم حاول مرة أخرى." ctaHref={buildDiscoverHref(params)} ctaLabel="إعادة المحاولة" />
       </section>
     );
   }

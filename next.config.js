@@ -35,6 +35,11 @@ const nextConfig = {
               "img-src 'self' data: https:",
               "font-src 'self' data:",
               "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+              // Official lesson embeds only (Phase 1B): YouTube
+              // privacy-enhanced host + Vimeo player. No other frame
+              // source is allowed; Instagram/TikTok SDK embeds are not
+              // enabled. Keep in sync with src/lib/embeds.ts.
+              "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
               "frame-ancestors 'none'",
             ].join("; "),
           },

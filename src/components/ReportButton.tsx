@@ -35,7 +35,7 @@ export default function ReportButton({
   }, []);
 
   if (me === undefined || me === null) return null;
-  if (done) return <p className="text-sm text-gray-500">تم إرسال البلاغ. شكراً لك.</p>;
+  if (done) return <p className="text-sm text-gray-600">تم إرسال البلاغ. شكراً لك.</p>;
 
   async function submit() {
     if (!me) return;
@@ -63,7 +63,7 @@ export default function ReportButton({
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="text-sm font-semibold text-gray-500 hover:text-coral">
+      <button type="button" onClick={() => setOpen(true)} className="text-sm font-semibold text-gray-600 hover:text-coral">
         إبلاغ
       </button>
     );

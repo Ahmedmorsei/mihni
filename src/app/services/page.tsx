@@ -1,9 +1,11 @@
 import Image from "next/image";
+import { formatDate } from "@/lib/format";
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabaseServer";
 import { escapeIlikeTerm } from "@/lib/discover";
 import { categoryLabels, listingCategories, parseListingParams, type ServiceRow } from "@/lib/market";
 import EmptyState from "@/components/EmptyState";
+import { avatarInitial } from "@/lib/avatarInitial";
 import ListPageHeader from "@/components/ListPageHeader";
 
 export const dynamic = "force-dynamic";
@@ -48,11 +50,15 @@ export default async function ServicesPage({
   }
   const visible = rows.filter((row) => owners.has(row.provider_id));
 
-  const inputClasses = "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700 dark:bg-night-raised";
+  const inputClasses = "min-h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700 dark:bg-night-raised";
 
   return (
     <main dir="rtl" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <ListPageHeader eyebrow="الخدمات" title="خدمات مهنية" subtitle="ابحث عن مقدم خدمة يناسب احتياجك، أو اعرض خدمتك للمهنيين والعملاء." />
+      <nav aria-label="روابط سريعة" className="mt-4 flex flex-wrap gap-2">
+        <Link href="/create/service" className="inline-flex min-h-11 items-center rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-ref-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">اعرض خدمتك</Link>
+        <Link href="/discover" className="inline-flex min-h-11 items-center rounded-full bg-ref-sky px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">اكتشف المحترفين</Link>
+      </nav>
 
       <form method="get" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-12" role="search">
         <label className="grid gap-1 text-sm font-medium sm:col-span-2 lg:col-span-6">
@@ -67,16 +73,18 @@ export default async function ServicesPage({
           </select>
         </label>
         <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-3">
-          <button type="submit" className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90">بحث</button>
-          {hasFilters && <Link href="/services" className="py-2.5 text-sm font-semibold text-primary hover:underline">مسح الفلاتر</Link>}
+          <button type="submit" className="inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white hover:bg-ref-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">بحث</button>
+          {hasFilters && <Link href="/services" className="inline-flex min-h-11 items-center px-2 text-sm font-extrabold text-gray-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-gray-200">مسح الفلاتر</Link>}
         </div>
       </form>
 
-      <p aria-live="polite" className="mt-6 text-sm text-gray-500">
+      <p aria-live="polite" className="mt-6 text-sm font-semibold text-gray-600 dark:text-gray-300">
         {visible.length ? `${visible.length} خدمة متاحة` : ""}
       </p>
 
-      {visible.length ? (
+      {error ? (
+        <EmptyState tone="error" title="تعذر تحميل الخدمات" description="حدث خطأ أثناء التحميل. تحقق من اتصالك ثم حاول مرة أخرى." ctaHref="/services" ctaLabel="إعادة المحاولة" />
+      ) : visible.length ? (
         <ul className="mt-4 grid gap-4 sm:grid-cols-2">
           {visible.map((row) => {
             const owner = owners.get(row.provider_id)!;
@@ -87,12 +95,12 @@ export default async function ServicesPage({
                     {owner.avatar_url ? (
                       <Image src={owner.avatar_url} alt="" width={40} height={40} unoptimized className="h-10 w-10 rounded-full object-cover" />
                     ) : (
-                      <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-night">م</span>
+                      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender font-extrabold text-true-black">{avatarInitial(owner.full_name || owner.username)}</span>
                     )}
                     <span className="min-w-0">
                       <span className="block truncate font-bold">{owner.full_name || owner.username}</span>
-                      <time dateTime={row.created_at} className="block text-xs text-gray-500">
-                        {new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium" }).format(new Date(row.created_at))}
+                      <time dateTime={row.created_at} className="block text-xs font-semibold text-gray-600 dark:text-gray-300">
+                        {formatDate("ar", row.created_at)}
                       </time>
                     </span>
                   </span>

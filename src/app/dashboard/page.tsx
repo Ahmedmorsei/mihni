@@ -81,9 +81,9 @@ export default function DashboardPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="profile-progress-heading" className="text-xl font-bold">ملفك المهني</h2>
-            <p className="mt-1 text-sm text-gray-500">{getProfileCompletionMessage(completion)}</p>
+            <p className="mt-1 text-sm text-gray-600">{getProfileCompletionMessage(completion)}</p>
           </div>
-          <Link href="/profile" className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90">تحديث الملف</Link>
+          <Link href="/profile" className="inline-flex min-h-11 items-center rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-ref-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">تحديث الملف</Link>
         </div>
         <div className="mt-5 flex items-center gap-3">
           <div role="progressbar" aria-label="اكتمال الملف المهني" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completion} className="h-2 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
@@ -94,18 +94,18 @@ export default function DashboardPage() {
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
           {checklist.map(({ key, label }) => {
             const done = profile ? isComplete(profile, key) : false;
-            return <li key={key} className="flex items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 dark:bg-gray-900"><span aria-hidden="true" className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${done ? "bg-emerald-100 text-emerald-700" : "bg-gray-200 text-gray-500 dark:bg-gray-800"}`}>{done ? "✓" : "○"}</span><span className="text-sm font-medium">{label}</span></li>;
+            return <li key={key} className="flex items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 dark:bg-gray-900"><span aria-hidden="true" className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${done ? "bg-emerald-100 text-emerald-700" : "bg-gray-200 text-gray-600 dark:bg-gray-800"}`}>{done ? "✓" : "○"}</span><span className="text-sm font-medium">{label}</span></li>;
           })}
         </ul>
         <div className="mt-6 border-t border-gray-200 pt-5 dark:border-gray-800">
-          {username ? <Link href={`/pro/${encodeURIComponent(username)}`} className="text-sm font-semibold text-primary hover:underline">عرض ملفي العام</Link> : <p className="text-sm text-gray-500">اختر اسم مستخدم من صفحة الملف المهني لتتمكن من عرض ملفك العام.</p>}
+          {username ? <Link href={`/pro/${encodeURIComponent(username)}`} className="inline-flex min-h-11 items-center text-sm font-extrabold text-gray-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-gray-200">عرض ملفي العام</Link> : <p className="text-sm text-gray-600">اختر اسم مستخدم من صفحة الملف المهني لتتمكن من عرض ملفك العام.</p>}
         </div>
       </section>
       <section className="mt-8">
         <h2 className="text-lg font-bold">خطوتك التالية</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <Link href="/opportunities" className="rounded-lg border border-gray-200 p-5 font-semibold hover:border-primary dark:border-gray-800">أبحث عن شغل <span className="mt-1 block text-sm font-normal text-gray-500">استكشف فرص العمل — قريباً</span></Link>
-          <Link href="/discover" className="rounded-lg border border-gray-200 p-5 font-semibold hover:border-primary dark:border-gray-800">أعرض خدمتي <span className="mt-1 block text-sm font-normal text-gray-500">اكتشف المحترفين — قريباً</span></Link>
+          <Link href="/opportunities" className="rounded-lg border border-gray-200 p-5 font-semibold hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800">أبحث عن شغل <span className="mt-1 block text-sm font-normal text-gray-600">تصفح فرص العمل المفتوحة الآن</span></Link>
+          <Link href="/create" className="rounded-lg border border-gray-200 p-5 font-semibold hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800">أنشئ محتوى <span className="mt-1 block text-sm font-normal text-gray-600">منشور أو فرصة أو خدمة أو طلب عمل</span></Link>
         </div>
       </section>
     </div>

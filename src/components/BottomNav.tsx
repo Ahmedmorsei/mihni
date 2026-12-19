@@ -112,7 +112,7 @@ export default function BottomNav({ user }: { user: User | null | undefined }) {
               className={`flex h-full min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 item.active
                   ? "font-extrabold text-true-black dark:text-soft-white"
-                  : "font-semibold text-gray-500 hover:text-true-black dark:text-gray-300 dark:hover:text-soft-white"
+                  : "font-semibold text-gray-600 hover:text-true-black dark:text-gray-300 dark:hover:text-soft-white"
               }`}
             >
               {"central" in item && item.central ? (

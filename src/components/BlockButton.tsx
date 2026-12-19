@@ -52,7 +52,7 @@ export default function BlockButton({ otherUserId }: { otherUserId: string }) {
       <button type="button" onClick={toggle} disabled={busy} className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold hover:border-coral hover:text-coral disabled:opacity-60 dark:border-gray-700">
         {busy ? "جارٍ التنفيذ…" : blocked ? "إلغاء الحظر" : "حظر"}
       </button>
-      {blocked && <span className="text-xs text-gray-500">هذا المهني محظور: لا رسائل ولا تقييمات بينكما.</span>}
+      {blocked && <span className="text-xs text-gray-600">هذا المهني محظور: لا رسائل ولا تقييمات بينكما.</span>}
       {error && <span role="alert" className="text-sm text-coral">{error}</span>}
     </span>
   );

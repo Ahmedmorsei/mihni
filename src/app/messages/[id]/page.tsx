@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { formatTime } from "@/lib/format";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
@@ -67,10 +68,13 @@ export default function ConversationPage({ params }: { params: { id: string } })
       setOtherName(other?.full_name || other?.username || "");
       setOtherUsername(other?.username ?? "");
       await loadMessages(row.id);
+      // Mark read through the RPC (server time, caller's column only;
+      // direct conversations updates are revoked). Await it so the
+      // unread dot is already cleared if the user goes straight back
+      // to the conversation list.
+      await supabase.rpc("mark_conversation_read", { p_conversation_id: row.id });
       if (!active) return;
       setLoading(false);
-      const readColumn = row.user_a === user.id ? "a_last_read_at" : "b_last_read_at";
-      void supabase.from("conversations").update({ [readColumn]: new Date().toISOString() }).eq("id", row.id);
     }
     void load();
     return () => { active = false; };
@@ -113,6 +117,9 @@ export default function ConversationPage({ params }: { params: { id: string } })
     }
     setBody("");
     await loadMessages(conversation.id);
+    // Sending advances last_message_at via trigger; mark own read state
+    // too so the sender's conversation does not show as unread to them.
+    await supabase.rpc("mark_conversation_read", { p_conversation_id: conversation.id });
   }
 
   if (loading) return <div className="flex min-h-80 items-center justify-center"><Spinner className="h-6 w-6 text-primary" /></div>;
@@ -133,15 +140,15 @@ export default function ConversationPage({ params }: { params: { id: string } })
             <li key={message.id} className={`flex ${mine ? "justify-start" : "justify-end"}`}>
               <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${mine ? "bg-primary text-white" : "bg-gray-100 text-gray-800 dark:bg-night-raised dark:text-gray-100"}`}>
                 <p className="whitespace-pre-wrap leading-7">{message.body}</p>
-                <time dateTime={message.created_at} className={`mt-1 block text-xs ${mine ? "text-white/70" : "text-gray-500"}`}>
-                  {new Intl.DateTimeFormat("ar-EG", { timeStyle: "short" }).format(new Date(message.created_at))}
+                <time dateTime={message.created_at} className={`mt-1 block text-xs ${mine ? "text-white/70" : "text-gray-600"}`}>
+                  {formatTime("ar", message.created_at)}
                 </time>
               </div>
             </li>
           );
         })}
       </ul>
-      {!messages.length && <p className="mt-6 text-gray-500">لا رسائل بعد. ابدأ المحادثة.</p>}
+      {!messages.length && <p className="mt-6 text-gray-600">لا رسائل بعد. ابدأ المحادثة.</p>}
       <div ref={bottomRef} />
 
       <form onSubmit={send} className="mt-6">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatDate } from "@/lib/format";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -227,6 +228,8 @@ export default function HomePage() {
   const otherProfiles = (profiles ?? []).filter((profile) => profile.id !== ownProfile?.id);
   const faceProfiles = otherProfiles.slice(0, 2);
   const suggestionProfiles = otherProfiles.slice(2, 5);
+  const mobileStoryProfiles = otherProfiles.slice(0, 4);
+  const mobileSuggestionProfiles = otherProfiles.slice(4);
   const retry = () => window.location.reload();
   const errorBox = (onRetry: () => void) => (
     <div role="alert" className="mt-5 rounded-[2.5rem] bg-pastel-pink px-6 py-6 text-sm font-semibold leading-7 text-true-black dark:bg-coral/20 dark:text-soft-white">
@@ -257,20 +260,20 @@ export default function HomePage() {
           <aside className="hidden lg:block">
             <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pe-1 pb-2">
               <div className="text-center">
-                {ownProfile === undefined ? (<p role="status" className="py-10 text-sm text-gray-500">{t("home.availableLoading")}</p>) : ownProfile ? (
+                {ownProfile === undefined ? (<p role="status" className="py-10 text-sm text-gray-600">{t("home.availableLoading")}</p>) : ownProfile ? (
                   <Link href={ownProfile.username ? `/pro/${ownProfile.username}` : "/profile"} className="block rounded-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <span className="mx-auto block w-fit rounded-full bg-gradient-to-br from-ref-pink via-ref-purple to-pastel-sky p-1.5">
                       <Avatar src={ownProfile.avatar_url} name={ownProfile.full_name || ownProfile.username || "م"} size={76} />
                     </span>
                     <h2 className="mt-4 text-xl font-extrabold">{ownProfile.full_name || ownProfile.username || t("home.sidebarTitle")}</h2>
-                    {ownProfile.username && <p dir="ltr" className="mt-1 text-sm font-bold text-gray-500">@{ownProfile.username}</p>}
-                    <p className="mx-auto mt-2 max-w-[210px] text-sm leading-6 text-gray-500 dark:text-gray-300">{ownProfile.username ? (ownProfile.headline || t("home.sidebarSignedText")) : t("home.completeProfile")}</p>
+                    {ownProfile.username && <p dir="ltr" className="mt-1 text-sm font-bold text-gray-600">@{ownProfile.username}</p>}
+                    <p className="mx-auto mt-2 max-w-[210px] text-sm leading-6 text-gray-600 dark:text-gray-300">{ownProfile.username ? (ownProfile.headline || t("home.sidebarSignedText")) : t("home.completeProfile")}</p>
                   </Link>
                 ) : (
                   <>
                     <span aria-hidden="true" className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-ref-pink via-ref-purple to-pastel-sky text-3xl font-extrabold text-true-black ring-8 ring-canvas dark:ring-true-black">م</span>
                     <h2 className="mt-4 text-xl font-extrabold">{t("home.sidebarTitle")}</h2>
-                    <p className="mx-auto mt-2 max-w-[210px] text-sm leading-6 text-gray-500 dark:text-gray-300">{t("home.sidebarText")}</p>
+                    <p className="mx-auto mt-2 max-w-[210px] text-sm leading-6 text-gray-600 dark:text-gray-300">{t("home.sidebarText")}</p>
                   </>
                 )}
               </div>
@@ -318,6 +321,7 @@ export default function HomePage() {
                 id="home-search"
                 name="q"
                 type="search"
+                enterKeyHint="search"
                 placeholder={t("home.searchPlaceholder")}
                 className="min-h-12 flex-1 rounded-full bg-transparent px-5 text-base outline-none placeholder:text-gray-600 dark:placeholder:text-gray-300 focus:ring-2 focus:ring-primary"
               />
@@ -336,12 +340,12 @@ export default function HomePage() {
             <div className="mt-9 lg:hidden">
               <h2 className="font-extrabold">{t("home.storiesTitle")}</h2>
               {profilesError ? errorBox(retry) : profiles === null ? (
-                <p role="status" className="mt-3 text-sm text-gray-500">{t("home.availableLoading")}</p>
-              ) : profiles.length === 0 ? (
+                <p role="status" className="mt-3 text-sm text-gray-600">{t("home.availableLoading")}</p>
+              ) : mobileStoryProfiles.length === 0 ? (
                 <p className="mt-3 rounded-soft bg-pastel-yellow px-5 py-4 text-sm text-gray-600 dark:bg-coral/15 dark:text-gray-300">{t("home.storiesEmpty")}</p>
               ) : (
                 <ul className="mt-3 flex gap-4 overflow-x-auto pb-2">
-                  {profiles.map((profile) => (
+                  {mobileStoryProfiles.map((profile) => (
                     <li key={profile.id} className="w-20 shrink-0 text-center">
                       <Link href={`/pro/${profile.username}`} className="block rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                         <span className="mx-auto block w-fit rounded-full bg-gradient-to-br from-pastel-rose via-pastel-violet to-pastel-sky p-1">
@@ -374,7 +378,7 @@ export default function HomePage() {
 
             <div className="mt-10 hidden flex-wrap items-center justify-between gap-4 lg:flex">
               <h2 className="text-3xl font-extrabold">{t("home.feedsTitle")}</h2>
-              <div aria-label={t("home.feedsTitle")} className="flex rounded-full bg-ref-sky p-1 dark:bg-night">
+              <div role="group" aria-label={t("home.feedsTitle")} className="flex rounded-full bg-ref-sky p-1 dark:bg-night">
                 {([["all", t("home.feedTabAll")], ["posts", t("home.feedTabPosts")], ["opportunities", t("home.feedTabOpportunities")]] as const).map(([value, label]) => (
                   <button key={value} type="button" aria-pressed={feedTab === value} onClick={() => setFeedTab(value)} className={`min-h-11 rounded-full px-4 text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${feedTab === value ? "bg-true-black text-soft-white shadow" : "text-gray-600 hover:text-true-black dark:text-gray-300"}`}>{label}</button>
                 ))}
@@ -385,7 +389,7 @@ export default function HomePage() {
                 <p className="text-sm font-extrabold text-gray-700 dark:text-gray-200">{t("home.postsLabel")}</p>
                 <h2 id="home-feed-title" className="mt-1 text-3xl font-extrabold">{t("home.feedTitle")}</h2>
               </div>
-              <Link href="/create" className="rounded-full bg-pastel-pink px-5 py-2.5 text-sm font-extrabold text-true-black hover:bg-pastel-rose hover:text-true-black dark:bg-coral/20 dark:text-soft-white">
+              <Link href="/create" className="inline-flex min-h-11 items-center rounded-full bg-pastel-pink px-5 text-sm font-extrabold text-true-black hover:bg-pastel-rose hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-coral/20 dark:text-soft-white">
                 {t("home.createWork")}
               </Link>
             </div>
@@ -407,8 +411,8 @@ export default function HomePage() {
                       <Avatar src={post.authorAvatar} name={post.authorName} size={56} />
                       <span className="min-w-0">
                         <span className="block truncate font-extrabold">{post.authorName}</span>
-                        <time dateTime={post.created_at} className="block text-xs font-semibold text-gray-500 dark:text-gray-300">
-                          {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(post.created_at))}
+                        <time dateTime={post.created_at} className="block text-xs font-semibold text-gray-600 dark:text-gray-300">
+                          {formatDate(locale, post.created_at)}
                         </time>
                       </span>
                       <span className="ms-auto shrink-0 rounded-full bg-white/80 px-3 py-1 text-xs font-extrabold text-true-black dark:bg-true-black/40 dark:text-soft-white">{t("home.postBadge")}</span>
@@ -426,7 +430,7 @@ export default function HomePage() {
             <div className="mihni-rise sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 mt-9 lg:bottom-5 rounded-[2.5rem] border border-white/80 bg-white p-3 shadow-[0_18px_50px_rgba(37,60,70,0.18)] dark:border-white/10 dark:bg-night-raised/95">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage to-pastel-sky font-extrabold text-true-black sm:flex">م</span>
-                <Link href="/create" className="flex min-h-12 flex-1 items-center rounded-full bg-canvas px-5 text-gray-500 ring-1 ring-border-light transition hover:ring-primary dark:bg-true-black dark:text-gray-300 dark:ring-white/10">
+                <Link href="/create" className="flex min-h-12 flex-1 items-center rounded-full bg-canvas px-5 text-gray-600 ring-1 ring-border-light transition hover:ring-primary dark:bg-true-black dark:text-gray-300 dark:ring-white/10">
                   {t("home.composerPlaceholder")}
                 </Link>
                 <Link href="/create" className="flex min-h-12 shrink-0 items-center rounded-full bg-true-black px-6 font-extrabold text-white transition hover:bg-ref-pink hover:text-true-black active:scale-95">
@@ -451,8 +455,9 @@ export default function HomePage() {
                     <li key={job.id}>
                       <Link href={`/opportunities/${job.id}`} style={{ animationDelay: `${Math.min(index, 7) * 70}ms` }} className={`block h-full min-h-44 mihni-rise mihni-card rounded-[2.5rem] p-7 shadow-[0_14px_40px_rgba(80,72,58,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${pastelCards[(index + 1) % pastelCards.length]}`}>
                         <span className="block font-extrabold leading-7">{job.title}</span>
-                        <span className="mt-2 block text-sm font-semibold text-gray-500 dark:text-gray-300">
-                          {[job.location, new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(job.created_at))].filter(Boolean).join(" · ")}
+                        <span className="mt-2 block text-sm font-semibold text-gray-600 dark:text-gray-300">
+                          {job.location && <><bdi>{job.location}</bdi>{" · "}</>}
+                          <time dateTime={job.created_at}><bdi>{formatDate(locale, job.created_at)}</bdi></time>
                         </span>
                       </Link>
                     </li>
@@ -463,7 +468,7 @@ export default function HomePage() {
             {/* Coming soon: disabled placeholders, no counters or fake actions. */}
             <section aria-labelledby="home-coming-title" className="mt-12">
               <h2 id="home-coming-title" className="text-2xl font-extrabold">{t("home.comingTitle")}</h2>
-              <ul className="mt-4 grid grid-cols-2 gap-3">
+              <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {[
                   { icon: <PlaySeriesIcon />, title: t("home.seriesTitle"), text: t("home.seriesText"), style: pastelCards[0] },
                   { icon: <CarouselIcon />, title: t("home.carouselTitle"), text: t("home.carouselText"), style: pastelCards[1] },
@@ -471,9 +476,9 @@ export default function HomePage() {
                   { icon: <PollIcon />, title: t("home.pollTitle"), text: t("home.pollText"), style: pastelCards[3] },
                 ].map((item) => (
                   <li key={item.title}>
-                    <article className={`h-full rounded-[1.5rem] p-4 ${item.style}`}>
-                      <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/80 text-true-black dark:bg-true-black/40 dark:text-soft-white">{item.icon}</span>
-                      <h3 className="mt-4 font-extrabold">{item.title}</h3>
+                    <article className={`h-full rounded-[1.5rem] p-3.5 ${item.style}`}>
+                      <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/80 text-true-black dark:bg-true-black/40 dark:text-soft-white">{item.icon}</span>
+                      <h3 className="mt-3 text-sm font-extrabold">{item.title}</h3>
                       <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">{item.text}</p>
                       <span className="mt-2 inline-block rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-extrabold text-gray-700 ring-1 ring-border-light dark:bg-true-black/40 dark:text-gray-200">{t("home.comingSoon")}</span>
                     </article>
@@ -489,7 +494,7 @@ export default function HomePage() {
               <section aria-labelledby="home-stories-title">
                 <h2 id="home-stories-title" className="text-xl font-extrabold">{t("home.storiesTitle")}</h2>
                 {profilesError ? errorBox(retry) : profiles === null ? (
-                  <p role="status" className="mt-4 text-sm text-gray-500">{t("home.availableLoading")}</p>
+                  <p role="status" className="mt-4 text-sm text-gray-600">{t("home.availableLoading")}</p>
                 ) : faceProfiles.length === 0 ? (
                   <p className="mt-5 rounded-[2.5rem] bg-pastel-yellow px-6 py-6 text-sm leading-7 text-gray-600 dark:bg-coral/15 dark:text-gray-300">{t("home.storiesEmpty")}</p>
                 ) : (
@@ -499,7 +504,7 @@ export default function HomePage() {
                         <Link href={`/pro/${profile.username}`} style={{ animationDelay: `${Math.min(index, 7) * 70}ms` }} className={`flex min-h-36 flex-col items-center justify-center mihni-rise mihni-card rounded-[2.5rem] p-5 text-center shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${pastelCards[index % pastelCards.length]}`}>
                           <Avatar src={profile.avatar_url} name={profile.full_name || profile.username} size={64} />
                           <span className="mt-3 line-clamp-2 text-sm font-extrabold">{profile.full_name || profile.username}</span>
-                          {profile.headline && <span className="mt-1 line-clamp-2 text-xs font-semibold text-gray-500 dark:text-gray-300">{profile.headline}</span>}
+                          {profile.headline && <span className="mt-1 line-clamp-2 text-xs font-semibold text-gray-600 dark:text-gray-300">{profile.headline}</span>}
                         </Link>
                       </li>
                     ))}
@@ -513,7 +518,7 @@ export default function HomePage() {
                   <Link href="/discover" className="text-sm font-extrabold text-gray-700 dark:text-gray-200 hover:underline">{t("home.availableViewAll")}</Link>
                 </div>
                 {profilesError ? <span className="hidden" /> : profiles === null ? (
-                  <p role="status" className="mt-4 text-sm text-gray-500">{t("home.availableLoading")}</p>
+                  <p role="status" className="mt-4 text-sm text-gray-600">{t("home.availableLoading")}</p>
                 ) : suggestionProfiles.length === 0 ? (
                   <p className="mt-5 rounded-[2.5rem] bg-pastel-blue px-6 py-6 text-sm leading-7 text-gray-600 dark:bg-primary/15 dark:text-gray-300">{t("home.suggestionsEmpty")}</p>
                 ) : (
@@ -526,7 +531,7 @@ export default function HomePage() {
                             <Avatar src={profile.avatar_url} name={profile.full_name || profile.username} size={48} />
                             <span className="min-w-0 flex-1">
                               <span className="block truncate font-extrabold">{profile.full_name || profile.username}</span>
-                              <span className="block truncate text-xs font-semibold text-gray-500 dark:text-gray-300">
+                              <span className="block truncate text-xs font-semibold text-gray-600 dark:text-gray-300">
                                 {profile.headline || profile.location || visible.join(" · ")}
                                 {remaining > 0 ? ` +${remaining}` : ""}
                               </span>
@@ -556,18 +561,17 @@ export default function HomePage() {
         </div>
 
         {/* Mobile/tablet real suggestions below the feed. */}
+        {(profiles === null || profilesError || mobileSuggestionProfiles.length > 0) && (
         <section aria-labelledby="home-mobile-suggestions" className="mt-12 lg:hidden">
           <div className="flex items-center justify-between gap-3">
             <h2 id="home-mobile-suggestions" className="text-2xl font-extrabold">{t("home.suggestionsTitle")}</h2>
             <Link href="/discover" className="text-sm font-extrabold text-gray-700 dark:text-gray-200 hover:underline">{t("home.availableViewAll")}</Link>
           </div>
           {profilesError ? <span className="hidden" /> : profiles === null ? (
-            <p role="status" className="mt-4 text-gray-500">{t("home.availableLoading")}</p>
-          ) : profiles.length === 0 ? (
-            <p className="mt-5 rounded-[2.5rem] bg-pastel-blue px-6 py-6 leading-7 text-gray-600 dark:bg-primary/15 dark:text-gray-300">{t("home.availableEmpty")}</p>
+            <p role="status" className="mt-4 text-gray-600">{t("home.availableLoading")}</p>
           ) : (
             <ul className="mt-6 grid gap-5 sm:grid-cols-2">
-              {profiles.map((profile, index) => {
+              {mobileSuggestionProfiles.map((profile, index) => {
                 const { visible, remaining } = splitVisibleSkills(profile.skills);
                 return (
                   <li key={profile.id}>
@@ -576,7 +580,7 @@ export default function HomePage() {
                         <Avatar src={profile.avatar_url} name={profile.full_name || profile.username} size={52} />
                         <span className="min-w-0">
                           <span className="block truncate font-extrabold">{profile.full_name || profile.username}</span>
-                          {profile.location && <span className="block truncate text-sm font-semibold text-gray-500 dark:text-gray-300">{profile.location}</span>}
+                          {profile.location && <span className="block truncate text-sm font-semibold text-gray-600 dark:text-gray-300">{profile.location}</span>}
                         </span>
                       </span>
                       {profile.headline && <span className="mt-3 block text-sm leading-7 text-gray-700 dark:text-gray-200">{profile.headline}</span>}
@@ -595,6 +599,7 @@ export default function HomePage() {
             </ul>
           )}
         </section>
+        )}
       </div>
     </div>
   );

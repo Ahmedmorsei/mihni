@@ -92,14 +92,14 @@ export default function CreateServicePage() {
             <input value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="مثال: ابتداءً من 500 جنيه" className={inputClasses} />
           </label>
           {error && <p role="alert" className="text-sm font-medium text-coral">{error}</p>}
-          <button type="submit" disabled={submitting} className="justify-self-start rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60">
+          <button type="submit" disabled={submitting} className="justify-self-start rounded-lg bg-primary px-5 min-h-11 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60">
             {submitting ? "جارٍ النشر…" : "انشر الخدمة"}
           </button>
         </form>
       ) : (
         <div className="mt-8 rounded-xl border border-gray-200 p-6 dark:border-gray-800">
           <p className="leading-7 text-gray-600 dark:text-gray-300">للنشر على مِهني، أكمل ملفك المهني واختر اسم مستخدم أولاً حتى يرتبط النشر بملفك العام.</p>
-          <Link href="/profile" className="mt-4 inline-block rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90">أكمل ملفي المهني</Link>
+          <Link href="/profile" className="mt-4 inline-block rounded-lg bg-primary px-5 min-h-11 py-2.5 text-sm font-semibold text-white hover:bg-primary/90">أكمل ملفي المهني</Link>
         </div>
       )}
     </div>

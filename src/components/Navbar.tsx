@@ -99,7 +99,7 @@ export default function Navbar() {
         >
           <Link href="/" className="flex min-h-12 shrink-0 items-center whitespace-nowrap text-xl font-extrabold tracking-tight text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white">
             <span className="text-true-black dark:text-soft-white">مِهني</span><span aria-hidden="true" className="ms-1.5 inline-block h-2 w-2 rounded-full bg-ref-pink align-middle" />
-            <span className="ms-2 hidden text-xs font-medium text-gray-500 sm:inline">mihni.work</span>
+            <span className="ms-2 hidden text-xs font-medium text-gray-600 sm:inline">mihni.work</span>
           </Link>
           <div className="flex items-center gap-1">
             <Link href="/discover" aria-label={t("home.searchLabel")} className={iconButtonClasses}>
@@ -129,7 +129,7 @@ export default function Navbar() {
         <nav aria-label={t("navbar.label")} className="mx-auto hidden min-h-16 max-w-[1500px] items-center justify-between gap-3 rounded-full border border-white/70 bg-white px-6 shadow-[0_12px_40px_rgba(37,60,70,0.10)] dark:border-white/10 dark:bg-night-raised/95 lg:flex">
           <Link href="/" className="shrink-0 whitespace-nowrap text-xl font-extrabold tracking-tight text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white">
             <span className="text-true-black dark:text-soft-white">مِهني</span><span aria-hidden="true" className="ms-1.5 inline-block h-2 w-2 rounded-full bg-ref-pink align-middle" />
-            <span className="ms-2 text-xs font-medium text-gray-500">mihni.work</span>
+            <span className="ms-2 text-xs font-medium text-gray-600">mihni.work</span>
           </Link>
           <div className="flex items-center gap-1 xl:gap-2">
             {pathname !== "/" && primaryLinks.map((link) => (
@@ -140,7 +140,7 @@ export default function Navbar() {
             ))}
             {user && <NotificationBell />}
             {user ? (
-              <button type="button" onClick={logout} className="min-h-11 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold text-gray-500 hover:bg-pastel-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <button type="button" onClick={logout} className="min-h-11 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-pastel-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("navbar.logout")}
               </button>
             ) : user === null ? (
@@ -167,7 +167,7 @@ export default function Navbar() {
             </Link>
           ))}
           {user ? (
-            <button type="button" onClick={logout} className="flex min-h-12 items-center whitespace-nowrap rounded-soft px-4 py-3 text-start text-sm font-medium text-gray-500 hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button type="button" onClick={logout} className="flex min-h-12 items-center whitespace-nowrap rounded-soft px-4 py-3 text-start text-sm font-medium text-gray-600 hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               {t("navbar.logout")}
             </button>
           ) : user === null ? (

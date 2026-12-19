@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { avatarInitial } from "@/lib/avatarInitial";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
@@ -208,7 +209,7 @@ export default function ProfilePage() {
       <section>
         <p className="text-sm font-semibold text-primary">ملفك المهني</p>
         <h1 className="mt-2 text-3xl font-bold">عرّف الناس بشغلك</h1>
-        <p className="mt-2 text-sm leading-6 text-gray-500">أضف المعلومات التي تساعد الآخرين على معرفة خبرتك ومجالك.</p>
+        <p className="mt-2 text-sm leading-6 text-gray-600">أضف المعلومات التي تساعد الآخرين على معرفة خبرتك ومجالك.</p>
 
         <form onSubmit={saveProfile} className="mt-7 space-y-7">
           <section aria-labelledby="basic-info-heading" className="space-y-5">
@@ -216,18 +217,18 @@ export default function ProfilePage() {
             <div>
               <label className="mb-2 block text-sm font-semibold">الصورة الشخصية</label>
               <div className="flex items-center gap-4">
-                {form.avatar_url ? <Image src={form.avatar_url} alt="الصورة الشخصية" width={64} height={64} unoptimized className="h-16 w-16 rounded-full object-cover" /> : <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-xl text-gray-400 dark:bg-gray-800">م</div>}
+                {form.avatar_url ? <Image src={form.avatar_url} alt="الصورة الشخصية" width={64} height={64} unoptimized className="h-16 w-16 rounded-full object-cover" /> : <div aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender text-xl font-extrabold text-true-black">{avatarInitial(form.full_name || form.username || "م")}</div>}
                 <div>
                   <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:border-primary dark:border-gray-700">{uploading ? "جارٍ الرفع…" : "اختر صورة"}</button>
-                  <p className="mt-1 text-xs text-gray-500">صورة حتى ٢ ميغابايت</p>
+                  <p className="mt-1 text-xs text-gray-600">صورة حتى ٢ ميغابايت</p>
                 </div>
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(event) => { void uploadAvatar(event.target.files?.[0]); event.target.value = ""; }} />
               </div>
             </div>
             {textFields.slice(0, 2).map(({ key, label, placeholder, maxLength }) => <div key={key}>
               <label htmlFor={key} className="mb-1.5 block text-sm font-semibold">{label}</label>
-              <input id={key} value={form[key]} onChange={(event) => update(key, event.target.value)} placeholder={placeholder} required maxLength={maxLength} minLength={key === "username" ? 3 : undefined} pattern={key === "username" ? "[A-Za-z0-9_]{3,30}" : undefined} autoComplete={key === "username" ? "username" : "name"} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950" />
-              {key === "username" && <p className="mt-1 text-xs text-gray-500">رابط ملفك العام: /pro/{form.username || "اسم_المستخدم"}</p>}
+              <input id={key} value={form[key]} onChange={(event) => update(key, event.target.value)} placeholder={placeholder} required maxLength={maxLength} minLength={key === "username" ? 3 : undefined} pattern={key === "username" ? "[A-Za-z0-9_]{3,30}" : undefined} autoComplete={key === "username" ? "username" : "name"} className="w-full rounded-lg border border-gray-300 bg-white px-3 min-h-11 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950" />
+              {key === "username" && <p className="mt-1 text-xs text-gray-600">رابط ملفك العام: /pro/{form.username || "اسم_المستخدم"}</p>}
             </div>)}
           </section>
 
@@ -235,15 +236,15 @@ export default function ProfilePage() {
             <h2 id="professional-info-heading" className="text-lg font-bold">المعلومات المهنية</h2>
             {textFields.slice(2).map(({ key, label, placeholder, maxLength }) => <div key={key}>
               <label htmlFor={key} className="mb-1.5 block text-sm font-semibold">{label}</label>
-              <input id={key} value={form[key]} onChange={(event) => update(key, event.target.value)} placeholder={placeholder} maxLength={maxLength} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950" />
+              <input id={key} value={form[key]} onChange={(event) => update(key, event.target.value)} placeholder={placeholder} maxLength={maxLength} className="w-full rounded-lg border border-gray-300 bg-white px-3 min-h-11 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950" />
             </div>)}
             <div>
               <label htmlFor="bio" className="mb-1.5 block text-sm font-semibold">نبذة عني</label>
-              <textarea id="bio" value={form.bio} onChange={(event) => update("bio", event.target.value)} rows={5} maxLength={1000} placeholder="اكتب نبذة قصيرة عن خبرتك وما تقدمه…" className="w-full resize-y rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950" />
+              <textarea id="bio" value={form.bio} onChange={(event) => update("bio", event.target.value)} rows={5} maxLength={1000} placeholder="اكتب نبذة قصيرة عن خبرتك وما تقدمه…" className="w-full resize-y rounded-lg border border-gray-300 bg-white px-3 min-h-11 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950" />
             </div>
             <div>
               <label htmlFor="availability_status" className="mb-1.5 block text-sm font-semibold">حالة التوفر</label>
-              <select id="availability_status" value={form.availability_status} onChange={(event) => update("availability_status", event.target.value)} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950">
+              <select id="availability_status" value={form.availability_status} onChange={(event) => update("availability_status", event.target.value)} className="w-full rounded-lg border border-gray-300 bg-white px-3 min-h-11 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950">
                 {availabilityStatuses.map((status) => <option key={status} value={status}>{availabilityLabels[status]}</option>)}
               </select>
             </div>
@@ -257,31 +258,31 @@ export default function ProfilePage() {
                 if (!skill) return null;
                 return <button key={id} type="button" onClick={() => setSelectedSkillIds((current) => current.filter((item) => item !== id))} aria-label={`إزالة ${skill.name}`} className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/30">{skill.name} <span aria-hidden="true">×</span></button>;
               })}
-              {!selectedSkillIds.length && <p className="text-sm text-gray-500">أضف مهارة واحدة على الأقل إلى ملفك.</p>}
+              {!selectedSkillIds.length && <p className="text-sm text-gray-600">أضف مهارة واحدة على الأقل إلى ملفك.</p>}
             </div>
             <div>
               <label htmlFor="skill-search" className="mb-1.5 block text-sm font-semibold">إضافة مهارة</label>
-              <input id="skill-search" type="search" value={skillSearch} onChange={(event) => setSkillSearch(event.target.value)} placeholder="ابحث بالمهارة أو المجال" className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950" />
+              <input id="skill-search" type="search" value={skillSearch} onChange={(event) => setSkillSearch(event.target.value)} placeholder="ابحث بالمهارة أو المجال" className="w-full rounded-lg border border-gray-300 bg-white px-3 min-h-11 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950" />
               <div className="mt-2 max-h-52 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-800">
-                {filteredSkills.length ? filteredSkills.map((skill) => <button key={skill.id} type="button" onClick={() => setSelectedSkillIds((current) => [...current, skill.id])} className="flex w-full items-center justify-between gap-3 border-b border-gray-100 px-3 py-2.5 text-start last:border-0 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900"><span className="text-sm font-medium">{skill.name}</span><span className="text-xs text-gray-500">{skill.category}</span></button>) : <p className="px-3 py-3 text-sm text-gray-500">لا توجد مهارات مطابقة.</p>}
+                {filteredSkills.length ? filteredSkills.map((skill) => <button key={skill.id} type="button" onClick={() => setSelectedSkillIds((current) => [...current, skill.id])} className="flex w-full items-center justify-between gap-3 border-b border-gray-100 px-3 min-h-11 py-2.5 text-start last:border-0 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900"><span className="text-sm font-medium">{skill.name}</span><span className="text-xs text-gray-600">{skill.category}</span></button>) : <p className="px-3 py-3 text-sm text-gray-600">لا توجد مهارات مطابقة.</p>}
               </div>
             </div>
           </section>
 
           {message && <p role="status" className="text-sm text-emerald-700">{message}</p>}
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-          <button type="submit" disabled={saving || uploading} className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60">{saving ? "جارٍ الحفظ…" : "حفظ التغييرات"}</button>
+          <button type="submit" disabled={saving || uploading} className="rounded-lg bg-primary px-5 min-h-11 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60">{saving ? "جارٍ الحفظ…" : "حفظ التغييرات"}</button>
         </form>
       </section>
 
       <aside aria-label="معاينة الملف المهني" className="h-fit rounded-xl border border-gray-200 p-5 dark:border-gray-800 sm:p-6">
-        <p className="text-xs font-semibold text-gray-500">معاينة الملف المهني</p>
+        <p className="text-xs font-semibold text-gray-600">معاينة الملف المهني</p>
         <div className="mt-5 flex items-center gap-3">
-          {form.avatar_url ? <Image src={form.avatar_url} alt="" width={56} height={56} unoptimized className="h-14 w-14 rounded-full object-cover" /> : <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-gray-800">م</div>}
-          <div><h2 className="font-bold">{form.full_name || "اسمك الكامل"}</h2><p className="mt-1 text-sm text-gray-500">@{form.username || "اسم_المستخدم"}</p></div>
+          {form.avatar_url ? <Image src={form.avatar_url} alt="" width={56} height={56} unoptimized className="h-14 w-14 rounded-full object-cover" /> : <div aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender font-extrabold text-true-black">{avatarInitial(form.full_name || form.username || "م")}</div>}
+          <div><h2 className="font-bold">{form.full_name || "اسمك الكامل"}</h2><p dir="ltr" className="mt-1 text-start text-sm font-semibold text-gray-600 dark:text-gray-300">@{form.username || "اسم_المستخدم"}</p></div>
         </div>
         <p className="mt-5 font-medium">{form.headline || "المسمى المهني"}</p>
-        {form.location && <p className="mt-2 text-sm text-gray-500">{form.location}</p>}
+        {form.location && <p className="mt-2 text-sm text-gray-600">{form.location}</p>}
         <p className="mt-2 text-sm text-primary">{availabilityLabels[form.availability_status]}</p>
         <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-gray-600 dark:text-gray-300">{form.bio || "ستظهر نبذتك المهنية هنا."}</p>
       </aside>

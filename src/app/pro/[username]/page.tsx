@@ -1,4 +1,5 @@
 import { avatarInitial } from "@/lib/avatarInitial";
+import { formatDate } from "@/lib/format";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -150,7 +151,7 @@ export default async function PublicProfessionalProfile({
                 <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-night dark:text-gray-300">{accountType}</span>
               </div>
               {profile.headline && <p className="mt-2 text-lg text-gray-700 dark:text-gray-200">{profile.headline}</p>}
-              {profile.location && <p className="mt-2 text-sm text-gray-500">{profile.location}</p>}
+              {profile.location && <p className="mt-2 text-sm font-semibold text-gray-600 dark:text-gray-300"><bdi>{profile.location}</bdi></p>}
               {availability.success && (
                 <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 dark:bg-night dark:text-gray-200">
                   <span aria-hidden="true" className={`h-2 w-2 rounded-full ${availabilityDotClasses[availability.data]}`} />
@@ -176,7 +177,7 @@ export default async function PublicProfessionalProfile({
                   };
                   return (
                     <div key={category}>
-                      <h3 className="text-sm font-semibold text-gray-500">{meta.label}</h3>
+                      <h3 className="text-sm font-semibold text-gray-600">{meta.label}</h3>
                       <ul className="mt-2 flex flex-wrap gap-2">
                         {group.map((skill) => (
                           <li key={skill.id} className={`rounded-full px-3 py-1.5 text-sm font-medium ${meta.chipClasses}`}>{skill.name}</li>
@@ -186,7 +187,7 @@ export default async function PublicProfessionalProfile({
                   );
                 })}
               </div>
-            ) : <p className="mt-3 text-sm text-gray-500">لم تتم إضافة مهارات بعد.</p>}
+            ) : <p className="mt-3 text-sm text-gray-600">لم تتم إضافة مهارات بعد.</p>}
           </section>
 
           {(
@@ -195,15 +196,15 @@ export default async function PublicProfessionalProfile({
               {postsError ? (
                 <p role="alert" className="mt-3 text-sm font-medium text-coral">تعذر تحميل المنشورات حالياً. حاول تحديث الصفحة بعد قليل.</p>
               ) : posts.length === 0 ? (
-                <p className="mt-3 text-sm text-gray-500">لا توجد منشورات بعد.</p>
+                <p className="mt-3 text-sm text-gray-600">لا توجد منشورات بعد.</p>
               ) : null}
               <ul className="mt-4 space-y-4">
                 {posts.map((post) => (
                   <li key={post.id} className="rounded-xl bg-gray-50 p-4 dark:bg-night">
                     <p className="whitespace-pre-wrap text-sm leading-8 text-gray-700 dark:text-gray-200">{post.body}</p>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                      <time dateTime={post.created_at} className="text-xs text-gray-500">
-                        {new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium" }).format(new Date(post.created_at))}
+                      <time dateTime={post.created_at} className="text-xs text-gray-600">
+                        {formatDate("ar", post.created_at)}
                       </time>
                       <span className="flex items-center gap-3">
                         <ReportButton targetType="post" targetId={post.id} />
@@ -244,7 +245,7 @@ export default async function PublicProfessionalProfile({
               <p role="alert" className="mt-3 text-sm font-medium text-coral">تعذر تحميل التقييمات حالياً. حاول تحديث الصفحة بعد قليل.</p>
             ) : reviews.length ? (
               <>
-                <p className="mt-2 text-sm text-gray-500">
+                <p className="mt-2 text-sm text-gray-600">
                   متوسط التقييم {ratingAverage?.toFixed(1)} من {reviews.length} تقييم
                 </p>
                 <ul className="mt-4 space-y-3">
@@ -253,8 +254,8 @@ export default async function PublicProfessionalProfile({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-bold">{reviewerNames.get(review.reviewer_id) ?? "مهني"}</span>
                         <span aria-label={`${review.rating} من 5`} className="text-amber-400">{"★".repeat(review.rating)}</span>
-                        <time dateTime={review.created_at} className="text-xs text-gray-500">
-                          {new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium" }).format(new Date(review.created_at))}
+                        <time dateTime={review.created_at} className="text-xs text-gray-600">
+                          {formatDate("ar", review.created_at)}
                         </time>
                       </div>
                       {review.body && <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-gray-600 dark:text-gray-300">{review.body}</p>}
@@ -263,7 +264,7 @@ export default async function PublicProfessionalProfile({
                 </ul>
               </>
             ) : (
-              <p className="mt-3 text-sm text-gray-500">لا توجد تقييمات بعد.</p>
+              <p className="mt-3 text-sm text-gray-600">لا توجد تقييمات بعد.</p>
             )}
             <ReviewForm revieweeId={profile.id} />
           </section>

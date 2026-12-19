@@ -128,7 +128,7 @@ export default function SignupPage() {
     <div className="flex items-center justify-center px-4 py-16 min-h-[80vh]">
       <div className="w-full max-w-sm bg-white dark:bg-gray-900 border border-border-light dark:border-gray-800 rounded-[2rem] shadow-xl shadow-[#E9E2D6]/60 dark:shadow-black/30 p-8 ring-4 ring-ref-pink/60">
         <h1 className="text-2xl font-bold mb-1">أنشئ حسابك</h1>
-        <p className="text-sm text-gray-500 mb-6">
+        <p className="text-sm text-gray-600 mb-6">
           انضم إلى مِهني وابدأ ببناء ملفك المهني.
         </p>
         {success ? (
@@ -158,7 +158,7 @@ export default function SignupPage() {
               </p>
             )}
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">
+              <label className="block text-xs font-medium text-gray-600 mb-1.5">
                 اسم المستخدم
               </label>
               <input
@@ -166,7 +166,7 @@ export default function SignupPage() {
                 placeholder="اختر اسم مستخدم"
                 autoComplete="username"
                 aria-invalid={errors.username ? "true" : "false"}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-white dark:bg-gray-900 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition"
+                className="w-full border border-gray-300 rounded-lg px-3 min-h-11 py-2.5 text-sm bg-white dark:bg-gray-900 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition"
                 {...register("username")}
               />
               {errors.username && (
@@ -176,7 +176,7 @@ export default function SignupPage() {
               )}
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">
+              <label className="block text-xs font-medium text-gray-600 mb-1.5">
                 البريد الإلكتروني
               </label>
               <input
@@ -184,7 +184,7 @@ export default function SignupPage() {
                 placeholder="you@example.com" dir="ltr"
                 autoComplete="email"
                 aria-invalid={errors.email ? "true" : "false"}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-white dark:bg-gray-900 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition"
+                className="w-full border border-gray-300 rounded-lg px-3 min-h-11 py-2.5 text-sm bg-white dark:bg-gray-900 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition"
                 {...register("email")}
               />
               {errors.email && (
@@ -194,7 +194,7 @@ export default function SignupPage() {
               )}
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">
+              <label className="block text-xs font-medium text-gray-600 mb-1.5">
                 كلمة المرور
               </label>
               <Controller
@@ -219,7 +219,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center justify-center gap-2 bg-true-black hover:bg-ref-pink text-white hover:text-true-black disabled:opacity-60 disabled:cursor-not-allowed rounded-full px-3 py-2.5 text-sm font-extrabold transition"
+              className="flex items-center justify-center gap-2 bg-true-black hover:bg-ref-pink text-white hover:text-true-black disabled:opacity-60 disabled:cursor-not-allowed rounded-full px-3 min-h-11 py-2.5 text-sm font-extrabold transition"
             >
               {loading ? (
                 <>
@@ -235,13 +235,13 @@ export default function SignupPage() {
           <>
             <div className="flex items-center gap-3 my-5">
               <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
-              <span className="text-xs text-gray-500 dark:text-gray-400">أو</span>
+              <span className="text-xs text-gray-600 dark:text-gray-400">أو</span>
               <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
             </div>
             <button
               type="button"
               onClick={handleGoogleSignup}
-              className="w-full flex items-center justify-center gap-2 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+              className="w-full flex items-center justify-center gap-2 border border-gray-300 dark:border-gray-700 rounded-lg px-3 min-h-11 py-2.5 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition"
             >
               <svg
                 width="18"
@@ -261,7 +261,7 @@ export default function SignupPage() {
             <button
               type="button"
               onClick={handleGithubSignup}
-              className="w-full flex items-center justify-center gap-2 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition mt-3"
+              className="w-full flex items-center justify-center gap-2 border border-gray-300 dark:border-gray-700 rounded-lg px-3 min-h-11 py-2.5 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition mt-3"
             >
               <svg
                 width="18"
@@ -278,7 +278,7 @@ export default function SignupPage() {
             </button>
           </>
         )}
-        <p className="text-sm text-gray-500 mt-6 text-center">
+        <p className="text-sm text-gray-600 mt-6 text-center">
           لديك حساب بالفعل؟{" "}
           <Link href="/login" className="text-primary hover:underline">
             تسجيل الدخول

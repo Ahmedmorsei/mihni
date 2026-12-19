@@ -58,10 +58,10 @@ export default function ListingOwnerControls({
       {confirmingDelete ? (
         <>
           <button type="button" onClick={remove} disabled={busy} className="text-sm font-semibold text-coral hover:underline disabled:opacity-60">تأكيد الحذف</button>
-          <button type="button" onClick={() => setConfirmingDelete(false)} className="text-sm text-gray-500 hover:underline">إلغاء</button>
+          <button type="button" onClick={() => setConfirmingDelete(false)} className="text-sm text-gray-600 hover:underline">إلغاء</button>
         </>
       ) : (
-        <button type="button" onClick={() => setConfirmingDelete(true)} className="text-sm text-gray-500 hover:text-coral hover:underline">حذف</button>
+        <button type="button" onClick={() => setConfirmingDelete(true)} className="text-sm text-gray-600 hover:text-coral hover:underline">حذف</button>
       )}
     </div>
   );

@@ -10,7 +10,7 @@ export default function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
           <Link href="/" className="font-bold text-gray-950 dark:text-white">مِهني</Link>
-          <p className="mt-1 text-gray-500">{t("footer.tagline")}</p>
+          <p className="mt-1 text-gray-600">{t("footer.tagline")}</p>
         </div>
         <div className="flex flex-wrap gap-x-5 gap-y-2 text-gray-600 dark:text-gray-300">
           <Link href="/discover" className="hover:text-primary">{t("navbar.discover")}</Link>

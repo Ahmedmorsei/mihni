@@ -45,7 +45,7 @@ function AuthCallbackPage() {
             {error}
           </p>
         ) : (
-          <p role="status" className="text-sm text-gray-500">
+          <p role="status" className="text-sm text-gray-600">
             جارٍ تسجيل الدخول...
           </p>
         )}

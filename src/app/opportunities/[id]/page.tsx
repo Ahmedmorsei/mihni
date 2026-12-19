@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { avatarInitial } from "@/lib/avatarInitial";
+import { formatDate } from "@/lib/format";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabaseServer";
@@ -41,8 +43,8 @@ export default async function JobDetailPage({ params }: { params: { id: string }
             {row.location && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-night dark:text-gray-300">{row.location}</span>}
             {row.status === "closed" && <span className="rounded-full bg-coral/15 px-2.5 py-1 text-xs font-medium text-coral">مغلقة</span>}
           </div>
-          <p className="mt-3 text-sm text-gray-500">
-            نُشرت في <time dateTime={row.created_at}>{new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium" }).format(new Date(row.created_at))}</time>
+          <p className="mt-3 text-sm text-gray-600">
+            نُشرت في <time dateTime={row.created_at}>{formatDate("ar", row.created_at)}</time>
           </p>
 
           <section className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-800">
@@ -56,11 +58,11 @@ export default async function JobDetailPage({ params }: { params: { id: string }
               {poster.avatar_url ? (
                 <Image src={poster.avatar_url} alt="" width={48} height={48} unoptimized className="h-12 w-12 rounded-full object-cover" />
               ) : (
-                <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-night-raised">م</span>
+                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender font-extrabold text-true-black">{avatarInitial(poster.full_name || poster.username)}</span>
               )}
               <span className="min-w-0">
                 <span className="block truncate font-bold">{poster.full_name || poster.username}</span>
-                {poster.headline && <span className="block truncate text-sm text-gray-500">{poster.headline}</span>}
+                {poster.headline && <span className="block truncate text-sm text-gray-600">{poster.headline}</span>}
                 <span className="mt-1 block text-sm font-semibold text-primary">عرض الملف المهني</span>
               </span>
             </Link>

@@ -34,9 +34,9 @@ export default function DeletePostButton({ postId, authorId }: { postId: string;
       <button type="button" onClick={remove} disabled={deleting} className="font-semibold text-coral hover:underline disabled:opacity-60">
         {deleting ? "جارٍ الحذف…" : "تأكيد الحذف"}
       </button>
-      <button type="button" onClick={() => setConfirming(false)} className="text-gray-500 hover:underline">إلغاء</button>
+      <button type="button" onClick={() => setConfirming(false)} className="text-gray-600 hover:underline">إلغاء</button>
     </span>
   ) : (
-    <button type="button" onClick={() => setConfirming(true)} className="text-sm text-gray-500 hover:text-coral hover:underline">حذف</button>
+    <button type="button" onClick={() => setConfirming(true)} className="text-sm text-gray-600 hover:text-coral hover:underline">حذف</button>
   );
 }

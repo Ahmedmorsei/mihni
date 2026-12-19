@@ -101,7 +101,11 @@ create policy "participants can send messages"
     )
   );
 
-drop policy "reviewers can add reviews" on public.reviews;
+-- The insert policy created by 20261130150000 is named
+-- "published profiles can review others"; dropping any other name breaks
+-- a fresh migration chain. It is recreated below as
+-- "reviewers can add reviews" with block enforcement added.
+drop policy "published profiles can review others" on public.reviews;
 create policy "reviewers can add reviews"
   on public.reviews for insert
   to authenticated
