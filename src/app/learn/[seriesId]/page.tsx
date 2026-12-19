@@ -29,7 +29,7 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
     (async () => {
       const { data: seriesData, error: seriesError } = await supabase
         .from("content_series")
-        .select("id, owner_id, title, description, language, status, created_at, updated_at")
+        .select("id, author_id, title, description, cover_url, category, status, lessons_count, created_at, updated_at")
         .eq("id", params.seriesId)
         .eq("status", "published")
         .maybeSingle();
@@ -46,11 +46,11 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
       const { data: lessonData, error: lessonError } = await supabase
         .from("lessons")
         .select(
-          "id, series_id, owner_id, position, title, summary, provider, external_id, source_url, attribution_text, rights_basis, duration_seconds, status, created_at, updated_at"
+          "id, series_id, author_id, post_id, title, summary, body, media_url, sort_order, status, created_at, updated_at"
         )
         .eq("series_id", params.seriesId)
         .eq("status", "published")
-        .order("position", { ascending: true });
+        .order("sort_order", { ascending: true });
       if (cancelled) return;
       if (lessonError || !lessonData) {
         console.error("learn lessons load failed", lessonError?.code);
@@ -103,14 +103,15 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
               {state.lessons.map((lesson) => (
                 <li key={lesson.id}>
                   <h2 className="mb-1 text-xl font-bold leading-8">
-                    {t("learn.lesson")} {lesson.position}: {lesson.title}
+                    {t("learn.lesson")} {lesson.sort_order}: {lesson.title}
                   </h2>
                   {lesson.summary && (
                     <p className="mb-3 text-sm leading-7 text-gray-600 dark:text-gray-300">
                       {lesson.summary}
                     </p>
                   )}
-                  <LessonEmbed lesson={lesson} />
+                  {lesson.body && <p className="mb-3 whitespace-pre-line text-sm leading-7 text-gray-700 dark:text-gray-200">{lesson.body}</p>}
+                  {lesson.media_url && <LessonEmbed lesson={lesson} />}
                 </li>
               ))}
             </ol>

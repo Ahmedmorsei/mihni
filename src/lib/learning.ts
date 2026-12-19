@@ -14,11 +14,13 @@ export const RIGHTS_BASES: RightsBasis[] = ["own", "licensed", "official_embed"]
 
 export type SeriesRow = {
   id: string;
-  owner_id: string;
+  author_id: string;
   title: string;
   description: string | null;
-  language: "ar" | "en";
+  cover_url: string | null;
+  category: string;
   status: ContentStatus;
+  lessons_count: number;
   created_at: string;
   updated_at: string;
 };
@@ -26,16 +28,13 @@ export type SeriesRow = {
 export type LessonRow = {
   id: string;
   series_id: string;
-  owner_id: string;
-  position: number;
+  author_id: string;
+  post_id: string | null;
   title: string;
   summary: string | null;
-  provider: EmbedProvider;
-  external_id: string;
-  source_url: string;
-  attribution_text: string;
-  rights_basis: RightsBasis;
-  duration_seconds: number | null;
+  body: string | null;
+  media_url: string | null;
+  sort_order: number;
   status: ContentStatus;
   created_at: string;
   updated_at: string;
@@ -44,10 +43,11 @@ export type LessonRow = {
 export type LessonProgressRow = {
   user_id: string;
   lesson_id: string;
-  position_seconds: number;
-  completed: boolean;
+  status: string;
+  progress_percent: number;
+  last_position_seconds: number | null;
+  started_at: string;
   completed_at: string | null;
-  updated_at: string;
 };
 
 // ------------------------------------------------------------- validation
@@ -228,21 +228,21 @@ export function validatePostMediaInput(input: {
 // `blockedPair` must come from a real blocks lookup for the signed-in
 // viewer; anonymous readers see published content (blocks are per-account).
 export function canViewSeries(
-  series: Pick<SeriesRow, "owner_id" | "status">,
+  series: Pick<SeriesRow, "author_id" | "status">,
   viewerId: string | null,
   blockedPair: boolean
 ): boolean {
-  if (viewerId && viewerId === series.owner_id) return true;
+  if (viewerId && viewerId === series.author_id) return true;
   return series.status === "published" && !blockedPair;
 }
 
 export function canViewLesson(
-  lesson: Pick<LessonRow, "owner_id" | "status">,
+  lesson: Pick<LessonRow, "author_id" | "status">,
   series: Pick<SeriesRow, "status">,
   viewerId: string | null,
   blockedPair: boolean
 ): boolean {
-  if (viewerId && viewerId === lesson.owner_id) return true;
+  if (viewerId && viewerId === lesson.author_id) return true;
   return (
     lesson.status === "published" &&
     series.status === "published" &&
@@ -251,18 +251,18 @@ export function canViewLesson(
 }
 
 export function canEditContent(
-  row: Pick<SeriesRow, "owner_id" | "status">,
+  row: Pick<SeriesRow, "author_id" | "status">,
   viewerId: string | null
 ): boolean {
   // Removed content cannot be edited or re-published by its owner.
-  return !!viewerId && viewerId === row.owner_id && row.status !== "removed";
+  return !!viewerId && viewerId === row.author_id && row.status !== "removed";
 }
 
 // ---------------------------------------------------------------- ordering
-export function sortLessons<T extends Pick<LessonRow, "position">>(
+export function sortLessons<T extends Pick<LessonRow, "sort_order">>(
   lessons: T[]
 ): T[] {
-  return [...lessons].sort((a, b) => a.position - b.position);
+  return [...lessons].sort((a, b) => a.sort_order - b.sort_order);
 }
 
 /** First published lesson (in order) the learner has not completed. */
@@ -271,7 +271,7 @@ export function nextLesson(
   progress: LessonProgressRow[]
 ): LessonRow | null {
   const completed = new Set(
-    progress.filter((p) => p.completed).map((p) => p.lesson_id)
+    progress.filter((p) => p.status === "completed").map((p) => p.lesson_id)
   );
   return (
     sortLessons(lessons.filter((l) => l.status === "published")).find(
@@ -292,7 +292,7 @@ export function completionPercent(
   if (published.length === 0) return null;
   const publishedIds = new Set(published.map((l) => l.id));
   const done = progress.filter(
-    (p) => p.completed && publishedIds.has(p.lesson_id)
+    (p) => p.status === "completed" && publishedIds.has(p.lesson_id)
   ).length;
   return Math.round((done / published.length) * 100);
 }

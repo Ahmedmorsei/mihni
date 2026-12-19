@@ -87,7 +87,11 @@ describe("Gate 0.2 migration chain", () => {
 
   it("learning read repair re-asserts grants/policies and reloads PostgREST schema", () => {
     const sql = read("20261219180000_learning_read_repair.sql");
-    expect(sql).toContain("grant select (id, owner_id, title, description, language, status, created_at, updated_at)");
+    expect(sql).toContain("id, author_id, title, description, cover_url, category, status");
+    expect(sql).toContain("id, series_id, author_id, post_id, title, summary, body, media_url");
+    expect(sql).not.toContain("content_series.owner_id");
+    expect(sql).toContain('drop policy if exists "content_series_select"');
+    expect(sql).toContain('drop policy if exists "lessons_select"');
     expect(sql).toContain("on public.content_series to anon, authenticated");
     expect(sql).toContain("on public.lessons to anon, authenticated");
     expect(sql).toContain("grant execute on function public.pair_blocked(uuid) to anon, authenticated");

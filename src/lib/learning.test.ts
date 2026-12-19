@@ -16,16 +16,13 @@ import {
 const lesson = (over: Partial<LessonRow>): LessonRow => ({
   id: "l1",
   series_id: "s1",
-  owner_id: "owner",
-  position: 1,
+  author_id: "owner",
+  post_id: null,
   title: "Lesson",
   summary: null,
-  provider: "youtube",
-  external_id: "dQw4w9WgXcQ",
-  source_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-  attribution_text: "Creator",
-  rights_basis: "official_embed",
-  duration_seconds: null,
+  body: null,
+  media_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  sort_order: 1,
   status: "published",
   created_at: "2026-12-19T00:00:00Z",
   updated_at: "2026-12-19T00:00:00Z",
@@ -35,10 +32,11 @@ const lesson = (over: Partial<LessonRow>): LessonRow => ({
 const progress = (over: Partial<LessonProgressRow>): LessonProgressRow => ({
   user_id: "learner",
   lesson_id: "l1",
-  position_seconds: 0,
-  completed: false,
+  status: "started",
+  progress_percent: 0,
+  last_position_seconds: 0,
+  started_at: "2026-12-19T00:00:00Z",
   completed_at: null,
-  updated_at: "2026-12-19T00:00:00Z",
   ...over,
 });
 
@@ -114,9 +112,9 @@ describe("validatePostMediaInput", () => {
 });
 
 describe("visibility mirrors RLS", () => {
-  const published = { owner_id: "owner", status: "published" as const };
-  const draft = { owner_id: "owner", status: "draft" as const };
-  const removed = { owner_id: "owner", status: "removed" as const };
+  const published = { author_id: "owner", status: "published" as const };
+  const draft = { author_id: "owner", status: "draft" as const };
+  const removed = { author_id: "owner", status: "removed" as const };
 
   it("published series: public unless blocked pair; owner always", () => {
     expect(canViewSeries(published, null, false)).toBe(true);
@@ -148,20 +146,20 @@ describe("visibility mirrors RLS", () => {
 
 describe("progress maths uses real rows only", () => {
   const lessons = [
-    lesson({ id: "l2", position: 2 }),
-    lesson({ id: "l1", position: 1 }),
-    lesson({ id: "l3", position: 3, status: "draft" }),
+    lesson({ id: "l2", sort_order: 2 }),
+    lesson({ id: "l1", sort_order: 1 }),
+    lesson({ id: "l3", sort_order: 3, status: "draft" }),
   ];
 
   it("nextLesson skips completed and draft lessons, in position order", () => {
     expect(nextLesson(lessons, [])?.id).toBe("l1");
     expect(
-      nextLesson(lessons, [progress({ lesson_id: "l1", completed: true })])?.id
+      nextLesson(lessons, [progress({ lesson_id: "l1", status: "completed" })])?.id
     ).toBe("l2");
     expect(
       nextLesson(lessons, [
-        progress({ lesson_id: "l1", completed: true }),
-        progress({ lesson_id: "l2", completed: true }),
+        progress({ lesson_id: "l1", status: "completed" }),
+        progress({ lesson_id: "l2", status: "completed" }),
       ])
     ).toBeNull();
   });
@@ -171,11 +169,11 @@ describe("progress maths uses real rows only", () => {
     expect(completionPercent([lesson({ status: "draft" })], [])).toBeNull();
     expect(completionPercent(lessons, [])).toBe(0);
     expect(
-      completionPercent(lessons, [progress({ lesson_id: "l1", completed: true })])
+      completionPercent(lessons, [progress({ lesson_id: "l1", status: "completed" })])
     ).toBe(50);
     // Progress on a draft lesson does not inflate the percentage.
     expect(
-      completionPercent(lessons, [progress({ lesson_id: "l3", completed: true })])
+      completionPercent(lessons, [progress({ lesson_id: "l3", status: "completed" })])
     ).toBe(0);
   });
 

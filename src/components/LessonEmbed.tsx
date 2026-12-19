@@ -1,15 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { buildEmbedUrl } from "@/lib/embeds";
+import { buildEmbedUrl, parseEmbedUrl } from "@/lib/embeds";
 import type { LessonRow } from "@/lib/learning";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-
-const RIGHTS_LABEL_KEY = {
-  own: "learn.rightsOwn",
-  licensed: "learn.rightsLicensed",
-  official_embed: "learn.rightsOfficialEmbed",
-} as const;
 
 /**
  * Official-embed player with a click-to-load facade: no third-party
@@ -21,7 +15,8 @@ const RIGHTS_LABEL_KEY = {
 export default function LessonEmbed({ lesson }: { lesson: LessonRow }) {
   const { t } = useLanguage();
   const [playing, setPlaying] = useState(false);
-  const embedUrl = buildEmbedUrl(lesson.provider, lesson.external_id);
+  const parsed = lesson.media_url ? parseEmbedUrl(lesson.media_url) : null;
+  const embedUrl = parsed?.ok ? buildEmbedUrl(parsed.value.provider, parsed.value.externalId) : null;
 
   return (
     <figure className="overflow-hidden rounded-3xl bg-white shadow-sm dark:bg-night-raised">
@@ -60,19 +55,16 @@ export default function LessonEmbed({ lesson }: { lesson: LessonRow }) {
         )}
       </div>
       <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-4 text-sm text-gray-600 dark:text-gray-300">
-        <span>
-          {t("learn.by")} {lesson.attribution_text}
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>{t(RIGHTS_LABEL_KEY[lesson.rights_basis])}</span>
-        <a
-          href={lesson.source_url}
+        {parsed?.ok && (
+          <a
+            href={parsed.value.sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="font-semibold text-black underline-offset-4 hover:underline dark:text-white"
         >
-          {t("learn.source")}
-        </a>
+            {t("learn.source")}
+          </a>
+        )}
       </figcaption>
     </figure>
   );

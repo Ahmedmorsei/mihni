@@ -31,6 +31,16 @@ begin
        select 1 from information_schema.columns
        where table_schema = 'public' and table_name = 'blocks'
          and column_name = 'blocked_id'
+     )
+     or not exists (
+       select 1 from information_schema.columns
+       where table_schema = 'public' and table_name = 'content_series'
+         and column_name = 'author_id'
+     )
+     or not exists (
+       select 1 from information_schema.columns
+       where table_schema = 'public' and table_name = 'lessons'
+         and column_name = 'author_id'
      ) then
     raise exception 'learning read repair schema mismatch';
   end if;
@@ -65,37 +75,41 @@ grant execute on function public.pair_blocked(uuid) to anon, authenticated;
 alter table public.content_series enable row level security;
 alter table public.lessons enable row level security;
 
-grant select (id, owner_id, title, description, language, status, created_at, updated_at)
-  on public.content_series to anon, authenticated;
 grant select (
-  id, series_id, owner_id, position, title, summary, provider, external_id,
-  source_url, attribution_text, rights_basis, duration_seconds, status,
-  created_at, updated_at
+  id, author_id, title, description, cover_url, category, status,
+  lessons_count, created_at, updated_at
+) on public.content_series to anon, authenticated;
+grant select (
+  id, series_id, author_id, post_id, title, summary, body, media_url,
+  sort_order, status, created_at, updated_at
 ) on public.lessons to anon, authenticated;
 
+drop policy if exists "content_series_select" on public.content_series;
 drop policy if exists "published series are readable, drafts are owner-only"
   on public.content_series;
 create policy "published series are readable, drafts are owner-only"
   on public.content_series for select
   to anon, authenticated
   using (
-    owner_id = (select auth.uid())
-    or (status = 'published' and not public.pair_blocked(owner_id))
+    author_id = (select auth.uid())
+    or (status = 'published' and not public.pair_blocked(author_id))
   );
 
+drop policy if exists "lessons_select" on public.lessons;
 drop policy if exists "published lessons in published series are readable"
   on public.lessons;
 create policy "published lessons in published series are readable"
   on public.lessons for select
   to anon, authenticated
   using (
-    owner_id = (select auth.uid())
+    author_id = (select auth.uid())
     or (
       status = 'published'
-      and not public.pair_blocked(owner_id)
+      and not public.pair_blocked(author_id)
       and exists (
         select 1 from public.content_series s
         where s.id = series_id and s.status = 'published'
+          and not public.pair_blocked(s.author_id)
       )
     )
   );

@@ -34,7 +34,7 @@ export default function LearnPage() {
     (async () => {
       const { data, error: seriesError } = await supabase
         .from("content_series")
-        .select("id, owner_id, title, description, language, status, created_at, updated_at")
+        .select("id, author_id, title, description, cover_url, category, status, lessons_count, created_at, updated_at")
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .limit(50);
