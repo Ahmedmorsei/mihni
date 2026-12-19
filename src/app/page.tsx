@@ -9,6 +9,9 @@ import { supabase } from "@/lib/supabaseClient";
 import { splitVisibleSkills } from "@/lib/discover";
 import { avatarInitial } from "@/lib/avatarInitial";
 import { BookIcon, CarouselIcon, PlaySeriesIcon, PollIcon, QuizIcon } from "@/components/icons";
+import PostMediaCarousel from "@/components/PostMediaCarousel";
+import PostSocialBar from "@/components/PostSocialBar";
+import { fetchPostMedia, type PostMediaItem } from "@/lib/postMedia";
 
 type AvailableProfile = {
   id: string;
@@ -24,9 +27,11 @@ type LatestPost = {
   id: string;
   body: string;
   created_at: string;
+  authorId: string;
   authorName: string;
   authorUsername: string;
   authorAvatar: string | null;
+  media: PostMediaItem[];
 };
 
 type OwnProfile = { id?: string; full_name: string | null; username: string | null; avatar_url: string | null; headline: string | null };
@@ -173,13 +178,20 @@ export default function HomePage() {
               id: row.id,
               body: row.body,
               created_at: row.created_at,
+              authorId: row.author_id,
               authorName: author.full_name || author.username,
               authorUsername: author.username,
               authorAvatar: author.avatar_url,
+              media: [],
             },
           ];
         });
-        if (!cancelled) setPosts(mapped);
+        // Media is additive: if post_media/signed URLs fail (e.g. before
+        // the alt_text migration lands on Test) posts still render.
+        const { byPost } = await fetchPostMedia(supabase, mapped.map((post) => post.id));
+        if (!cancelled) {
+          setPosts(mapped.map((post) => ({ ...post, media: byPost.get(post.id) ?? [] })));
+        }
       } catch {
         if (!cancelled) { setPosts([]); setPostsError(true); }
       }
@@ -418,6 +430,8 @@ export default function HomePage() {
                       <span className="ms-auto shrink-0 rounded-full bg-white/80 px-3 py-1 text-xs font-extrabold text-true-black dark:bg-true-black/40 dark:text-soft-white">{t("home.postBadge")}</span>
                     </Link>
                     <p className="mt-6 whitespace-pre-wrap text-lg leading-9 text-gray-800 dark:text-gray-100">{post.body}</p>
+                    <PostMediaCarousel items={post.media} />
+                    <PostSocialBar postId={post.id} authorId={post.authorId} />
                     <Link href={`/pro/${post.authorUsername}`} className="mt-5 inline-flex min-h-12 items-center rounded-full bg-white/80 px-5 text-sm font-extrabold text-true-black hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white">
                       {t("home.viewAuthor")}
                     </Link>

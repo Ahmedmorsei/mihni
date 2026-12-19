@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
+import { removePostMediaObjects } from "@/lib/postMedia";
 
 // Renders only for the post's author; RLS enforces the same rule server-side.
 export default function DeletePostButton({ postId, authorId }: { postId: string; authorId: string }) {
@@ -23,6 +24,9 @@ export default function DeletePostButton({ postId, authorId }: { postId: string;
 
   async function remove() {
     setDeleting(true);
+    // Storage objects first: deleting the post cascades post_media rows
+    // but cannot delete files from the private post-media bucket.
+    await removePostMediaObjects(supabase, postId);
     const { error } = await supabase.from("posts").delete().eq("id", postId);
     setDeleting(false);
     if (!error) router.refresh();

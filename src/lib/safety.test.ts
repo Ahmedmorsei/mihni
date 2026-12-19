@@ -8,8 +8,14 @@ describe("validateReportInput", () => {
     expect(validateReportInput(valid)).toBeNull();
   });
 
+  it("accepts comment/quiz/poll targets (20261219193000)", () => {
+    for (const targetType of ["comment", "quiz", "poll"]) {
+      expect(validateReportInput({ ...valid, targetType })).toBeNull();
+    }
+  });
+
   it("rejects an unknown target type", () => {
-    expect(validateReportInput({ ...valid, targetType: "comment" })).not.toBeNull();
+    expect(validateReportInput({ ...valid, targetType: "message" })).not.toBeNull();
   });
 
   it("rejects an unknown reason", () => {

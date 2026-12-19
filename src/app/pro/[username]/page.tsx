@@ -7,10 +7,13 @@ import { createSupabaseServerClient } from "@/lib/supabaseServer";
 import { availabilityStatusSchema } from "@/lib/profileIdentity";
 import type { PostRow } from "@/lib/posts";
 import DeletePostButton from "@/components/DeletePostButton";
+import { PostMediaForPost } from "@/components/PostMediaCarousel";
 import StartConversationButton from "@/components/StartConversationButton";
 import ReviewForm from "@/components/ReviewForm";
 import BlockButton from "@/components/BlockButton";
 import ReportButton from "@/components/ReportButton";
+import PostSocialBar from "@/components/PostSocialBar";
+import FollowButton from "@/components/FollowButton";
 import { averageRating, categoryLabels, type ReviewRow, type ServiceRow } from "@/lib/market";
 
 export const dynamic = "force-dynamic";
@@ -202,6 +205,8 @@ export default async function PublicProfessionalProfile({
                 {posts.map((post) => (
                   <li key={post.id} className="rounded-xl bg-gray-50 p-4 dark:bg-night">
                     <p className="whitespace-pre-wrap text-sm leading-8 text-gray-700 dark:text-gray-200">{post.body}</p>
+                    <PostMediaForPost postId={post.id} />
+                    <PostSocialBar postId={post.id} authorId={post.author_id} />
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                       <time dateTime={post.created_at} className="text-xs text-gray-600">
                         {formatDate("ar", post.created_at)}
@@ -270,6 +275,7 @@ export default async function PublicProfessionalProfile({
           </section>
 
           <div className="mt-10 flex flex-wrap items-start gap-3 border-t border-gray-200 pt-7 dark:border-gray-800">
+            <FollowButton profileId={profile.id} />
             <StartConversationButton otherUserId={profile.id} />
             <BlockButton otherUserId={profile.id} />
             <Link href="/discover" className="inline-block rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700">

@@ -65,16 +65,23 @@ export function isValidExternalId(
  */
 export function buildEmbedUrl(
   provider: string,
-  externalId: string
+  externalId: string,
+  startSeconds?: number | null
 ): string | null {
+  // Resume position comes from the learner's own private progress row; it
+  // is clamped here so a tampered value can never inject extra parameters.
+  const start =
+    startSeconds != null && Number.isFinite(startSeconds) && startSeconds > 0
+      ? Math.min(86400, Math.floor(startSeconds))
+      : 0;
   if (provider === "youtube" && YOUTUBE_ID.test(externalId)) {
     // Privacy-enhanced host; rel=0 keeps end-screen suggestions to the
     // same channel where the provider honours it.
-    return `https://www.youtube-nocookie.com/embed/${externalId}?rel=0`;
+    return `https://www.youtube-nocookie.com/embed/${externalId}?rel=0${start ? `&start=${start}` : ""}`;
   }
   if (provider === "vimeo" && VIMEO_ID.test(externalId)) {
     // dnt=1 asks Vimeo not to track the viewer for analytics/ads.
-    return `https://player.vimeo.com/video/${externalId}?dnt=1`;
+    return `https://player.vimeo.com/video/${externalId}?dnt=1${start ? `#t=${start}s` : ""}`;
   }
   return null;
 }

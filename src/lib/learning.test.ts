@@ -9,6 +9,10 @@ import {
   nextLesson,
   completionPercent,
   clampProgressSeconds,
+  clampProgressPercent,
+  progressPatch,
+  movedLessonOrder,
+  nextSortOrder,
   type LessonRow,
   type LessonProgressRow,
 } from "./learning";
@@ -40,54 +44,78 @@ const progress = (over: Partial<LessonProgressRow>): LessonProgressRow => ({
   ...over,
 });
 
-describe("validateSeriesInput", () => {
-  it("accepts a minimal Arabic series as draft by default", () => {
+describe("validateSeriesInput (live schema)", () => {
+  it("accepts a minimal Arabic series as draft with default category", () => {
     const r = validateSeriesInput({ title: "  أساسيات النجارة  " });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.title).toBe("أساسيات النجارة");
-      expect(r.value.language).toBe("ar");
+      expect(r.value.category).toBe("general");
+      expect(r.value.cover_url).toBeNull();
       expect(r.value.status).toBe("draft");
+      // lessons_count/author_id are never client-written.
+      expect(r.value).not.toHaveProperty("lessons_count");
+      expect(r.value).not.toHaveProperty("author_id");
     }
   });
 
-  it("rejects empty/overlong titles and client-set removed status", () => {
+  it("keeps category/cover and published status when valid", () => {
+    const r = validateSeriesInput({
+      title: "نجارة",
+      category: "حرف",
+      coverUrl: "https://example.com/cover.jpg",
+      status: "published",
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.value.category).toBe("حرف");
+      expect(r.value.cover_url).toBe("https://example.com/cover.jpg");
+      expect(r.value.status).toBe("published");
+    }
+  });
+
+  it("rejects empty/overlong titles, removed status, and non-https covers", () => {
     expect(validateSeriesInput({ title: " " }).ok).toBe(false);
     expect(validateSeriesInput({ title: "x".repeat(121) }).ok).toBe(false);
     expect(validateSeriesInput({ title: "ok", status: "removed" }).ok).toBe(false);
-    expect(validateSeriesInput({ title: "ok", language: "fr" }).ok).toBe(false);
+    expect(validateSeriesInput({ title: "ok", coverUrl: "http://example.com/x.jpg" }).ok).toBe(false);
+    expect(validateSeriesInput({ title: "ok", coverUrl: "javascript:alert(1)" }).ok).toBe(false);
+    expect(validateSeriesInput({ title: "ok", category: "x".repeat(61) }).ok).toBe(false);
   });
 });
 
-describe("validateLessonInput", () => {
+describe("validateLessonInput (live schema)", () => {
   const base = {
-    position: 1,
+    sortOrder: 1,
     title: "Intro",
-    sourceUrl: "https://youtu.be/dQw4w9WgXcQ",
-    attributionText: "Channel name",
-    rightsBasis: "official_embed",
+    mediaUrl: "https://youtu.be/dQw4w9WgXcQ",
   };
 
-  it("normalises the embed and keeps attribution + rights basis", () => {
+  it("canonicalises an official embed into media_url", () => {
     const r = validateLessonInput(base);
     expect(r.ok).toBe(true);
     if (r.ok) {
-      expect(r.value.provider).toBe("youtube");
-      expect(r.value.sourceUrl).toBe("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+      expect(r.value.media_url).toBe("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+      expect(r.value.sort_order).toBe(1);
+      expect(r.value.status).toBe("draft");
     }
+    const vimeo = validateLessonInput({ ...base, mediaUrl: "https://player.vimeo.com/video/76979871" });
+    expect(vimeo.ok && vimeo.value.media_url).toBe("https://vimeo.com/76979871");
   });
 
-  it("requires attribution and a known rights basis", () => {
-    expect(validateLessonInput({ ...base, attributionText: " " }).ok).toBe(false);
-    expect(validateLessonInput({ ...base, rightsBasis: "found_it_online" }).ok).toBe(false);
+  it("accepts a text-only lesson and rejects an empty one", () => {
+    const text = validateLessonInput({ sortOrder: 2, title: "نص", body: "شرح الدرس" });
+    expect(text.ok).toBe(true);
+    if (text.ok) expect(text.value.media_url).toBeNull();
+    expect(validateLessonInput({ sortOrder: 2, title: "نص" }).ok).toBe(false);
   });
 
-  it("rejects unsupported embeds, bad positions, and removed status", () => {
-    expect(
-      validateLessonInput({ ...base, sourceUrl: "https://www.tiktok.com/@u/video/1" }).ok
-    ).toBe(false);
-    expect(validateLessonInput({ ...base, position: 0 }).ok).toBe(false);
-    expect(validateLessonInput({ ...base, position: 1.5 }).ok).toBe(false);
+  it("rejects non-official media, bad sort order, and removed status", () => {
+    expect(validateLessonInput({ ...base, mediaUrl: "https://www.tiktok.com/@u/video/1" }).ok).toBe(false);
+    expect(validateLessonInput({ ...base, mediaUrl: "https://example.com/video.mp4" }).ok).toBe(false);
+    expect(validateLessonInput({ ...base, mediaUrl: "<iframe src=x></iframe>" }).ok).toBe(false);
+    expect(validateLessonInput({ ...base, sortOrder: -1 }).ok).toBe(false);
+    expect(validateLessonInput({ ...base, sortOrder: 1.5 }).ok).toBe(false);
     expect(validateLessonInput({ ...base, status: "removed" }).ok).toBe(false);
   });
 });
@@ -182,5 +210,55 @@ describe("progress maths uses real rows only", () => {
     expect(clampProgressSeconds(12.9)).toBe(12);
     expect(clampProgressSeconds(999999)).toBe(86400);
     expect(clampProgressSeconds(Number.NaN)).toBe(0);
+  });
+});
+
+describe("progressPatch (private learner progress)", () => {
+  it("start/save/complete/reset produce consistent client-writable fields only", () => {
+    expect(progressPatch("start")).toEqual({
+      status: "started", progress_percent: 0, last_position_seconds: 0,
+    });
+    expect(progressPatch("save", { percent: 40, positionSeconds: 95 })).toEqual({
+      status: "started", progress_percent: 40, last_position_seconds: 95,
+    });
+    expect(progressPatch("save", { percent: 100, positionSeconds: 300 })).toEqual({
+      status: "completed", progress_percent: 100, last_position_seconds: 300,
+    });
+    expect(progressPatch("complete", { positionSeconds: 300 })).toEqual({
+      status: "completed", progress_percent: 100, last_position_seconds: 300,
+    });
+    expect(progressPatch("reset")).toEqual({
+      status: "started", progress_percent: 0, last_position_seconds: 0,
+    });
+    // Timestamps are trigger-stamped in the database, never client-sent.
+    expect(progressPatch("complete")).not.toHaveProperty("completed_at");
+    expect(progressPatch("start")).not.toHaveProperty("started_at");
+  });
+
+  it("clamps percent and position", () => {
+    expect(clampProgressPercent(150)).toBe(100);
+    expect(clampProgressPercent(-1)).toBe(0);
+    expect(progressPatch("save", { percent: 40, positionSeconds: 999999 }).last_position_seconds).toBe(86400);
+  });
+});
+
+describe("lesson ordering", () => {
+  const ordered = [{ id: "a" }, { id: "b" }, { id: "c" }];
+  it("moves a lesson and renumbers 1..n", () => {
+    expect(movedLessonOrder(ordered, "b", "up")).toEqual([
+      { id: "b", sort_order: 1 }, { id: "a", sort_order: 2 }, { id: "c", sort_order: 3 },
+    ]);
+    expect(movedLessonOrder(ordered, "b", "down")).toEqual([
+      { id: "a", sort_order: 1 }, { id: "c", sort_order: 2 }, { id: "b", sort_order: 3 },
+    ]);
+  });
+  it("returns null at the edges or for unknown lessons", () => {
+    expect(movedLessonOrder(ordered, "a", "up")).toBeNull();
+    expect(movedLessonOrder(ordered, "c", "down")).toBeNull();
+    expect(movedLessonOrder(ordered, "x", "up")).toBeNull();
+  });
+  it("nextSortOrder appends after the current maximum", () => {
+    expect(nextSortOrder([])).toBe(1);
+    expect(nextSortOrder([lesson({ sort_order: 3 }), lesson({ sort_order: 7 })])).toBe(8);
   });
 });

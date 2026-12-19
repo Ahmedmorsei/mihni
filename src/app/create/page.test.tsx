@@ -32,11 +32,14 @@ describe("CreatePage", () => {
     );
   });
 
-  it("marks lesson series as coming soon, not as a link", () => {
+  it("links lesson series to the author workspace (guest via login)", async () => {
     render(<CreatePage />);
-    expect(screen.getByRole("heading", { name: "سلسلة دروس" })).toBeInTheDocument();
-    expect(screen.getByText(/قريبًا/)).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /سلسلة دروس/ })).toBeNull();
+    await screen.findByRole("heading", { name: "سجّل الدخول للنشر" });
+    expect(screen.getByRole("link", { name: /سلسلة دروس/ })).toHaveAttribute(
+      "href",
+      "/login?redirectTo=%2Flearn%2Fmanage",
+    );
+    expect(screen.queryByText(/قريبًا/)).toBeNull();
   });
 
   it("shows an honest sign-in state for guests instead of a dead form", async () => {

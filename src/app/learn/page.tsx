@@ -5,7 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import EmptyState from "@/components/EmptyState";
-import type { SeriesRow } from "@/lib/learning";
+import { SERIES_SELECT, type SeriesRow } from "@/lib/learning";
 
 type SeriesCard = SeriesRow & { lessonCount: number };
 
@@ -34,7 +34,7 @@ export default function LearnPage() {
     (async () => {
       const { data, error: seriesError } = await supabase
         .from("content_series")
-        .select("id, author_id, title, description, cover_url, category, status, lessons_count, created_at, updated_at")
+        .select(SERIES_SELECT)
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .limit(50);
@@ -75,6 +75,12 @@ export default function LearnPage() {
       <p className="mt-2 text-sm leading-7 text-gray-600 dark:text-gray-300">
         {t("learn.subtitle")}
       </p>
+      <Link
+        href="/learn/manage"
+        className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-black px-6 py-2.5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+      >
+        {t("learn.manageCta")}
+      </Link>
 
       {error ? (
         <EmptyState title={t("learn.loadError")} />
@@ -92,6 +98,10 @@ export default function LearnPage() {
                 href={`/learn/${item.id}`}
                 className={`block min-h-[44px] rounded-3xl p-5 text-black shadow-sm transition hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${CARD_TONES[index % CARD_TONES.length]}`}
               >
+                {item.cover_url?.startsWith("https://") && (
+                  // eslint-disable-next-line @next/next/no-img-element -- author-supplied https cover; next/image has no remote patterns configured
+                  <img src={item.cover_url} alt="" loading="lazy" referrerPolicy="no-referrer" className="mb-3 aspect-video w-full rounded-2xl object-cover" />
+                )}
                 <span className="text-lg font-bold leading-8">{item.title}</span>
                 {item.description && (
                   <span className="mt-1 line-clamp-3 block text-sm leading-6 text-gray-700">

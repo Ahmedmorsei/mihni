@@ -1,0 +1,318 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "@/lib/supabaseClient";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { formatDate } from "@/lib/format";
+import ReportButton from "@/components/ReportButton";
+import {
+  COMMENT_MAX_LENGTH,
+  REACTION_KINDS,
+  nextReaction,
+  parsePostSocialCounts,
+  validateCommentBody,
+  type PostSocialCounts,
+  type ReactionKind,
+} from "@/lib/social";
+
+// Reactions / saves / comments for one post. Counts are server
+// aggregates over real rows; after every write we reload them instead
+// of optimistically inventing a number. If the social migration is not
+// applied yet the counts RPC errors and the bar renders nothing, so
+// post cards keep working exactly as before.
+
+type CommentRow = {
+  id: string;
+  author_id: string;
+  body: string;
+  created_at: string;
+  authorName: string;
+  authorUsername: string | null;
+};
+
+const chipBtn =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-sm font-extrabold text-true-black disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white";
+const chipActive = "ring-2 ring-black dark:ring-white";
+
+export default function PostSocialBar({
+  postId,
+  authorId,
+}: {
+  postId: string;
+  authorId: string;
+}) {
+  const { t, locale } = useLanguage();
+  const [counts, setCounts] = useState<PostSocialCounts | null>(null);
+  const [me, setMe] = useState<string | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [comments, setComments] = useState<CommentRow[] | null>(null);
+  const [commentsError, setCommentsError] = useState(false);
+  const [draft, setDraft] = useState("");
+
+  const loadCounts = useCallback(async () => {
+    const { data, error: rpcError } = await supabase.rpc("post_social_counts", {
+      p_post_id: postId,
+    });
+    setCounts(rpcError ? null : parsePostSocialCounts(data));
+  }, [postId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    supabase.auth.getUser().then(({ data }) => {
+      if (!cancelled) setMe(data.user?.id ?? null);
+    });
+    loadCounts().catch(() => {
+      if (!cancelled) setCounts(null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [loadCounts]);
+
+  const loadComments = useCallback(async () => {
+    setCommentsError(false);
+    const { data, error: queryError } = await supabase
+      .from("post_comments")
+      .select("id, author_id, body, created_at")
+      .eq("post_id", postId)
+      .eq("status", "published")
+      .order("created_at", { ascending: true })
+      .limit(100);
+    if (queryError || !data) {
+      setCommentsError(true);
+      setComments(null);
+      return;
+    }
+    const authorIds = Array.from(new Set(data.map((c) => c.author_id)));
+    const { data: authors } = authorIds.length
+      ? await supabase
+          .from("profiles")
+          .select("id, full_name, username")
+          .in("id", authorIds)
+          .not("username", "is", null)
+      : { data: [] };
+    const byId = new Map((authors ?? []).map((a) => [a.id, a]));
+    setComments(
+      data.flatMap((c) => {
+        const author = byId.get(c.author_id);
+        if (!author?.username) return [];
+        return [
+          {
+            ...c,
+            authorName: author.full_name || author.username,
+            authorUsername: author.username,
+          },
+        ];
+      })
+    );
+  }, [postId]);
+
+  if (counts === null || me === undefined) return null;
+  const isAuthor = me !== null && me === authorId;
+
+  async function act(fn: () => Promise<{ error: unknown }>) {
+    setBusy(true);
+    setError(null);
+    const { error: actionError } = await fn();
+    setBusy(false);
+    if (actionError) {
+      setError(t("social.actionError"));
+      return false;
+    }
+    await loadCounts();
+    return true;
+  }
+
+  async function tapReaction(kind: ReactionKind) {
+    if (!me || !counts) return;
+    const next = nextReaction(counts.myReaction, kind);
+    await act(async () => {
+      if (next === null) {
+        return supabase
+          .from("post_reactions")
+          .delete()
+          .eq("post_id", postId)
+          .eq("user_id", me);
+      }
+      if (counts.myReaction === null) {
+        return supabase
+          .from("post_reactions")
+          .insert({ post_id: postId, user_id: me, kind: next });
+      }
+      return supabase
+        .from("post_reactions")
+        .update({ kind: next })
+        .eq("post_id", postId)
+        .eq("user_id", me);
+    });
+  }
+
+  async function tapSave() {
+    if (!me || !counts) return;
+    await act(async () =>
+      counts.mySaved
+        ? supabase.from("post_saves").delete().eq("post_id", postId).eq("user_id", me)
+        : supabase.from("post_saves").insert({ post_id: postId, user_id: me })
+    );
+  }
+
+  async function submitComment() {
+    if (!me) return;
+    if (validateCommentBody(draft)) {
+      setError(t("social.commentError"));
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const { error: insertError } = await supabase.from("post_comments").insert({
+      post_id: postId,
+      author_id: me,
+      body: draft.trim(),
+    });
+    setBusy(false);
+    if (insertError) {
+      setError(
+        insertError.message?.includes("rate_limited")
+          ? t("social.commentRateLimited")
+          : t("social.commentError")
+      );
+      return;
+    }
+    setDraft("");
+    await Promise.all([loadCounts(), loadComments()]);
+  }
+
+  async function deleteComment(commentId: string) {
+    const ok = await act(async () =>
+      supabase.from("post_comments").delete().eq("id", commentId)
+    );
+    if (ok) await loadComments();
+  }
+
+  return (
+    <div className="mt-5">
+      <div className="flex flex-wrap items-center gap-2">
+        {!isAuthor &&
+          REACTION_KINDS.map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              disabled={busy || !me}
+              aria-pressed={counts.myReaction === kind}
+              onClick={() => tapReaction(kind)}
+              className={`${chipBtn} ${counts.myReaction === kind ? chipActive : ""}`}
+            >
+              {t(`social.${kind}`)}
+              {counts.reactions[kind] > 0 && <span>{counts.reactions[kind]}</span>}
+            </button>
+          ))}
+        <button
+          type="button"
+          disabled={busy}
+          aria-expanded={commentsOpen}
+          onClick={() => {
+            const next = !commentsOpen;
+            setCommentsOpen(next);
+            if (next && comments === null) void loadComments();
+          }}
+          className={chipBtn}
+        >
+          {t("social.comments")}
+          {counts.commentCount > 0 && <span>{counts.commentCount}</span>}
+        </button>
+        {me && (
+          <button
+            type="button"
+            disabled={busy}
+            aria-pressed={counts.mySaved}
+            onClick={tapSave}
+            className={`${chipBtn} ${counts.mySaved ? chipActive : ""}`}
+          >
+            {counts.mySaved ? t("social.saved") : t("social.save")}
+          </button>
+        )}
+        {!me && (
+          <Link href="/login" className="text-sm font-extrabold underline">
+            {t("social.loginToInteract")}
+          </Link>
+        )}
+      </div>
+
+      {error && (
+        <p role="alert" className="mt-2 text-sm font-bold text-coral">
+          {error}
+        </p>
+      )}
+
+      {commentsOpen && (
+        <div className="mt-4 rounded-3xl bg-white/70 p-4 dark:bg-night/60">
+          {commentsError ? (
+            <p role="alert" className="text-sm font-bold text-coral">
+              {t("social.commentsError")}
+            </p>
+          ) : comments === null ? (
+            <p className="text-sm text-gray-500" role="status">
+              …
+            </p>
+          ) : comments.length === 0 ? (
+            <p className="text-sm text-gray-500">{t("social.commentEmpty")}</p>
+          ) : (
+            <ul className="space-y-3">
+              {comments.map((comment) => (
+                <li key={comment.id} className="text-sm leading-7">
+                  <span className="font-extrabold">{comment.authorName}</span>{" "}
+                  <time dateTime={comment.created_at} className="text-xs text-gray-500">
+                    {formatDate(locale, comment.created_at)}
+                  </time>
+                  <p className="whitespace-pre-wrap">{comment.body}</p>
+                  <span className="flex items-center gap-3">
+                    {me && me !== comment.author_id && (
+                      <ReportButton targetType="comment" targetId={comment.id} />
+                    )}
+                    {me && (me === comment.author_id || isAuthor) && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => deleteComment(comment.id)}
+                        className="text-sm font-semibold text-gray-500 hover:text-coral disabled:opacity-50"
+                      >
+                        {t("social.commentDelete")}
+                      </button>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {me && (
+            <div className="mt-4">
+              <label className="sr-only" htmlFor={`comment-${postId}`}>
+                {t("social.commentPlaceholder")}
+              </label>
+              <textarea
+                id={`comment-${postId}`}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                placeholder={t("social.commentPlaceholder")}
+                rows={2}
+                maxLength={COMMENT_MAX_LENGTH}
+                className="w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm dark:border-gray-700 dark:bg-night"
+              />
+              <button
+                type="button"
+                disabled={busy || draft.trim().length === 0}
+                onClick={submitComment}
+                className="mt-2 inline-flex min-h-11 items-center rounded-full bg-black px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:bg-white dark:text-black"
+              >
+                {busy ? t("social.commentPosting") : t("social.commentSubmit")}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

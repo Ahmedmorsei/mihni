@@ -1,8 +1,18 @@
--- Phase 1E schema draft (Preview / Mihni Test only): quizzes and polls.
+-- Phase 1E schema (Preview / Mihni Test only): quizzes and polls.
 --
--- SCHEMA ONLY. No UI, no grading endpoint, and no result counters ship
--- with this file. Apply it only after the Phase 1B core migrations are
--- verified on Mihni Test, so a problem here cannot block series/lessons.
+-- HARDENED BY 20261219192000_quiz_poll_grading.sql, which must be applied
+-- immediately after this file in the same maintenance window: it adds
+-- server-side grading (grade_quiz), aggregate poll results
+-- (poll_results / cast_poll_vote), quiz_attempts, publish guards, and
+-- locks question/option editing once a quiz/poll is published. Do not
+-- expose quiz answering or poll voting in UI until 192000 is applied.
+--
+-- Live-schema note: Mihni Test lessons/content_series use author_id
+-- (see 20261219180000_learning_read_repair.sql), while the repo learning
+-- migration used owner_id. This file therefore never references the
+-- lesson author column by name; lesson attachment is checked through
+-- RLS-filtered visibility here and tightened to "lesson author only" by
+-- 192000, which detects the live column name dynamically.
 --
 -- Security shape:
 -- * quiz_options.is_correct is NEVER granted to anon/authenticated, so the
@@ -173,8 +183,10 @@ create policy "owners manage their quizzes (insert)"
     owner_id = (select auth.uid())
     and status in ('draft', 'published')
     and (lesson_id is null or exists (
-      select 1 from public.lessons l
-      where l.id = lesson_id and l.owner_id = (select auth.uid())
+      -- RLS-filtered: the caller can only see their own drafts and
+      -- published lessons. 192000 tightens this to lesson-author-only
+      -- once it can detect the live author column name.
+      select 1 from public.lessons l where l.id = lesson_id
     ))
   );
 
@@ -272,8 +284,10 @@ create policy "owners manage their polls (insert)"
     owner_id = (select auth.uid())
     and status in ('draft', 'published')
     and (lesson_id is null or exists (
-      select 1 from public.lessons l
-      where l.id = lesson_id and l.owner_id = (select auth.uid())
+      -- RLS-filtered: the caller can only see their own drafts and
+      -- published lessons. 192000 tightens this to lesson-author-only
+      -- once it can detect the live author column name.
+      select 1 from public.lessons l where l.id = lesson_id
     ))
   );
 

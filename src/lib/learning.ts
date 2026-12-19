@@ -40,6 +40,13 @@ export type LessonRow = {
   updated_at: string;
 };
 
+export const SERIES_SELECT =
+  "id, author_id, title, description, cover_url, category, status, lessons_count, created_at, updated_at";
+export const LESSON_SELECT =
+  "id, series_id, author_id, post_id, title, summary, body, media_url, sort_order, status, created_at, updated_at";
+export const PROGRESS_SELECT =
+  "lesson_id, user_id, status, progress_percent, last_position_seconds, started_at, completed_at";
+
 export type LessonProgressRow = {
   user_id: string;
   lesson_id: string;
@@ -51,28 +58,50 @@ export type LessonProgressRow = {
 };
 
 // ------------------------------------------------------------- validation
+// Live schema (Mihni Test, verified 2026-12-19):
+//   content_series: author_id/title/description/cover_url/category/status/
+//                   lessons_count (lessons_count is never client-written)
+//   lessons:        series_id/author_id/post_id/title/summary/body/
+//                   media_url/sort_order/status
+//   lesson_progress: lesson_id/user_id/status/progress_percent/
+//                    last_position_seconds/started_at/completed_at
+// media_url holds a canonical YouTube/Vimeo source URL only; the embed URL
+// is rebuilt by src/lib/embeds.ts. started_at/completed_at are stamped by
+// the database trigger in 20261219190000, never sent by the client.
 export const SERIES_TITLE_MAX = 120;
 export const SERIES_DESCRIPTION_MAX = 1000;
+export const SERIES_CATEGORY_MAX = 60;
+export const COVER_URL_MAX = 500;
 export const LESSON_TITLE_MAX = 160;
 export const LESSON_SUMMARY_MAX = 500;
-export const ATTRIBUTION_MAX = 200;
-export const LESSON_POSITION_MAX = 500;
+export const LESSON_BODY_MAX = 10000;
+export const LESSON_SORT_ORDER_MAX = 20000;
+
+export type EditableStatus = "draft" | "published";
 
 export type SeriesInput = {
   title: string;
   description: string | null;
-  language: "ar" | "en";
-  status: "draft" | "published";
+  cover_url: string | null;
+  category: string;
+  status: EditableStatus;
 };
 
 export type Validation<T> =
   | { ok: true; value: T }
   | { ok: false; error: string };
 
+function editableStatus(status: string | undefined): EditableStatus | null {
+  const value = status ?? "draft";
+  // Clients can never set 'removed'; that is a moderation state.
+  return value === "draft" || value === "published" ? value : null;
+}
+
 export function validateSeriesInput(input: {
   title: string;
   description?: string | null;
-  language?: string;
+  coverUrl?: string | null;
+  category?: string | null;
   status?: string;
 }): Validation<SeriesInput> {
   const title = input.title.trim();
@@ -83,47 +112,54 @@ export function validateSeriesInput(input: {
   if (description && description.length > SERIES_DESCRIPTION_MAX) {
     return { ok: false, error: "description" };
   }
-  const language = input.language ?? "ar";
-  if (language !== "ar" && language !== "en") {
-    return { ok: false, error: "language" };
+  const category = input.category?.trim() ? input.category.trim() : "general";
+  if (category.length > SERIES_CATEGORY_MAX) {
+    return { ok: false, error: "category" };
   }
-  const status = input.status ?? "draft";
-  // Clients can never set 'removed'; that is a moderation state.
-  if (status !== "draft" && status !== "published") {
-    return { ok: false, error: "status" };
+  const coverRaw = input.coverUrl?.trim() ? input.coverUrl.trim() : null;
+  let cover_url: string | null = null;
+  if (coverRaw) {
+    if (coverRaw.length > COVER_URL_MAX) return { ok: false, error: "cover_url" };
+    let url: URL;
+    try {
+      url = new URL(coverRaw);
+    } catch {
+      return { ok: false, error: "cover_url" };
+    }
+    if (url.protocol !== "https:" || url.username || url.password) {
+      return { ok: false, error: "cover_url" };
+    }
+    cover_url = url.toString();
   }
-  return { ok: true, value: { title, description, language, status } };
+  const status = editableStatus(input.status);
+  if (!status) return { ok: false, error: "status" };
+  return { ok: true, value: { title, description, cover_url, category, status } };
 }
 
 export type LessonInput = {
-  position: number;
   title: string;
   summary: string | null;
-  provider: EmbedProvider;
-  externalId: string;
-  sourceUrl: string;
-  attributionText: string;
-  rightsBasis: RightsBasis;
-  durationSeconds: number | null;
-  status: "draft" | "published";
+  body: string | null;
+  /** Canonical YouTube/Vimeo source URL, or null for a text-only lesson. */
+  media_url: string | null;
+  sort_order: number;
+  status: EditableStatus;
 };
 
 export function validateLessonInput(input: {
-  position: number;
   title: string;
   summary?: string | null;
-  sourceUrl: string;
-  attributionText: string;
-  rightsBasis: string;
-  durationSeconds?: number | null;
+  body?: string | null;
+  mediaUrl?: string | null;
+  sortOrder: number;
   status?: string;
 }): Validation<LessonInput> {
   if (
-    !Number.isInteger(input.position) ||
-    input.position < 1 ||
-    input.position > LESSON_POSITION_MAX
+    !Number.isInteger(input.sortOrder) ||
+    input.sortOrder < 0 ||
+    input.sortOrder > LESSON_SORT_ORDER_MAX
   ) {
-    return { ok: false, error: "position" };
+    return { ok: false, error: "sort_order" };
   }
   const title = input.title.trim();
   if (title.length < 1 || title.length > LESSON_TITLE_MAX) {
@@ -133,45 +169,27 @@ export function validateLessonInput(input: {
   if (summary && summary.length > LESSON_SUMMARY_MAX) {
     return { ok: false, error: "summary" };
   }
-  // Attribution is mandatory for every lesson, including the publisher's
-  // own work, so the source creator is always named next to the embed.
-  const attributionText = input.attributionText.trim();
-  if (attributionText.length < 1 || attributionText.length > ATTRIBUTION_MAX) {
-    return { ok: false, error: "attribution" };
+  const body = input.body?.trim() ? input.body.trim() : null;
+  if (body && body.length > LESSON_BODY_MAX) {
+    return { ok: false, error: "body" };
   }
-  if (!RIGHTS_BASES.includes(input.rightsBasis as RightsBasis)) {
-    return { ok: false, error: "rights_basis" };
+  // Official embeds only: any media URL must parse as a YouTube/Vimeo
+  // public video; it is stored in canonical form, never as supplied HTML
+  // or an arbitrary iframe/file URL.
+  let media_url: string | null = null;
+  if (input.mediaUrl?.trim()) {
+    const embed = parseEmbedUrl(input.mediaUrl);
+    if (!embed.ok) return { ok: false, error: `embed_${embed.error}` };
+    media_url = embed.value.sourceUrl;
   }
-  const embed = parseEmbedUrl(input.sourceUrl);
-  if (!embed.ok) return { ok: false, error: `embed_${embed.error}` };
-
-  const durationSeconds = input.durationSeconds ?? null;
-  if (
-    durationSeconds !== null &&
-    (!Number.isInteger(durationSeconds) ||
-      durationSeconds < 1 ||
-      durationSeconds > 86400)
-  ) {
-    return { ok: false, error: "duration" };
+  if (!media_url && !body) {
+    return { ok: false, error: "content" };
   }
-  const status = input.status ?? "draft";
-  if (status !== "draft" && status !== "published") {
-    return { ok: false, error: "status" };
-  }
+  const status = editableStatus(input.status);
+  if (!status) return { ok: false, error: "status" };
   return {
     ok: true,
-    value: {
-      position: input.position,
-      title,
-      summary,
-      provider: embed.value.provider,
-      externalId: embed.value.externalId,
-      sourceUrl: embed.value.sourceUrl,
-      attributionText,
-      rightsBasis: input.rightsBasis as RightsBasis,
-      durationSeconds,
-      status,
-    },
+    value: { title, summary, body, media_url, sort_order: input.sortOrder, status },
   };
 }
 
@@ -301,4 +319,67 @@ export function completionPercent(
 export function clampProgressSeconds(value: number): number {
   if (!Number.isFinite(value) || value < 0) return 0;
   return Math.min(86400, Math.floor(value));
+}
+
+export function clampProgressPercent(value: number): number {
+  if (!Number.isFinite(value) || value < 0) return 0;
+  return Math.min(100, Math.round(value));
+}
+
+export type ProgressAction = "start" | "save" | "complete" | "reset";
+
+/**
+ * Fields the client may write on lesson_progress. started_at/completed_at
+ * are deliberately absent: the database trigger stamps them from the
+ * server clock, so a client cannot back-date a completion.
+ * Completion is a self-reported viewing state only -- no skill claim.
+ */
+export type ProgressPatch = {
+  status: "started" | "completed";
+  progress_percent: number;
+  last_position_seconds: number;
+};
+
+export function progressPatch(
+  action: ProgressAction,
+  input: { percent?: number; positionSeconds?: number } = {}
+): ProgressPatch {
+  const position = clampProgressSeconds(input.positionSeconds ?? 0);
+  if (action === "complete") {
+    return { status: "completed", progress_percent: 100, last_position_seconds: position };
+  }
+  if (action === "reset") {
+    return { status: "started", progress_percent: 0, last_position_seconds: 0 };
+  }
+  if (action === "start") {
+    return { status: "started", progress_percent: 0, last_position_seconds: 0 };
+  }
+  const percent = clampProgressPercent(input.percent ?? 0);
+  // Saving 100% is a completion; anything below re-opens the lesson.
+  return percent >= 100
+    ? { status: "completed", progress_percent: 100, last_position_seconds: position }
+    : { status: "started", progress_percent: percent, last_position_seconds: position };
+}
+
+/**
+ * New lesson order after moving one lesson up/down, renumbered 1..n.
+ * Returns null when the move is impossible (already first/last/unknown).
+ */
+export function movedLessonOrder<T extends { id: string }>(
+  ordered: T[],
+  lessonId: string,
+  direction: "up" | "down"
+): { id: string; sort_order: number }[] | null {
+  const index = ordered.findIndex((l) => l.id === lessonId);
+  if (index < 0) return null;
+  const target = direction === "up" ? index - 1 : index + 1;
+  if (target < 0 || target >= ordered.length) return null;
+  const next = [...ordered];
+  [next[index], next[target]] = [next[target], next[index]];
+  return next.map((l, i) => ({ id: l.id, sort_order: i + 1 }));
+}
+
+/** Next sort_order for an appended lesson (gaps from deletes are fine). */
+export function nextSortOrder(lessons: Pick<LessonRow, "sort_order">[]): number {
+  return lessons.reduce((max, l) => Math.max(max, l.sort_order), 0) + 1;
 }

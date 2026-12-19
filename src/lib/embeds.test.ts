@@ -96,4 +96,15 @@ describe("buildEmbedUrl / canonicalSourceUrl", () => {
     expect(buildEmbedUrl("instagram", "ABC123")).toBeNull();
     expect(canonicalSourceUrl("youtube", "bad")).toBeNull();
   });
+
+  it("adds a clamped resume position for YouTube and Vimeo", () => {
+    expect(buildEmbedUrl("youtube", "dQw4w9WgXcQ", 95)).toBe(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&start=95"
+    );
+    expect(buildEmbedUrl("vimeo", "76979871", 95)).toBe(
+      "https://player.vimeo.com/video/76979871?dnt=1#t=95s"
+    );
+    expect(buildEmbedUrl("youtube", "dQw4w9WgXcQ", -5)).not.toContain("start=");
+    expect(buildEmbedUrl("youtube", "dQw4w9WgXcQ", 999999)).toContain("start=86400");
+  });
 });

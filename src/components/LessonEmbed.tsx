@@ -12,18 +12,35 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
  * row renders an honest fallback link instead of an arbitrary frame.
  * Attribution and the original source link are always shown.
  */
-export default function LessonEmbed({ lesson }: { lesson: LessonRow }) {
+export default function LessonEmbed({
+  lesson,
+  startSeconds,
+  onPlay,
+}: {
+  lesson: LessonRow;
+  /** Learner's own saved resume position; clamped inside buildEmbedUrl. */
+  startSeconds?: number | null;
+  onPlay?: () => void;
+}) {
   const { t } = useLanguage();
   const [playing, setPlaying] = useState(false);
   const parsed = lesson.media_url ? parseEmbedUrl(lesson.media_url) : null;
-  const embedUrl = parsed?.ok ? buildEmbedUrl(parsed.value.provider, parsed.value.externalId) : null;
+  const embedUrl = parsed?.ok
+    ? buildEmbedUrl(parsed.value.provider, parsed.value.externalId, startSeconds)
+    : null;
+  // Autoplay goes before any #t= fragment (Vimeo resume), never inside it.
+  const autoplayUrl = embedUrl
+    ? embedUrl.includes("#")
+      ? embedUrl.replace("#", "&autoplay=1#")
+      : `${embedUrl}&autoplay=1`
+    : null;
 
   return (
     <figure className="overflow-hidden rounded-3xl bg-white shadow-sm dark:bg-night-raised">
       <div className="relative aspect-video w-full bg-ref-lavender dark:bg-night">
         {embedUrl && playing ? (
           <iframe
-            src={`${embedUrl}&autoplay=1`}
+            src={autoplayUrl ?? undefined}
             title={lesson.title}
             className="absolute inset-0 h-full w-full"
             loading="lazy"
@@ -35,7 +52,7 @@ export default function LessonEmbed({ lesson }: { lesson: LessonRow }) {
         ) : embedUrl ? (
           <button
             type="button"
-            onClick={() => setPlaying(true)}
+            onClick={() => { setPlaying(true); onPlay?.(); }}
             className="absolute inset-0 flex min-h-[44px] w-full flex-col items-center justify-center gap-3 p-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
             aria-label={`${t("learn.watch")}: ${lesson.title}`}
           >

@@ -1,7 +1,19 @@
 // Safety v1 helpers: report reasons and input validation.
 // The database enforces the same bounds; these mirror them for UX.
 
-export const REPORT_TARGET_TYPES = ["profile", "post", "job", "service", "request"] as const;
+// Mirrors reports_target_type_check (20261219193000). The database also
+// requires the target to be visible to the reporter and, for
+// comment/quiz/poll, not the reporter's own content.
+export const REPORT_TARGET_TYPES = [
+  "profile",
+  "post",
+  "job",
+  "service",
+  "request",
+  "comment",
+  "quiz",
+  "poll",
+] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
 
 export const REPORT_REASONS = ["spam", "abuse", "fake", "other"] as const;

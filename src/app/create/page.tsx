@@ -1,19 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import Spinner from "@/components/Spinner";
 import { MAX_POST_LENGTH, validatePostBody } from "@/lib/posts";
+import {
+  POST_MEDIA_ACCEPT,
+  POST_MEDIA_ALT_MAX,
+  POST_MEDIA_MAX_IMAGES,
+  PostMediaError,
+  publishPostWithMedia,
+  reencodePostImage,
+  type PostMediaDraft,
+} from "@/lib/postMedia";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { BookIcon, CarouselIcon, CompassIcon, MessageIcon, PlaySeriesIcon } from "@/components/icons";
 
 // Create hub: every option is named with what it publishes and where it
 // goes. Post is composed inline; opportunity/service/request open their
-// real forms; lesson series are honestly marked coming soon (disabled,
-// not a link). Guests see the same named options plus a sign-in state
+// real forms; lesson series open the author workspace at /learn/manage.
+// Guests see the same named options plus a sign-in state
 // instead of being bounced to login without context.
 type AuthState = "loading" | "guest" | "incomplete" | "ready";
+
+type ImageDraft = PostMediaDraft & { id: string; previewUrl: string };
 
 export default function CreatePage() {
   const { t, locale } = useLanguage();
@@ -23,6 +34,17 @@ export default function CreatePage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [published, setPublished] = useState(false);
+  const [images, setImages] = useState<ImageDraft[]>([]);
+  const [processingImages, setProcessingImages] = useState(0);
+  const imagesRef = useRef<ImageDraft[]>([]);
+  imagesRef.current = images;
+
+  useEffect(
+    () => () => {
+      for (const image of imagesRef.current) URL.revokeObjectURL(image.previewUrl);
+    },
+    []
+  );
 
   useEffect(() => {
     let active = true;
@@ -53,12 +75,38 @@ export default function CreatePage() {
       setError(validation.error === "empty" ? t("create.writeFirst") : `${t("create.tooLong")} (${MAX_POST_LENGTH} ${t("create.chars")})`);
       return;
     }
+    if (images.some((image) => image.altText.trim().length === 0)) {
+      setError(t("create.imageAltRequired"));
+      return;
+    }
     setSubmitting(true);
     setError(null);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
       setSubmitting(false);
       setAuthState("guest");
+      return;
+    }
+    if (images.length) {
+      try {
+        await publishPostWithMedia(supabase, {
+          authorId: user.id,
+          body: validation.value,
+          drafts: images,
+        });
+      } catch (mediaError) {
+        setSubmitting(false);
+        setError(
+          mediaError instanceof PostMediaError && mediaError.code === "alt_text"
+            ? t("create.imageAltRequired")
+            : mediaError instanceof PostMediaError && mediaError.code === "too_many"
+              ? t("create.imagesTooMany")
+              : t("create.imagesPublishError")
+        );
+        return;
+      }
+      setSubmitting(false);
+      setPublished(true);
       return;
     }
     const { error: insertError } = await supabase
@@ -72,6 +120,68 @@ export default function CreatePage() {
     setPublished(true);
   }
 
+  async function addImages(fileList: FileList | null) {
+    const files = Array.from(fileList ?? []);
+    if (!files.length) return;
+    if (images.length + files.length > POST_MEDIA_MAX_IMAGES) {
+      setError(t("create.imagesTooMany"));
+      return;
+    }
+    setError(null);
+    setProcessingImages((count) => count + files.length);
+    const added: ImageDraft[] = [];
+    let failure: string | null = null;
+    for (const file of files) {
+      try {
+        // Re-encode on-device first: strips EXIF/GPS and fits the bucket
+        // limit before anything is uploaded.
+        const processed = await reencodePostImage(file);
+        added.push({
+          ...processed,
+          altText: "",
+          id: crypto.randomUUID(),
+          previewUrl: URL.createObjectURL(processed.blob),
+        });
+      } catch (imageError) {
+        failure =
+          imageError instanceof PostMediaError && imageError.code === "mime_type"
+            ? t("create.imageBadType")
+            : imageError instanceof PostMediaError &&
+                (imageError.code === "original_too_large" || imageError.code === "byte_size")
+              ? t("create.imageTooLarge")
+              : t("create.imageUnreadable");
+      } finally {
+        setProcessingImages((count) => Math.max(0, count - 1));
+      }
+    }
+    if (added.length) setImages((current) => [...current, ...added]);
+    if (failure) setError(failure);
+  }
+
+  function removeImage(id: string) {
+    setImages((current) => {
+      const target = current.find((image) => image.id === id);
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return current.filter((image) => image.id !== id);
+    });
+  }
+
+  function moveImage(id: string, direction: -1 | 1) {
+    setImages((current) => {
+      const index = current.findIndex((image) => image.id === id);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+
+  function clearImages() {
+    for (const image of imagesRef.current) URL.revokeObjectURL(image.previewUrl);
+    setImages([]);
+  }
+
   const guestHref = (href: string) =>
     authState === "guest" ? `/login?redirectTo=${encodeURIComponent(href)}` : href;
 
@@ -82,7 +192,14 @@ export default function CreatePage() {
   ] as const;
 
   const trimmedLength = body.trim().length;
-  const publishDisabled = submitting || trimmedLength === 0 || trimmedLength > MAX_POST_LENGTH;
+  const publishDisabled =
+    submitting ||
+    processingImages > 0 ||
+    trimmedLength === 0 ||
+    trimmedLength > MAX_POST_LENGTH ||
+    images.some(
+      (image) => image.altText.trim().length === 0 || image.altText.trim().length > POST_MEDIA_ALT_MAX
+    );
 
   return (
     <div dir={locale === "ar" ? "rtl" : "ltr"} className="mx-auto my-4 max-w-3xl rounded-[2.5rem] bg-white px-4 py-10 shadow-[0_24px_80px_rgba(70,85,110,0.20)] sm:my-8 sm:px-8 sm:py-12 dark:bg-night-raised">
@@ -109,12 +226,11 @@ export default function CreatePage() {
           </li>
         ))}
         <li>
-          <article className="h-full rounded-[1.75rem] bg-ref-lavender/60 p-5 opacity-80 dark:bg-purple/10">
+          <Link href={guestHref("/learn/manage")} className="mihni-card block h-full rounded-[1.75rem] bg-ref-lavender p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-purple/10">
             <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-true-black dark:bg-true-black/40 dark:text-soft-white"><PlaySeriesIcon /></span>
-            <h2 className="mt-3 font-extrabold">{t("create.seriesTitle")}</h2>
-            <p className="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-200">{t("create.seriesText")}</p>
-            <span className="mt-2 inline-block rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-extrabold text-gray-700 ring-1 ring-border-light dark:bg-true-black/40 dark:text-gray-200">{t("create.seriesSoon")}</span>
-          </article>
+            <span className="mt-3 block font-extrabold">{t("create.seriesTitle")}</span>
+            <span className="mt-1 block text-sm leading-6 text-gray-700 dark:text-gray-200">{t("create.seriesText")}</span>
+          </Link>
         </li>
       </ul>
 
@@ -132,7 +248,7 @@ export default function CreatePage() {
                 {t("create.viewProfile")}
               </Link>
             )}
-            <button type="button" onClick={() => { setPublished(false); setBody(""); }} className="inline-flex min-h-12 items-center rounded-full bg-white/85 px-6 font-extrabold text-true-black ring-1 ring-border-light hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white">
+            <button type="button" onClick={() => { setPublished(false); setBody(""); clearImages(); }} className="inline-flex min-h-12 items-center rounded-full bg-white/85 px-6 font-extrabold text-true-black ring-1 ring-border-light hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white">
               {t("create.createAnother")}
             </button>
           </div>
@@ -171,7 +287,84 @@ export default function CreatePage() {
             aria-describedby="post-body-hint"
             className="mt-2 w-full rounded-[1.5rem] border border-gray-300 bg-white p-4 leading-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700 dark:bg-night"
           />
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-6">
+            <label htmlFor="post-images" className="text-sm font-extrabold">{t("create.imagesLabel")}</label>
+            <p id="post-images-hint" className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
+              {t("create.imagesHint")} <bdi>{images.length} / {POST_MEDIA_MAX_IMAGES}</bdi>
+            </p>
+            <input
+              id="post-images"
+              type="file"
+              accept={POST_MEDIA_ACCEPT}
+              multiple
+              aria-describedby="post-images-hint"
+              disabled={submitting || processingImages > 0 || images.length >= POST_MEDIA_MAX_IMAGES}
+              onChange={(event) => {
+                void addImages(event.target.files);
+                event.target.value = "";
+              }}
+              className="mt-2 block w-full rounded-[1.5rem] border border-dashed border-gray-300 bg-white p-4 text-sm font-semibold file:me-3 file:min-h-11 file:rounded-full file:border-0 file:bg-true-black file:px-5 file:font-extrabold file:text-soft-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 dark:border-gray-700 dark:bg-night"
+            />
+            {processingImages > 0 && (
+              <p role="status" className="mt-2 flex items-center gap-2 text-sm font-semibold text-gray-600 dark:text-gray-300">
+                <Spinner className="h-4 w-4 text-primary" /> {t("create.imagesProcessing")}
+              </p>
+            )}
+            {images.length > 0 && (
+              <ul className="mt-4 space-y-4">
+                {images.map((image, index) => (
+                  <li key={image.id} className="flex flex-col gap-3 rounded-[1.5rem] bg-ref-sky/60 p-4 dark:bg-primary/10 sm:flex-row">
+                    {/* Local object-URL preview of the re-encoded file. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={image.previewUrl}
+                      alt={image.altText}
+                      width={image.width}
+                      height={image.height}
+                      className="h-32 w-full shrink-0 rounded-2xl object-cover sm:w-40"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <label htmlFor={`post-image-alt-${image.id}`} className="text-sm font-extrabold">
+                        {t("create.imageAltLabel")} <bdi>{index + 1} / {images.length}</bdi>
+                      </label>
+                      <input
+                        id={`post-image-alt-${image.id}`}
+                        type="text"
+                        required
+                        maxLength={POST_MEDIA_ALT_MAX}
+                        value={image.altText}
+                        placeholder={t("create.imageAltPlaceholder")}
+                        aria-invalid={image.altText.trim().length === 0}
+                        onChange={(event) =>
+                          setImages((current) =>
+                            current.map((item) =>
+                              item.id === image.id ? { ...item, altText: event.target.value } : item
+                            )
+                          )
+                        }
+                        className="mt-2 w-full rounded-2xl border border-gray-300 bg-white p-3 leading-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700 dark:bg-night"
+                      />
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <button type="button" onClick={() => moveImage(image.id, -1)} disabled={index === 0} className="inline-flex min-h-11 items-center rounded-full bg-white/85 px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light disabled:opacity-40 dark:bg-true-black/40 dark:text-soft-white">
+                          {t("create.imageMoveUp")}
+                        </button>
+                        <button type="button" onClick={() => moveImage(image.id, 1)} disabled={index === images.length - 1} className="inline-flex min-h-11 items-center rounded-full bg-white/85 px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light disabled:opacity-40 dark:bg-true-black/40 dark:text-soft-white">
+                          {t("create.imageMoveDown")}
+                        </button>
+                        <button type="button" onClick={() => removeImage(image.id)} className="inline-flex min-h-11 items-center rounded-full bg-pastel-pink px-4 text-sm font-extrabold text-true-black dark:bg-coral/20 dark:text-soft-white">
+                          {t("create.imageRemove")}
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {images.some((image) => image.altText.trim().length === 0) && (
+              <p className="mt-2 text-sm font-bold text-gray-700 dark:text-gray-200">{t("create.imageAltRequired")}</p>
+            )}
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <span id="post-body-hint" aria-live="polite" className="text-sm font-semibold text-gray-600 dark:text-gray-300">
               {trimmedLength} / {MAX_POST_LENGTH} {t("create.chars")}
               {trimmedLength === 0 ? ` — ${t("create.writeFirst")}` : ""}
