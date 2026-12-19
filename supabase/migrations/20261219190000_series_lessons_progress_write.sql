@@ -35,9 +35,25 @@
 --
 -- All pre-existing policies on the three tables are dropped and replaced
 -- with the exact set below, so no unknown permissive policy survives.
--- No data is changed and no table/column is created or dropped.
+-- No table is created or dropped. The one column added is
+-- lesson_progress.started_at if absent: the guard's first live run on
+-- Mihni Test (2026-12-19) proved the manually-applied table lacks it
+-- while every other expected column exists, so this file creates it
+-- (trigger-stamped below, never client-writable) instead of assuming it.
 
 begin;
+
+-- started_at is required by the progress UI/trigger but missing live.
+-- Add it before the guard; backfill any pre-existing rows from their
+-- completed_at when known, else the migration time, then lock NOT NULL.
+alter table public.lesson_progress
+  add column if not exists started_at timestamptz;
+update public.lesson_progress
+  set started_at = coalesce(completed_at, pg_catalog.now())
+  where started_at is null;
+alter table public.lesson_progress
+  alter column started_at set default pg_catalog.now(),
+  alter column started_at set not null;
 
 -- Fail before touching grants/policies if this is not the expected schema.
 do $$

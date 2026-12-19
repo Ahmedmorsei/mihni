@@ -36,6 +36,14 @@ describe("20261219190000 series/lessons/progress write alignment", () => {
     }
     expect(sql).not.toContain("owner_id");
     expect(sql).not.toContain("pair_blocked(uuid, uuid)");
+    // Live Mihni Test lacks lesson_progress.started_at (guard proved it
+    // 2026-12-19): the migration must add it before the guard runs.
+    expect(sql).toContain(
+      "add column if not exists started_at timestamptz"
+    );
+    expect(
+      sql.indexOf("add column if not exists started_at")
+    ).toBeLessThan(sql.indexOf("series/lessons write schema mismatch"));
   });
 
   it("replaces all policies on the three tables and enables RLS", () => {
