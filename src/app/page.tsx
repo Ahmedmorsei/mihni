@@ -399,7 +399,7 @@ export default function HomePage() {
             <div className={`mt-6 flex flex-wrap items-end justify-between gap-3 ${feedTab === "opportunities" ? "lg:hidden" : ""}`}>
               <div>
                 <p className="text-sm font-extrabold text-gray-700 dark:text-gray-200">{t("home.postsLabel")}</p>
-                <h2 id="home-feed-title" className="mt-1 text-3xl font-extrabold">{t("home.feedTitle")}</h2>
+                <h2 id="feed" className="mt-1 text-3xl font-extrabold">{t("home.feedTitle")}</h2>
               </div>
               <Link href="/create" className="inline-flex min-h-11 items-center rounded-full bg-pastel-pink px-5 text-sm font-extrabold text-true-black hover:bg-pastel-rose hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-coral/20 dark:text-soft-white">
                 {t("home.createWork")}

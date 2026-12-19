@@ -31,6 +31,15 @@ describe("notifications helpers", () => {
     expect(notificationText(base, "سارة")).toContain("سارة");
   });
 
+  it("describes and links social notifications", () => {
+    for (const type of ["comment", "reaction", "follow"] as const) {
+      const row = { ...base, type };
+      expect(notificationText(row, "سارة")).toContain("سارة");
+    }
+    expect(notificationHref({ ...base, type: "comment" }, "ahmed")).toBe("/#feed");
+    expect(notificationHref({ ...base, type: "follow" }, "ahmed", "sara")).toBe("/pro/sara");
+  });
+
   it("counts only unread rows", () => {
     expect(unreadCount([base, { ...base, id: "n2", read_at: "2026-11-30T01:00:00Z" }])).toBe(1);
   });

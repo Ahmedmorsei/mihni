@@ -70,8 +70,10 @@ export default function LearnPage() {
   }, []);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8">
-      <h1 className="text-3xl font-bold">{t("learn.title")}</h1>
+    <main className="mx-auto w-full max-w-6xl px-3 py-6 sm:px-6 sm:py-10">
+      <div className="rounded-[2.5rem] bg-white p-5 shadow-sm dark:bg-night-raised sm:p-8">
+      <span className="inline-flex rounded-full bg-ref-mint px-4 py-1.5 text-xs font-extrabold text-black">{t("learn.growBadge")}</span>
+      <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">{t("learn.title")}</h1>
       <p className="mt-2 text-sm leading-7 text-gray-600 dark:text-gray-300">
         {t("learn.subtitle")}
       </p>
@@ -91,12 +93,12 @@ export default function LearnPage() {
       ) : series.length === 0 ? (
         <EmptyState title={t("learn.emptyTitle")} description={t("learn.emptyText")} />
       ) : (
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {series.map((item, index) => (
             <li key={item.id}>
               <Link
                 href={`/learn/${item.id}`}
-                className={`block min-h-[44px] rounded-3xl p-5 text-black shadow-sm transition hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${CARD_TONES[index % CARD_TONES.length]}`}
+                className={`block min-h-[44px] mihni-rise h-full rounded-[2rem] p-6 text-black shadow-sm transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${CARD_TONES[index % CARD_TONES.length]}`}
               >
                 {item.cover_url?.startsWith("https://") && (
                   // eslint-disable-next-line @next/next/no-img-element -- author-supplied https cover; next/image has no remote patterns configured
@@ -116,6 +118,7 @@ export default function LearnPage() {
           ))}
         </ul>
       )}
+      </div>
     </main>
   );
 }

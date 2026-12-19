@@ -15,6 +15,7 @@ import {
 export default function NotificationsPage() {
   const [rows, setRows] = useState<NotificationRow[] | null>(null);
   const [names, setNames] = useState(new Map<string, string>());
+  const [usernames, setUsernames] = useState(new Map<string, string>());
   const [ownUsername, setOwnUsername] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [guest, setGuest] = useState(false);
@@ -61,6 +62,9 @@ export default function NotificationsPage() {
             map.set(actor.id, actor.full_name || actor.username || "مهني");
           }
           setNames(map);
+          const usernameMap = new Map<string, string>();
+          for (const actor of actors ?? []) if (actor.username) usernameMap.set(actor.id, actor.username);
+          setUsernames(usernameMap);
         }
         await supabase
           .from("notifications")
@@ -97,7 +101,7 @@ export default function NotificationsPage() {
         <ul className="mt-6 space-y-3">
           {rows.map((row) => (
             <li key={row.id}>
-              <Link href={notificationHref(row, ownUsername)} className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4 transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800 dark:bg-night-raised">
+              <Link href={notificationHref(row, ownUsername, usernames.get(row.actor_id))} className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4 transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800 dark:bg-night-raised">
                 <span className="flex items-center gap-2 text-sm font-medium">
                   {row.read_at === null && <span className="shrink-0 rounded-full bg-pastel-pink px-2 py-0.5 text-xs font-extrabold text-true-black">جديد<span className="sr-only"> — إشعار غير مقروء</span></span>}
                   {notificationText(row, names.get(row.actor_id) ?? "مهني")}

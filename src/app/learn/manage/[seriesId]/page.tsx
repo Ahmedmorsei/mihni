@@ -8,6 +8,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import EmptyState from "@/components/EmptyState";
 import SeriesForm from "@/components/learning/SeriesForm";
 import LessonForm from "@/components/learning/LessonForm";
+import QuizPollAuthoring from "@/components/learning/QuizPollAuthoring";
 import {
   dangerButtonClasses,
   secondaryButtonClasses,
@@ -361,6 +362,7 @@ export default function ManageSeriesDetailPage({
                         </button>
                       </div>
                     )}
+                    <QuizPollAuthoring lessonId={lesson.id} />
                   </li>
                 ))}
               </ol>
