@@ -45,6 +45,10 @@ describe("Gate 0.2 migration chain", () => {
     expect(sql).toContain("where p.id = reviewee_id and p.username is not null");
     expect(sql).toContain("b.blocker_id = reviewer_id and b.blocked_id = reviewee_id");
     expect(sql).toContain("b.blocker_id = reviewee_id and b.blocked_id = reviewer_id");
+    // Regression guard: the real schema has no course reviews table.
+    expect(sql).not.toMatch(/\bp\.is_published\b/);
+    expect(sql).not.toMatch(/\breviews\.course_id\b/);
+    expect(sql).toContain("reviews schema mismatch");
   });
 
   it("Migration A revokes direct conversation updates and locks down the RPC", () => {

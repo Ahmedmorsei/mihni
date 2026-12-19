@@ -9,6 +9,37 @@
 -- the safety migration recreated the policy as "reviewers can add reviews";
 -- whichever name a given database actually holds, exactly one insert
 -- policy remains after this migration.
+--
+-- Verified schema (20261130150000 + app code): public.reviews has
+-- reviewer_id/reviewee_id/rating/body; there is no course_id, title,
+-- updated_at, or is_published column. "Published" means
+-- profiles.username is not null. The preflight below fails loudly with a
+-- schema-mismatch message instead of applying policy SQL against a
+-- different reviews table; it changes no data.
+
+do $$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'reviews'
+      and column_name = 'reviewer_id'
+  ) or not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'reviews'
+      and column_name = 'reviewee_id'
+  ) or not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'profiles'
+      and column_name = 'username'
+  ) or not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'blocks'
+      and column_name = 'blocker_id'
+  ) then
+    raise exception 'reviews schema mismatch: expected reviewer_id/reviewee_id, profiles.username, blocks.blocker_id';
+  end if;
+end
+$$;
 
 drop policy if exists "reviewers can add reviews" on public.reviews;
 drop policy if exists "published profiles can review others" on public.reviews;
