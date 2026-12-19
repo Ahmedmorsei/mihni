@@ -8,7 +8,40 @@
 -- PostgREST schema cache. This migration changes no data and does not
 -- widen visibility: published rows only, drafts owner-only, blocked
 -- pairs hidden in both directions.
+--
+-- IMPORTANT: pair_blocked has exactly ONE argument: the other profile id.
+-- The caller is read from auth.uid() inside the function. There is no
+-- two-argument pair_blocked overload in Mihni; do not rewrite calls or
+-- grants to a two-argument signature when applying this file manually.
 
+begin;
+
+-- Fail before changing policies if this is not the expected Mihni schema.
+do $$
+begin
+  if to_regclass('public.blocks') is null
+     or to_regclass('public.content_series') is null
+     or to_regclass('public.lessons') is null
+     or not exists (
+       select 1 from information_schema.columns
+       where table_schema = 'public' and table_name = 'blocks'
+         and column_name = 'blocker_id'
+     )
+     or not exists (
+       select 1 from information_schema.columns
+       where table_schema = 'public' and table_name = 'blocks'
+         and column_name = 'blocked_id'
+     ) then
+    raise exception 'learning read repair schema mismatch';
+  end if;
+end
+$$;
+
+-- Create/replace the one-argument helper BEFORE any grant or policy below.
+-- SECURITY DEFINER is required because blocks is readable only by the
+-- blocker; without it a policy cannot see the reverse block direction.
+-- The function only answers whether the caller and other_id block each
+-- other, returns a boolean, and exposes no block rows or third-party data.
 create or replace function public.pair_blocked(other_id uuid)
 returns boolean
 language sql
@@ -66,6 +99,8 @@ create policy "published lessons in published series are readable"
       )
     )
   );
+
+commit;
 
 -- Manual SQL Editor DDL can leave PostgREST serving a stale schema cache
 -- (new tables then error through the API although they exist in Postgres).

@@ -93,5 +93,17 @@ describe("Gate 0.2 migration chain", () => {
     expect(sql).toContain("grant execute on function public.pair_blocked(uuid) to anon, authenticated");
     expect(sql).toContain("notify pgrst, 'reload schema';");
     expect(sql).not.toMatch(/grant (insert|update|delete|all)/i);
+    // Regression: the live retry failed on pair_blocked(uuid, uuid), a
+    // signature Mihni never defines. The repair must create the
+    // one-argument helper before granting or referencing it in policies.
+    expect(sql).not.toContain("pair_blocked(uuid, uuid)");
+    expect(sql.indexOf("create or replace function public.pair_blocked(other_id uuid)")).toBeLessThan(
+      sql.indexOf("grant execute on function public.pair_blocked(uuid)")
+    );
+    expect(sql.indexOf("create or replace function public.pair_blocked(other_id uuid)")).toBeLessThan(
+      sql.indexOf('create policy "published series are readable, drafts are owner-only"')
+    );
+    expect(sql).toContain("security definer");
+    expect(sql).toContain("set search_path = ''");
   });
 });
