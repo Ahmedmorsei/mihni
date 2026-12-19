@@ -88,3 +88,43 @@ export function nextReaction(
 ): ReactionKind | null {
   return current === tapped ? null : tapped;
 }
+
+export type FollowListEntry = {
+  id: string;
+  fullName: string | null;
+  username: string;
+  avatarUrl: string | null;
+  headline: string | null;
+};
+
+/**
+ * Parses profile_follow_list() output. Entries without a published
+ * username are dropped (never rendered as a nameless fake person);
+ * a non-array payload is a hard null so the UI shows an error state
+ * instead of an invented empty list.
+ */
+export function parseFollowList(value: unknown): FollowListEntry[] | null {
+  if (!Array.isArray(value)) return null;
+  const entries: FollowListEntry[] = [];
+  for (const item of value) {
+    if (!isRecord(item)) return null;
+    if (typeof item.id !== "string" || typeof item.username !== "string") return null;
+    if (!item.username.trim()) continue;
+    const textOrNull = (v: unknown) =>
+      v === null || v === undefined ? null : typeof v === "string" ? v : undefined;
+    const fullName = textOrNull(item.full_name);
+    const avatarUrl = textOrNull(item.avatar_url);
+    const headline = textOrNull(item.headline);
+    if (fullName === undefined || avatarUrl === undefined || headline === undefined) {
+      return null;
+    }
+    entries.push({
+      id: item.id,
+      fullName,
+      username: item.username,
+      avatarUrl,
+      headline,
+    });
+  }
+  return entries;
+}

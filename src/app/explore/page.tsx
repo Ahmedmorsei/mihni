@@ -1,0 +1,480 @@
+"use client";
+
+import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { supabase } from "@/lib/supabaseClient";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { avatarInitial } from "@/lib/avatarInitial";
+import { formatDate } from "@/lib/format";
+import { escapeIlikeTerm } from "@/lib/discover";
+import {
+  EXPLORE_TABS,
+  buildExploreHref,
+  extractHashtags,
+  isHashtagQuery,
+  normalizeHashtag,
+  parseExploreParams,
+  rankHashtags,
+  type ExploreTab,
+  type HashtagCount,
+} from "@/lib/explore";
+import { fetchPostMedia, type PostMediaItem } from "@/lib/postMedia";
+import PersonCard, { pastelToneFor, type PersonSummary } from "@/components/PersonCard";
+import PostMediaCarousel from "@/components/PostMediaCarousel";
+import PostSocialBar from "@/components/PostSocialBar";
+import EmptyState from "@/components/EmptyState";
+import Spinner from "@/components/Spinner";
+import { SearchIcon } from "@/components/icons";
+
+// Unified Explore/Search: people, posts, hashtags, skills in one
+// familiar surface. Everything shown is a real published row; hashtag
+// counts come from the latest real post bodies, skill counts from
+// profile_skills aggregates, and suggestions are simply recent
+// published profiles / active skills — no invented trends.
+
+type ExplorePost = {
+  id: string;
+  body: string;
+  created_at: string;
+  author: PersonSummary;
+  media: PostMediaItem[];
+};
+
+type SkillCount = { id: string; name: string; slug: string; category: string; count: number };
+
+const tabLabelKeys: Record<ExploreTab, string> = {
+  all: "explore.tabAll",
+  people: "explore.tabPeople",
+  posts: "explore.tabPosts",
+  tags: "explore.tabTags",
+  skills: "explore.tabSkills",
+};
+
+function ExplorePageInner() {
+  const { t, locale } = useLanguage();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const params = useMemo(
+    () =>
+      parseExploreParams({
+        q: searchParams.get("q") ?? undefined,
+        tab: searchParams.get("tab") ?? undefined,
+      }),
+    [searchParams],
+  );
+  const [input, setInput] = useState(params.q);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [people, setPeople] = useState<PersonSummary[]>([]);
+  const [posts, setPosts] = useState<ExplorePost[]>([]);
+  const [hashtags, setHashtags] = useState<HashtagCount[]>([]);
+  const [skills, setSkills] = useState<SkillCount[]>([]);
+
+  useEffect(() => setInput(params.q), [params.q]);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      setLoading(true);
+      setLoadError(false);
+      const q = params.q;
+      const term = escapeIlikeTerm(q.replace(/^#/, ""));
+      try {
+        const { data: userData } = await supabase.auth.getUser();
+        const me = userData.user?.id ?? null;
+
+        // People: search match, or published profiles as suggestions.
+        let peopleQuery = supabase
+          .from("profiles")
+          .select("id,full_name,username,avatar_url,headline")
+          .not("username", "is", null);
+        if (q && !isHashtagQuery(q)) {
+          peopleQuery = peopleQuery.or(
+            `full_name.ilike."%${term}%",headline.ilike."%${term}%",username.ilike."%${term}%"`,
+          );
+        }
+        const peopleResult = await peopleQuery
+          .order("full_name", { ascending: true })
+          .order("username", { ascending: true })
+          .limit(q ? 24 : 12);
+        if (peopleResult.error) throw peopleResult.error;
+        const peopleRows = (isHashtagQuery(q) ? [] : (peopleResult.data ?? []))
+          .filter((row) => row.id !== me && row.username)
+          .map((row) => ({
+            id: row.id as string,
+            fullName: row.full_name as string | null,
+            username: row.username as string,
+            avatarUrl: row.avatar_url as string | null,
+            headline: row.headline as string | null,
+          }));
+
+        // Posts: hashtag/body search, or latest. Only published
+        // authors surface (the tightened posts RLS also enforces
+        // this and blocked pairs once applied).
+        let postsQuery = supabase
+          .from("posts")
+          .select("id,author_id,body,created_at")
+          .order("created_at", { ascending: false });
+        if (q) {
+          const needle = isHashtagQuery(q)
+            ? `#${normalizeHashtag(q)}`
+            : q;
+          postsQuery = postsQuery.ilike("body", `%${escapeIlikeTerm(needle)}%`);
+        }
+        const postsResult = await postsQuery.limit(40);
+        if (postsResult.error) throw postsResult.error;
+        const postRows = postsResult.data ?? [];
+        const authorIds = Array.from(new Set(postRows.map((row) => row.author_id)));
+        const authorsById = new Map<string, PersonSummary>();
+        if (authorIds.length) {
+          const { data: authors, error: authorsError } = await supabase
+            .from("profiles")
+            .select("id,full_name,username,avatar_url,headline")
+            .in("id", authorIds)
+            .not("username", "is", null);
+          if (authorsError) throw authorsError;
+          for (const author of authors ?? []) {
+            if (!author.username) continue;
+            authorsById.set(author.id, {
+              id: author.id,
+              fullName: author.full_name,
+              username: author.username,
+              avatarUrl: author.avatar_url,
+              headline: author.headline,
+            });
+          }
+        }
+        const visiblePosts = postRows
+          .flatMap((row) => {
+            const author = authorsById.get(row.author_id);
+            return author
+              ? [{ id: row.id, body: row.body, created_at: row.created_at, author, media: [] as PostMediaItem[] }]
+              : [];
+          })
+          .slice(0, q ? 20 : 12);
+        const { byPost } = await fetchPostMedia(
+          supabase,
+          visiblePosts.map((post) => post.id),
+        );
+
+        // Hashtags from the latest 100 real post bodies.
+        const { data: recentBodies, error: bodiesError } = await supabase
+          .from("posts")
+          .select("body")
+          .order("created_at", { ascending: false })
+          .limit(100);
+        if (bodiesError) throw bodiesError;
+        let ranked = rankHashtags((recentBodies ?? []).map((row) => row.body), 24);
+        if (q) {
+          const needle = (normalizeHashtag(q) ?? q).toLocaleLowerCase();
+          ranked = ranked.filter((entry) => entry.tag.includes(needle));
+        }
+
+        // Skills with real published-profile counts.
+        const { data: skillRows, error: skillsError } = await supabase
+          .from("skills")
+          .select("id,name,slug,category")
+          .order("name");
+        if (skillsError) throw skillsError;
+        const catalog = skillRows ?? [];
+        const matched = q
+          ? catalog.filter((skill) =>
+              `${skill.name} ${skill.category} ${skill.slug}`
+                .toLocaleLowerCase()
+                .includes(q.replace(/^#/, "").toLocaleLowerCase()),
+            )
+          : catalog;
+        const counted: SkillCount[] = await Promise.all(
+          matched.slice(0, 24).map(async (skill) => {
+            const { count } = await supabase
+              .from("profile_skills")
+              .select("profile_id", { count: "exact", head: true })
+              .eq("skill_id", skill.id);
+            return { ...skill, count: count ?? 0 };
+          }),
+        );
+        counted.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+        if (!active) return;
+        setPeople(peopleRows);
+        setPosts(
+          visiblePosts.map((post) => ({ ...post, media: byPost.get(post.id) ?? [] })),
+        );
+        setHashtags(ranked.slice(0, 12));
+        setSkills(q ? counted : counted.slice(0, 8));
+      } catch {
+        if (active) setLoadError(true);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [params.q]);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    router.replace(buildExploreHref({ q: input.trim(), tab: params.tab }));
+  }
+
+  const show = (tab: ExploreTab) => params.tab === "all" || params.tab === tab;
+  const nothingFound =
+    !loading &&
+    !loadError &&
+    params.q &&
+    ((params.tab === "all" &&
+      !people.length &&
+      !posts.length &&
+      !hashtags.length &&
+      !skills.length) ||
+      (params.tab === "people" && !people.length) ||
+      (params.tab === "posts" && !posts.length) ||
+      (params.tab === "tags" && !hashtags.length) ||
+      (params.tab === "skills" && !skills.length));
+
+  const sectionTitle = "text-lg font-extrabold";
+
+  return (
+    <main
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      className="mihni-rise mx-auto my-4 max-w-5xl rounded-[2.5rem] bg-white px-4 py-8 shadow-[0_24px_80px_rgba(70,85,110,0.20)] sm:my-8 sm:px-8 sm:py-12 dark:bg-night-raised"
+    >
+      <h1 className="text-3xl font-extrabold">{t("explore.title")}</h1>
+      <p className="mt-2 text-sm leading-7 text-gray-600 dark:text-gray-300">
+        {t("explore.subtitle")}
+      </p>
+
+      <form onSubmit={submit} role="search" className="mt-6">
+        <label htmlFor="explore-q" className="sr-only">
+          {t("explore.searchLabel")}
+        </label>
+        <div className="flex items-center gap-2 rounded-full bg-pastel-sky/70 p-2 ring-1 ring-border-light dark:bg-night dark:ring-white/10">
+          <span className="ps-3 text-gray-600 dark:text-gray-300" aria-hidden="true">
+            <SearchIcon />
+          </span>
+          <input
+            id="explore-q"
+            type="search"
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            placeholder={t("explore.searchPlaceholder")}
+            className="min-h-11 min-w-0 flex-1 bg-transparent text-base font-semibold outline-none placeholder:text-gray-500"
+          />
+          <button
+            type="submit"
+            className="min-h-11 shrink-0 rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-ref-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {t("explore.searchLabel")}
+          </button>
+        </div>
+      </form>
+
+      <nav aria-label={t("explore.title")} className="mt-5 flex flex-wrap gap-2">
+        {EXPLORE_TABS.map((tab) => (
+          <Link
+            key={tab}
+            href={buildExploreHref({ q: params.q, tab })}
+            aria-current={params.tab === tab ? "page" : undefined}
+            className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-extrabold ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              params.tab === tab
+                ? "bg-true-black text-soft-white"
+                : "bg-white text-true-black hover:bg-pastel-yellow dark:bg-night dark:text-soft-white"
+            }`}
+          >
+            {t(tabLabelKeys[tab])}
+          </Link>
+        ))}
+        <Link
+          href="/discover"
+          className="inline-flex min-h-11 items-center rounded-full bg-pastel-mint px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {t("explore.advancedFilters")}
+        </Link>
+      </nav>
+
+      {loading ? (
+        <div className="flex min-h-60 items-center justify-center" aria-busy="true">
+          <Spinner className="h-6 w-6 text-primary" />
+          <span className="sr-only">{t("explore.searching")}</span>
+        </div>
+      ) : loadError ? (
+        <EmptyState tone="error" title={t("explore.loadError")} />
+      ) : nothingFound ? (
+        <EmptyState title={t("explore.noResults")} description={t("explore.noResultsHint")} />
+      ) : (
+        <div className="mt-8 space-y-10">
+          {show("people") && (
+            <section aria-labelledby="explore-people">
+              <h2 id="explore-people" className={sectionTitle}>
+                {params.q ? t("explore.people") : t("explore.suggestedPeople")}
+              </h2>
+              {!params.q && (
+                <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                  {t("explore.suggestedNote")}
+                </p>
+              )}
+              {people.length ? (
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {people.map((person) => (
+                    <PersonCard key={person.id} person={person} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+                  {t("explore.emptyPeople")}
+                </p>
+              )}
+            </section>
+          )}
+
+          {show("tags") && (
+            <section aria-labelledby="explore-tags">
+              <h2 id="explore-tags" className={sectionTitle}>
+                {t("explore.hashtags")}
+              </h2>
+              {hashtags.length ? (
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {hashtags.map(({ tag, count }) => (
+                    <li key={tag}>
+                      <Link
+                        href={buildExploreHref({ q: `#${tag}`, tab: "posts" })}
+                        className={`inline-flex min-h-11 items-center gap-2 rounded-full ${pastelToneFor(tag)} px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-soft-white dark:[background:rgba(255,255,255,0.08)]`}
+                        aria-label={`#${tag} — ${count} ${t("explore.postsWithTag")}`}
+                      >
+                        <bdi>#{tag}</bdi>
+                        <span className="tabular-nums opacity-60">{count}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+                  {t("explore.emptyTags")}
+                </p>
+              )}
+            </section>
+          )}
+
+          {show("skills") && (
+            <section aria-labelledby="explore-skills">
+              <h2 id="explore-skills" className={sectionTitle}>
+                {t("explore.skills")}
+              </h2>
+              {skills.length ? (
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {skills.map((skill) => (
+                    <li key={skill.id}>
+                      <Link
+                        href={`/discover?skill=${encodeURIComponent(skill.slug)}`}
+                        className={`inline-flex min-h-11 items-center gap-2 rounded-full ${pastelToneFor(skill.id)} px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-soft-white dark:[background:rgba(255,255,255,0.08)]`}
+                      >
+                        {skill.name}
+                        <span className="tabular-nums opacity-60">
+                          {skill.count} {t("explore.profilesCount")}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+                  {t("explore.emptySkills")}
+                </p>
+              )}
+            </section>
+          )}
+
+          {show("posts") && (
+            <section aria-labelledby="explore-posts">
+              <h2 id="explore-posts" className={sectionTitle}>
+                {params.q ? t("explore.posts") : t("explore.recentPosts")}
+              </h2>
+              {posts.length ? (
+                <ul className="mt-4 space-y-4">
+                  {posts.map((post) => (
+                    <li
+                      key={post.id}
+                      className={`rounded-[1.75rem] ${pastelToneFor(post.id)} p-5 text-true-black ring-1 ring-border-light dark:text-soft-white dark:ring-white/10 dark:[background:rgba(255,255,255,0.06)]`}
+                    >
+                      <Link
+                        href={`/pro/${encodeURIComponent(post.author.username)}`}
+                        className="flex items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      >
+                        {post.author.avatarUrl ? (
+                          <Image
+                            src={post.author.avatarUrl}
+                            alt=""
+                            width={44}
+                            height={44}
+                            unoptimized
+                            className="h-11 w-11 rounded-full object-cover ring-2 ring-white"
+                          />
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/80 font-extrabold text-true-black ring-2 ring-white"
+                          >
+                            {avatarInitial(post.author.fullName || post.author.username)}
+                          </span>
+                        )}
+                        <span className="min-w-0">
+                          <span className="block truncate font-extrabold">
+                            {post.author.fullName || post.author.username}
+                          </span>
+                          <span dir="ltr" className="block truncate text-start text-sm font-semibold opacity-70">
+                            @{post.author.username}
+                          </span>
+                        </span>
+                        <time dateTime={post.created_at} className="ms-auto shrink-0 text-xs font-bold opacity-60">
+                          {formatDate(locale, post.created_at)}
+                        </time>
+                      </Link>
+                      <p className="mt-4 whitespace-pre-wrap text-[15px] leading-8">{post.body}</p>
+                      {extractHashtags(post.body).length > 0 && (
+                        <p className="mt-3 flex flex-wrap gap-1.5">
+                          {extractHashtags(post.body).map((tag) => (
+                            <Link
+                              key={tag}
+                              href={buildExploreHref({ q: `#${tag}`, tab: "posts" })}
+                              className="inline-flex min-h-8 items-center rounded-full bg-white/70 px-3 text-xs font-extrabold text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-white/10 dark:text-soft-white"
+                            >
+                              <bdi>#{tag}</bdi>
+                            </Link>
+                          ))}
+                        </p>
+                      )}
+                      <PostMediaCarousel items={post.media} />
+                      <PostSocialBar postId={post.id} authorId={post.author.id} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+                  {t("explore.emptyPosts")}
+                </p>
+              )}
+            </section>
+          )}
+        </div>
+      )}
+    </main>
+  );
+}
+
+export default function ExplorePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-60 items-center justify-center" aria-busy="true">
+          <Spinner className="h-6 w-6 text-primary" />
+        </div>
+      }
+    >
+      <ExplorePageInner />
+    </Suspense>
+  );
+}

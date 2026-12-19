@@ -6,7 +6,31 @@ import { supabase } from "@/lib/supabaseClient";
 // Block/unblock toggle for a published profile. Hidden for signed-out
 // visitors and on your own profile. Blocking stops messages and
 // reviews in both directions (enforced by RLS).
-export default function BlockButton({ otherUserId }: { otherUserId: string }) {
+export type BlockButtonLabels = {
+  block: string;
+  unblock: string;
+  busy: string;
+  blockedNote: string;
+  error: string;
+};
+
+const defaultLabels: BlockButtonLabels = {
+  block: "حظر",
+  unblock: "إلغاء الحظر",
+  busy: "جارٍ التنفيذ…",
+  blockedNote: "هذا المهني محظور: لا رسائل ولا تقييمات بينكما.",
+  error: "تعذر تنفيذ الإجراء حالياً.",
+};
+
+export default function BlockButton({
+  otherUserId,
+  labels = defaultLabels,
+  onChange,
+}: {
+  otherUserId: string;
+  labels?: BlockButtonLabels;
+  onChange?: (blocked: boolean) => void;
+}) {
   const [me, setMe] = useState<string | null | undefined>(undefined);
   const [blocked, setBlocked] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,18 +65,19 @@ export default function BlockButton({ otherUserId }: { otherUserId: string }) {
       : await supabase.from("blocks").insert({ blocker_id: me, blocked_id: otherUserId });
     setBusy(false);
     if (writeError) {
-      setError("تعذر تنفيذ الإجراء حالياً.");
+      setError(labels.error);
       return;
     }
     setBlocked(!blocked);
+    onChange?.(!blocked);
   }
 
   return (
     <span className="inline-flex flex-col gap-1">
       <button type="button" onClick={toggle} disabled={busy} className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold hover:border-coral hover:text-coral disabled:opacity-60 dark:border-gray-700">
-        {busy ? "جارٍ التنفيذ…" : blocked ? "إلغاء الحظر" : "حظر"}
+        {busy ? labels.busy : blocked ? labels.unblock : labels.block}
       </button>
-      {blocked && <span className="text-xs text-gray-600">هذا المهني محظور: لا رسائل ولا تقييمات بينكما.</span>}
+      {blocked && <span className="text-xs text-gray-600">{labels.blockedNote}</span>}
       {error && <span role="alert" className="text-sm text-coral">{error}</span>}
     </span>
   );

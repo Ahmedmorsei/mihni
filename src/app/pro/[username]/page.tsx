@@ -14,14 +14,18 @@ import BlockButton from "@/components/BlockButton";
 import ReportButton from "@/components/ReportButton";
 import PostSocialBar from "@/components/PostSocialBar";
 import FollowButton from "@/components/FollowButton";
+import ProfileStats from "@/components/ProfileStats";
+import OwnProfileActions from "@/components/OwnProfileActions";
+import ProfilePostGrid from "@/components/ProfilePostGrid";
+import { LocaleShell, LocalizedText } from "@/components/Localized";
 import { averageRating, categoryLabels, type ReviewRow, type ServiceRow } from "@/lib/market";
 
 export const dynamic = "force-dynamic";
 
-const availabilityLabels = {
-  available: "متاح للعمل",
-  busy: "مشغول حالياً",
-  unavailable: "غير متاح",
+const availabilityLabelKeys = {
+  available: "profileSocial.available",
+  busy: "profileSocial.busy",
+  unavailable: "profileSocial.unavailable",
 } as const;
 
 const availabilityDotClasses = {
@@ -63,6 +67,19 @@ export default async function PublicProfessionalProfile({
   if (profileError) throw profileError;
   if (!profile) notFound();
 
+  // Cover lives in its own query: before the cover migration lands on
+  // an environment the column does not exist, and that must degrade
+  // to the pastel gradient header instead of breaking the profile.
+  let coverUrl: string | null = null;
+  const { data: coverRow } = await supabase
+    .from("profiles")
+    .select("cover_url")
+    .eq("id", profile.id)
+    .maybeSingle();
+  if (coverRow && typeof coverRow.cover_url === "string" && coverRow.cover_url.startsWith("https://")) {
+    coverUrl = coverRow.cover_url;
+  }
+
   const { data: assignments, error: skillsError } = await supabase
     .from("profile_skills")
     .select("skill_id")
@@ -89,9 +106,15 @@ export default async function PublicProfessionalProfile({
     .select("id,author_id,body,created_at")
     .eq("author_id", profile.id)
     .order("created_at", { ascending: false })
-    .limit(10);
+    .limit(24);
   if (postsError) console.error("profile posts query failed", postsError.code ?? "unknown");
   else posts = (postRows ?? []) as PostRow[];
+
+  const { count: postCount, error: postCountError } = await supabase
+    .from("posts")
+    .select("id", { count: "exact", head: true })
+    .eq("author_id", profile.id);
+  if (postCountError) console.error("profile post count query failed", postCountError.code ?? "unknown");
 
   // Services/reviews follow the same explicit-error rule as posts.
   let services: ServiceRow[] = [];
@@ -132,7 +155,7 @@ export default async function PublicProfessionalProfile({
   // Only verified availability values render an indicator; missing or
   // unknown values hide it instead of defaulting to "unavailable".
   const availability = availabilityStatusSchema.safeParse(profile.availability_status);
-  const accountType = profile.account_type === "company" ? "شركة" : "مهني";
+  const accountTypeKey = profile.account_type === "company" ? "profileSocial.company" : "profileSocial.professional";
 
   const skillsByCategory = new Map<string, PublicSkill[]>();
   for (const skill of skills) {
@@ -142,35 +165,49 @@ export default async function PublicProfessionalProfile({
   }
 
   return (
-    <main dir="rtl" className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
-      <article className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-night-raised">
-        <div className="h-2 bg-gradient-to-l from-primary to-violet" />
-        <div className="p-6 sm:p-10">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            {profile.avatar_url ? <Image src={profile.avatar_url} alt={`الصورة الشخصية لـ ${profile.full_name ?? "المهني"}`} width={96} height={96} unoptimized className="h-24 w-24 rounded-full object-cover ring-2 ring-primary/40" /> : <div aria-hidden="true" className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender text-4xl font-extrabold text-true-black ring-4 ring-white dark:ring-night-raised">{avatarInitial(profile.full_name || profile.username)}</div>}
+    <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+      <LocaleShell>
+      <article className="overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-[0_24px_80px_rgba(70,85,110,0.16)] dark:border-gray-800 dark:bg-night-raised">
+        {coverUrl ? (
+          <Image src={coverUrl} alt="" width={1200} height={400} unoptimized className="h-36 w-full object-cover sm:h-48" />
+        ) : (
+          <div aria-hidden="true" className="h-36 bg-gradient-to-l from-pastel-sky via-pastel-lavender to-pastel-pink sm:h-48 dark:from-night dark:via-night-raised dark:to-night" />
+        )}
+        <div className="p-6 pt-0 sm:p-10 sm:pt-0">
+          <div className="-mt-12 flex flex-col gap-4 sm:-mt-14">
+            {profile.avatar_url ? <Image src={profile.avatar_url} alt="" width={112} height={112} unoptimized className="h-24 w-24 rounded-full object-cover ring-4 ring-white sm:h-28 sm:w-28 dark:ring-night-raised" /> : <div aria-hidden="true" className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender text-4xl font-extrabold text-true-black ring-4 ring-white sm:h-28 sm:w-28 dark:ring-night-raised">{avatarInitial(profile.full_name || profile.username)}</div>}
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold sm:text-3xl">{profile.full_name || profile.username}</h1>
-                <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-night dark:text-gray-300">{accountType}</span>
+                <span className="rounded-full bg-pastel-mint px-2.5 py-1 text-xs font-bold text-true-black dark:bg-night dark:text-gray-300"><LocalizedText k={accountTypeKey} /></span>
               </div>
+              <p dir="ltr" className="mt-1 text-start text-sm font-bold text-gray-500 dark:text-gray-400">@{profile.username}</p>
               {profile.headline && <p className="mt-2 text-lg text-gray-700 dark:text-gray-200">{profile.headline}</p>}
               {profile.location && <p className="mt-2 text-sm font-semibold text-gray-600 dark:text-gray-300"><bdi>{profile.location}</bdi></p>}
               {availability.success && (
                 <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 dark:bg-night dark:text-gray-200">
                   <span aria-hidden="true" className={`h-2 w-2 rounded-full ${availabilityDotClasses[availability.data]}`} />
-                  {availabilityLabels[availability.data]}
+                  <LocalizedText k={availabilityLabelKeys[availability.data]} />
                 </p>
               )}
             </div>
           </div>
 
+          <ProfileStats profileId={profile.id} username={profile.username} postCount={postCountError ? null : (postCount ?? 0)} />
+          <div className="mt-4 flex flex-wrap items-start gap-2">
+            <OwnProfileActions profileId={profile.id} />
+            <FollowButton profileId={profile.id} showCounts={false} />
+            <StartConversationButton otherUserId={profile.id} />
+            <BlockButton otherUserId={profile.id} />
+          </div>
+
           {profile.bio && <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
-            <h2 className="text-base font-bold">نبذة مهنية</h2>
+            <h2 className="text-base font-bold"><LocalizedText k="profileSocial.about" /></h2>
             <p className="mt-3 whitespace-pre-wrap text-sm leading-8 text-gray-600 dark:text-gray-300">{profile.bio}</p>
           </section>}
 
           <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
-            <h2 className="text-base font-bold">المهارات</h2>
+            <h2 className="text-base font-bold"><LocalizedText k="profileSocial.skills" /></h2>
             {skills.length ? (
               <div className="mt-4 space-y-5">
                 {Array.from(skillsByCategory.entries()).map(([category, group]) => {
@@ -190,20 +227,26 @@ export default async function PublicProfessionalProfile({
                   );
                 })}
               </div>
-            ) : <p className="mt-3 text-sm text-gray-600">لم تتم إضافة مهارات بعد.</p>}
+            ) : <p className="mt-3 text-sm text-gray-600"><LocalizedText k="profileSocial.noSkills" /></p>}
           </section>
 
           {(
-            <section data-testid="profile-posts" className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
-              <h2 className="text-base font-bold">المنشورات</h2>
+            <section id="profile-posts" data-testid="profile-posts" className="mt-9 scroll-mt-24 border-t border-gray-200 pt-7 dark:border-gray-800">
+              <h2 className="text-base font-bold"><LocalizedText k="profileSocial.posts" /></h2>
               {postsError ? (
-                <p role="alert" className="mt-3 text-sm font-medium text-coral">تعذر تحميل المنشورات حالياً. حاول تحديث الصفحة بعد قليل.</p>
+                <p role="alert" className="mt-3 text-sm font-medium text-coral"><LocalizedText k="profileSocial.postsError" /></p>
               ) : posts.length === 0 ? (
-                <p className="mt-3 text-sm text-gray-600">لا توجد منشورات بعد.</p>
+                <p className="mt-3 text-sm text-gray-600"><LocalizedText k="profileSocial.noPosts" /></p>
               ) : null}
+              {posts.length > 0 && (
+                <div className="mt-4">
+                  <ProfilePostGrid posts={posts} />
+                  <h3 className="mt-8 text-sm font-extrabold text-gray-600 dark:text-gray-300"><LocalizedText k="profileSocial.allPosts" /></h3>
+                </div>
+              )}
               <ul className="mt-4 space-y-4">
                 {posts.map((post) => (
-                  <li key={post.id} className="rounded-xl bg-gray-50 p-4 dark:bg-night">
+                  <li key={post.id} id={`post-${post.id}`} className="scroll-mt-24 rounded-[1.5rem] bg-pastel-sky/50 p-4 ring-1 ring-border-light dark:bg-night dark:ring-white/10">
                     <p className="whitespace-pre-wrap text-sm leading-8 text-gray-700 dark:text-gray-200">{post.body}</p>
                     <PostMediaForPost postId={post.id} />
                     <PostSocialBar postId={post.id} authorId={post.author_id} />
@@ -223,11 +266,11 @@ export default async function PublicProfessionalProfile({
           )}
 
           {servicesError && (
-            <p role="alert" className="mt-9 border-t border-gray-200 pt-7 text-sm font-medium text-coral dark:border-gray-800">تعذر تحميل الخدمات حالياً. حاول تحديث الصفحة بعد قليل.</p>
+            <p role="alert" className="mt-9 border-t border-gray-200 pt-7 text-sm font-medium text-coral dark:border-gray-800"><LocalizedText k="profileSocial.servicesError" /></p>
           )}
           {services.length > 0 && (
             <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
-              <h2 className="text-base font-bold">الخدمات</h2>
+              <h2 className="text-base font-bold"><LocalizedText k="profileSocial.services" /></h2>
               <ul className="mt-4 space-y-3">
                 {services.map((service) => (
                   <li key={service.id}>
@@ -245,13 +288,13 @@ export default async function PublicProfessionalProfile({
           )}
 
           <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
-            <h2 className="text-base font-bold">التقييمات</h2>
+            <h2 className="text-base font-bold"><LocalizedText k="profileSocial.reviews" /></h2>
             {reviewsError ? (
-              <p role="alert" className="mt-3 text-sm font-medium text-coral">تعذر تحميل التقييمات حالياً. حاول تحديث الصفحة بعد قليل.</p>
+              <p role="alert" className="mt-3 text-sm font-medium text-coral"><LocalizedText k="profileSocial.reviewsError" /></p>
             ) : reviews.length ? (
               <>
                 <p className="mt-2 text-sm text-gray-600">
-                  متوسط التقييم {ratingAverage?.toFixed(1)} من {reviews.length} تقييم
+                  <LocalizedText k="profileSocial.averageRating" /> {ratingAverage?.toFixed(1)} · {reviews.length} <LocalizedText k="profileSocial.ofReviews" />
                 </p>
                 <ul className="mt-4 space-y-3">
                   {reviews.map((review) => (
@@ -269,17 +312,14 @@ export default async function PublicProfessionalProfile({
                 </ul>
               </>
             ) : (
-              <p className="mt-3 text-sm text-gray-600">لا توجد تقييمات بعد.</p>
+              <p className="mt-3 text-sm text-gray-600"><LocalizedText k="profileSocial.noReviews" /></p>
             )}
             <ReviewForm revieweeId={profile.id} />
           </section>
 
           <div className="mt-10 flex flex-wrap items-start gap-3 border-t border-gray-200 pt-7 dark:border-gray-800">
-            <FollowButton profileId={profile.id} />
-            <StartConversationButton otherUserId={profile.id} />
-            <BlockButton otherUserId={profile.id} />
-            <Link href="/discover" className="inline-block rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700">
-              اكتشف المزيد من المهنيين
+            <Link href="/explore?tab=people" className="inline-flex min-h-11 items-center rounded-full bg-pastel-yellow px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-pastel-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <LocalizedText k="profileSocial.discoverMore" />
             </Link>
           </div>
           <div className="mt-4">
@@ -287,6 +327,7 @@ export default async function PublicProfessionalProfile({
           </div>
         </div>
       </article>
+      </LocaleShell>
     </main>
   );
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   nextReaction,
   parseFollowCounts,
+  parseFollowList,
   parsePostSocialCounts,
   validateCommentBody,
 } from "./social";
@@ -54,5 +55,23 @@ describe("nextReaction", () => {
     expect(nextReaction(null, "like")).toBe("like");
     expect(nextReaction("like", "like")).toBeNull();
     expect(nextReaction("like", "support")).toBe("support");
+  });
+});
+
+describe("parseFollowList", () => {
+  it("accepts published entries and drops username-less rows", () => {
+    expect(
+      parseFollowList([
+        { id: "1", full_name: "Maha", username: "maha", avatar_url: null, headline: "Designer" },
+        { id: "2", full_name: null, username: "  ", avatar_url: null, headline: null },
+      ]),
+    ).toEqual([
+      { id: "1", fullName: "Maha", username: "maha", avatarUrl: null, headline: "Designer" },
+    ]);
+  });
+  it("rejects malformed payloads instead of inventing an empty list", () => {
+    expect(parseFollowList(null)).toBeNull();
+    expect(parseFollowList([{ id: 3, username: "x" }])).toBeNull();
+    expect(parseFollowList([])).toEqual([]);
   });
 });

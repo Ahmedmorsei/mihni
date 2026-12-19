@@ -11,6 +11,8 @@ import { avatarInitial } from "@/lib/avatarInitial";
 import { BookIcon, CarouselIcon, PlaySeriesIcon, PollIcon, QuizIcon } from "@/components/icons";
 import PostMediaCarousel from "@/components/PostMediaCarousel";
 import PostSocialBar from "@/components/PostSocialBar";
+import StoriesBar from "@/components/StoriesBar";
+import PostOwnerControls from "@/components/PostOwnerControls";
 import { fetchPostMedia, type PostMediaItem } from "@/lib/postMedia";
 
 type AvailableProfile = {
@@ -238,10 +240,8 @@ export default function HomePage() {
   }, []);
 
   const otherProfiles = (profiles ?? []).filter((profile) => profile.id !== ownProfile?.id);
-  const faceProfiles = otherProfiles.slice(0, 2);
-  const suggestionProfiles = otherProfiles.slice(2, 5);
-  const mobileStoryProfiles = otherProfiles.slice(0, 4);
-  const mobileSuggestionProfiles = otherProfiles.slice(4);
+  const suggestionProfiles = otherProfiles.slice(0, 3);
+  const mobileSuggestionProfiles = otherProfiles;
   const retry = () => window.location.reload();
   const errorBox = (onRetry: () => void) => (
     <div role="alert" className="mt-5 rounded-[2.5rem] bg-pastel-pink px-6 py-6 text-sm font-semibold leading-7 text-true-black dark:bg-coral/20 dark:text-soft-white">
@@ -252,8 +252,10 @@ export default function HomePage() {
 
   const sideLinks = [
     [t("navbar.home"), "/", true],
+    [t("navbar.explore"), "/explore", false],
+    [t("navbar.create"), "/create", false],
+    [t("navbar.learn"), "/learn", false],
     [t("navbar.messages"), "/messages", false],
-    [t("navbar.discover"), "/discover", false],
     [t("navbar.opportunities"), "/opportunities", false],
     [t("navbar.services"), "/services", false],
     [t("navbar.requests"), "/requests", false],
@@ -327,7 +329,7 @@ export default function HomePage() {
             </h1>
             <p className="mt-4 max-w-2xl leading-8 text-gray-600 dark:text-gray-300">{t("home.description")}</p>
 
-            <form action="/discover" method="get" role="search" className="mt-8 flex flex-col gap-2 rounded-[2rem] bg-[#FFFCF4] p-2.5 shadow-inner ring-1 ring-border-light sm:flex-row sm:items-center sm:rounded-full dark:bg-true-black dark:ring-white/10">
+            <form action="/explore" method="get" role="search" className="mt-8 flex flex-col gap-2 rounded-[2rem] bg-[#FFFCF4] p-2.5 shadow-inner ring-1 ring-border-light sm:flex-row sm:items-center sm:rounded-full dark:bg-true-black dark:ring-white/10">
               <label htmlFor="home-search" className="sr-only">{t("home.searchLabel")}</label>
               <input
                 id="home-search"
@@ -348,30 +350,10 @@ export default function HomePage() {
               <Link href="/requests" className="inline-flex min-h-11 items-center rounded-full bg-pastel-pink px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-ref-pink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("navbar.requests")}</Link>
             </nav>
 
-            {/* Stories-like row: real published profiles only, honest empty state. */}
-            <div className="mt-9 lg:hidden">
-              <h2 className="font-extrabold">{t("home.storiesTitle")}</h2>
-              {profilesError ? errorBox(retry) : profiles === null ? (
-                <p role="status" className="mt-3 text-sm text-gray-600">{t("home.availableLoading")}</p>
-              ) : mobileStoryProfiles.length === 0 ? (
-                <p className="mt-3 rounded-soft bg-pastel-yellow px-5 py-4 text-sm text-gray-600 dark:bg-coral/15 dark:text-gray-300">{t("home.storiesEmpty")}</p>
-              ) : (
-                <ul className="mt-3 flex gap-4 overflow-x-auto pb-2">
-                  {mobileStoryProfiles.map((profile) => (
-                    <li key={profile.id} className="w-20 shrink-0 text-center">
-                      <Link href={`/pro/${profile.username}`} className="block rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                        <span className="mx-auto block w-fit rounded-full bg-gradient-to-br from-pastel-rose via-pastel-violet to-pastel-sky p-1">
-                          <Avatar src={profile.avatar_url} name={profile.full_name || profile.username} size={64} />
-                        </span>
-                        <span className="mt-2 block truncate text-xs font-bold">{profile.full_name || profile.username}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            {/* Professional Stories: real 24-hour image/text stories. */}
+            <StoriesBar />
 
-            {/* Learning continuation: honest empty state until lesson series exist. */}
+            {/* Learning entry: real series/quizzes/polls live under /learn. */}
             <section aria-labelledby="home-learning-title" className="mt-7 rounded-[2rem] bg-pastel-lavender p-5 dark:bg-purple/15 sm:p-6">
               <div className="flex items-start gap-4">
                 <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/80 text-true-black dark:bg-true-black/40 dark:text-soft-white">
@@ -381,7 +363,7 @@ export default function HomePage() {
                   <p className="text-sm font-extrabold text-gray-700 dark:text-gray-200">{t("home.learningTitle")}</p>
                   <h2 id="home-learning-title" className="mt-1 text-xl font-extrabold">{t("home.learningEmptyTitle")}</h2>
                   <p className="mt-2 leading-7 text-gray-600 dark:text-gray-300">{t("home.learningEmptyText")}</p>
-                  <Link href="/discover" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-white/85 px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white">
+                  <Link href="/learn" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-white/85 px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white">
                     {t("home.learningCta")}
                   </Link>
                 </div>
@@ -410,10 +392,19 @@ export default function HomePage() {
               <p role="status" className="mt-7 rounded-[2.75rem] bg-pastel-blue px-7 py-8 text-gray-600 dark:bg-primary/15 dark:text-gray-300">{t("home.feedLoading")}</p>
             ) : posts.length === 0 ? (
               <div className="mt-7 rounded-[2.75rem] bg-pastel-yellow px-8 py-10 text-center dark:bg-coral/15">
-                <p className="leading-8 text-gray-700 dark:text-gray-200">{t("home.feedEmpty")}</p>
-                <Link href="/create" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-true-black px-6 font-bold text-white transition hover:bg-ref-pink hover:text-true-black active:scale-95">
-                  {t("home.createWork")}
-                </Link>
+                <p className="text-xl font-extrabold">{t("home.feedEmptyTitle")}</p>
+                <p className="mx-auto mt-2 max-w-md leading-8 text-gray-700 dark:text-gray-200">{t("home.feedEmpty")}</p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  <Link href="/create" className="inline-flex min-h-11 items-center rounded-full bg-true-black px-6 font-bold text-white transition hover:bg-ref-pink hover:text-true-black active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    {t("home.createWork")}
+                  </Link>
+                  <Link href="/explore" className="inline-flex min-h-11 items-center rounded-full bg-white px-6 font-extrabold text-true-black ring-1 ring-border-light transition hover:bg-ref-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-night-raised dark:text-soft-white">
+                    {t("home.feedEmptyDiscover")}
+                  </Link>
+                  <Link href="/learn" className="inline-flex min-h-11 items-center rounded-full bg-white px-6 font-extrabold text-true-black ring-1 ring-border-light transition hover:bg-ref-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-night-raised dark:text-soft-white">
+                    {t("home.feedEmptyLearn")}
+                  </Link>
+                </div>
               </div>
             ) : (
               <ul className={`mt-7 space-y-7 ${feedTab === "opportunities" ? "lg:hidden" : ""}`}>
@@ -431,6 +422,19 @@ export default function HomePage() {
                     </Link>
                     <p className="mt-6 whitespace-pre-wrap text-lg leading-9 text-gray-800 dark:text-gray-100">{post.body}</p>
                     <PostMediaCarousel items={post.media} />
+                    <PostOwnerControls
+                      postId={post.id}
+                      authorId={post.authorId}
+                      body={post.body}
+                      onEdited={(nextBody) =>
+                        setPosts((current) =>
+                          current?.map((item) => (item.id === post.id ? { ...item, body: nextBody } : item)) ?? current
+                        )
+                      }
+                      onDeleted={() =>
+                        setPosts((current) => current?.filter((item) => item.id !== post.id) ?? current)
+                      }
+                    />
                     <PostSocialBar postId={post.id} authorId={post.authorId} />
                     <Link href={`/pro/${post.authorUsername}`} className="mt-5 inline-flex min-h-12 items-center rounded-full bg-white/80 px-5 text-sm font-extrabold text-true-black hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white">
                       {t("home.viewAuthor")}
@@ -479,53 +483,32 @@ export default function HomePage() {
                 </ul>)}
               </section>
             )}
-            {/* Coming soon: disabled placeholders, no counters or fake actions. */}
-            <section aria-labelledby="home-coming-title" className="mt-12">
-              <h2 id="home-coming-title" className="text-2xl font-extrabold">{t("home.comingTitle")}</h2>
+            {/* Real learning/social formats: every card opens a live surface. */}
+            <section aria-labelledby="home-formats-title" className="mt-12">
+              <h2 id="home-formats-title" className="text-2xl font-extrabold">{t("home.formatsTitle")}</h2>
               <ul className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {[
-                  { icon: <PlaySeriesIcon />, title: t("home.seriesTitle"), text: t("home.seriesText"), style: pastelCards[0] },
-                  { icon: <CarouselIcon />, title: t("home.carouselTitle"), text: t("home.carouselText"), style: pastelCards[1] },
-                  { icon: <QuizIcon />, title: t("home.quizTitle"), text: t("home.quizText"), style: pastelCards[2] },
-                  { icon: <PollIcon />, title: t("home.pollTitle"), text: t("home.pollText"), style: pastelCards[3] },
+                  { icon: <PlaySeriesIcon />, title: t("home.seriesTitle"), text: t("home.seriesText"), style: pastelCards[0], href: "/learn", cta: t("navbar.learn") },
+                  { icon: <CarouselIcon />, title: t("home.carouselTitle"), text: t("home.carouselText"), style: pastelCards[1], href: "/create", cta: t("navbar.create") },
+                  { icon: <QuizIcon />, title: t("home.quizTitle"), text: t("home.quizText"), style: pastelCards[2], href: "/learn", cta: t("navbar.learn") },
+                  { icon: <PollIcon />, title: t("home.pollTitle"), text: t("home.pollText"), style: pastelCards[3], href: "/learn", cta: t("navbar.learn") },
                 ].map((item) => (
                   <li key={item.title}>
-                    <article className={`h-full rounded-[1.5rem] p-3.5 ${item.style}`}>
+                    <Link href={item.href} className={`block h-full rounded-[1.5rem] p-3.5 transition hover:ring-2 hover:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${item.style}`}>
                       <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/80 text-true-black dark:bg-true-black/40 dark:text-soft-white">{item.icon}</span>
                       <h3 className="mt-3 text-sm font-extrabold">{item.title}</h3>
                       <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">{item.text}</p>
-                      <span className="mt-2 inline-block rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-extrabold text-gray-700 ring-1 ring-border-light dark:bg-true-black/40 dark:text-gray-200">{t("home.comingSoon")}</span>
-                    </article>
+                      <span className="mt-2 inline-block rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-extrabold text-gray-700 ring-1 ring-border-light dark:bg-true-black/40 dark:text-gray-200">{item.cta}</span>
+                    </Link>
                   </li>
                 ))}
               </ul>
             </section>
           </section>
 
-          {/* End rail: stories, real suggestions, recommendations. */}
+          {/* End rail: real suggestions and recommendations. */}
           <aside className="hidden xl:block">
             <div className="sticky top-24 max-h-[calc(100vh-7rem)] space-y-8 overflow-y-auto pe-1 pb-2">
-              <section aria-labelledby="home-stories-title">
-                <h2 id="home-stories-title" className="text-xl font-extrabold">{t("home.storiesTitle")}</h2>
-                {profilesError ? errorBox(retry) : profiles === null ? (
-                  <p role="status" className="mt-4 text-sm text-gray-600">{t("home.availableLoading")}</p>
-                ) : faceProfiles.length === 0 ? (
-                  <p className="mt-5 rounded-[2.5rem] bg-pastel-yellow px-6 py-6 text-sm leading-7 text-gray-600 dark:bg-coral/15 dark:text-gray-300">{t("home.storiesEmpty")}</p>
-                ) : (
-                  <ul className="mt-5 grid grid-cols-2 gap-4">
-                    {faceProfiles.map((profile, index) => (
-                      <li key={profile.id}>
-                        <Link href={`/pro/${profile.username}`} style={{ animationDelay: `${Math.min(index, 7) * 70}ms` }} className={`flex min-h-36 flex-col items-center justify-center mihni-rise mihni-card rounded-[2.5rem] p-5 text-center shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${pastelCards[index % pastelCards.length]}`}>
-                          <Avatar src={profile.avatar_url} name={profile.full_name || profile.username} size={64} />
-                          <span className="mt-3 line-clamp-2 text-sm font-extrabold">{profile.full_name || profile.username}</span>
-                          {profile.headline && <span className="mt-1 line-clamp-2 text-xs font-semibold text-gray-600 dark:text-gray-300">{profile.headline}</span>}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-
               <section aria-labelledby="home-suggestions-title">
                 <div className="flex items-center justify-between gap-3">
                   <h2 id="home-suggestions-title" className="text-xl font-extrabold">{t("home.suggestionsTitle")}</h2>
@@ -563,7 +546,7 @@ export default function HomePage() {
                 <ul className="mt-5 flex flex-wrap gap-4">
                   {[1, 2, 3, 4].map((category, index) => (
                     <li key={category}>
-                      <Link href="/discover" style={{ animationDelay: `${index * 70}ms` }} className={`flex h-24 w-24 items-center justify-center mihni-rise mihni-card rounded-full p-3 text-center text-sm font-extrabold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${categoryStyles[index]}`}>
+                      <Link href={`/explore?q=${encodeURIComponent(t(`home.category${category}`))}`} style={{ animationDelay: `${index * 70}ms` }} className={`flex h-24 w-24 items-center justify-center mihni-rise mihni-card rounded-full p-3 text-center text-sm font-extrabold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${categoryStyles[index]}`}>
                         {t(`home.category${category}`)}
                       </Link>
                     </li>

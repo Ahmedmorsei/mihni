@@ -7,11 +7,13 @@ import { usePathname } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabaseClient";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { CompassIcon, HomeIcon, MessageIcon, PlusIcon, UserIcon } from "./icons";
+import { BookIcon, CompassIcon, HomeIcon, MessageIcon, PlusIcon, UserIcon } from "./icons";
 
-// Mobile bottom navigation: five destinations with a central Create plus,
-// familiar icon placement, labels always visible. Guests keep the same five
-// slots; protected destinations route through login with a return path.
+// Mobile bottom navigation: six familiar destinations (Home, Explore,
+// Create, Learn, Messages, Profile) with a prominent Create plus and
+// labels always visible. Guests keep the same slots; protected
+// destinations route through login with a return path, while Home,
+// Explore and Learn stay public.
 // No badges or counters are invented here.
 export default function BottomNav({ user }: { user: User | null | undefined }) {
   const pathname = usePathname();
@@ -48,7 +50,7 @@ export default function BottomNav({ user }: { user: User | null | undefined }) {
     return (
       <div aria-busy="true" className={shellClasses} style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="mx-auto flex h-[76px] max-w-xl items-center justify-around px-2" aria-hidden="true">
-          {[0, 1, 2, 3, 4].map((i) => (
+          {[0, 1, 2, 3, 4, 5].map((i) => (
             <span key={i} className="h-9 w-9 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700" />
           ))}
         </div>
@@ -64,9 +66,13 @@ export default function BottomNav({ user }: { user: User | null | undefined }) {
     {
       key: "discover",
       label: t("navbar.discoverShort"),
-      href: "/discover",
+      href: "/explore",
       icon: <CompassIcon />,
-      active: pathname === "/discover" || pathname.startsWith("/discover/"),
+      active:
+        pathname === "/explore" ||
+        pathname.startsWith("/explore/") ||
+        pathname === "/discover" ||
+        pathname.startsWith("/discover/"),
     },
     {
       key: "create",
@@ -75,6 +81,13 @@ export default function BottomNav({ user }: { user: User | null | undefined }) {
       icon: <PlusIcon className="h-7 w-7" />,
       active: pathname === "/create" || pathname.startsWith("/create/"),
       central: true,
+    },
+    {
+      key: "learn",
+      label: t("navbar.learn"),
+      href: "/learn",
+      icon: <BookIcon />,
+      active: pathname === "/learn" || pathname.startsWith("/learn/"),
     },
     {
       key: "messages",
@@ -96,6 +109,8 @@ export default function BottomNav({ user }: { user: User | null | undefined }) {
       active:
         pathname === "/profile" ||
         pathname.startsWith("/profile/") ||
+        pathname === "/saved" ||
+        pathname === "/settings" ||
         (username !== null && pathname === `/pro/${username}`),
     },
   ] as const;
@@ -108,8 +123,8 @@ export default function BottomNav({ user }: { user: User | null | undefined }) {
             <Link
               href={item.href}
               aria-current={item.active ? "page" : undefined}
-              aria-label={!user && item.key !== "home" && item.key !== "discover" ? `${item.label} — ${t("navbar.signInFirst")}` : undefined}
-              className={`flex h-full min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              aria-label={!user && item.key !== "home" && item.key !== "discover" && item.key !== "learn" ? `${item.label} — ${t("navbar.signInFirst")}` : undefined}
+              className={`flex h-full min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-[11px] leading-tight sm:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 item.active
                   ? "font-extrabold text-true-black dark:text-soft-white"
                   : "font-semibold text-gray-600 hover:text-true-black dark:text-gray-300 dark:hover:text-soft-white"

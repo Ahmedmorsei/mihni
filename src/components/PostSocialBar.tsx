@@ -6,6 +6,9 @@ import { supabase } from "@/lib/supabaseClient";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { formatDate } from "@/lib/format";
 import ReportButton from "@/components/ReportButton";
+import SharePostButton from "@/components/SharePostButton";
+import { postPath } from "@/lib/posts";
+import { BookmarkIcon, CommentIcon, HeartIcon, LightbulbIcon, SupportIcon } from "./icons";
 import {
   COMMENT_MAX_LENGTH,
   REACTION_KINDS,
@@ -35,19 +38,29 @@ const chipBtn =
   "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-sm font-extrabold text-true-black disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white";
 const chipActive = "ring-2 ring-black dark:ring-white";
 
+const REACTION_ICONS = {
+  like: <HeartIcon className="h-5 w-5" />,
+  insightful: <LightbulbIcon className="h-5 w-5" />,
+  support: <SupportIcon className="h-5 w-5" />,
+} as const;
+
 export default function PostSocialBar({
   postId,
   authorId,
+  defaultCommentsOpen = false,
+  showOpenPost = true,
 }: {
   postId: string;
   authorId: string;
+  defaultCommentsOpen?: boolean;
+  showOpenPost?: boolean;
 }) {
   const { t, locale } = useLanguage();
   const [counts, setCounts] = useState<PostSocialCounts | null>(null);
   const [me, setMe] = useState<string | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(defaultCommentsOpen);
   const [comments, setComments] = useState<CommentRow[] | null>(null);
   const [commentsError, setCommentsError] = useState(false);
   const [draft, setDraft] = useState("");
@@ -110,7 +123,27 @@ export default function PostSocialBar({
     );
   }, [postId]);
 
-  if (counts === null || me === undefined) return null;
+  useEffect(() => {
+    if (defaultCommentsOpen) void loadComments();
+    // Only on mount: opening the post page shows its comments directly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (me === undefined) return null;
+  if (counts === null) {
+    // Social counts unavailable (e.g. migration not applied yet):
+    // sharing and opening the post still work, nothing is invented.
+    return (
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <SharePostButton postId={postId} className={chipBtn} />
+        {showOpenPost && (
+          <Link href={postPath(postId)} className={chipBtn}>
+            {t("post.viewPost")}
+          </Link>
+        )}
+      </div>
+    );
+  }
   const isAuthor = me !== null && me === authorId;
 
   async function act(fn: () => Promise<{ error: unknown }>) {
@@ -205,6 +238,7 @@ export default function PostSocialBar({
               onClick={() => tapReaction(kind)}
               className={`${chipBtn} ${counts.myReaction === kind ? chipActive : ""}`}
             >
+              {REACTION_ICONS[kind]}
               {t(`social.${kind}`)}
               {counts.reactions[kind] > 0 && <span>{counts.reactions[kind]}</span>}
             </button>
@@ -220,6 +254,7 @@ export default function PostSocialBar({
           }}
           className={chipBtn}
         >
+          <CommentIcon className="h-5 w-5" />
           {t("social.comments")}
           {counts.commentCount > 0 && <span>{counts.commentCount}</span>}
         </button>
@@ -231,8 +266,15 @@ export default function PostSocialBar({
             onClick={tapSave}
             className={`${chipBtn} ${counts.mySaved ? chipActive : ""}`}
           >
+            <BookmarkIcon className="h-5 w-5" />
             {counts.mySaved ? t("social.saved") : t("social.save")}
           </button>
+        )}
+        <SharePostButton postId={postId} className={chipBtn} />
+        {showOpenPost && (
+          <Link href={postPath(postId)} className={chipBtn}>
+            {t("post.viewPost")}
+          </Link>
         )}
         {!me && (
           <Link href="/login" className="text-sm font-extrabold underline">
@@ -258,7 +300,10 @@ export default function PostSocialBar({
               …
             </p>
           ) : comments.length === 0 ? (
-            <p className="text-sm text-gray-500">{t("social.commentEmpty")}</p>
+            <p className="text-sm text-gray-500">
+              {t("social.commentEmpty")}{" "}
+              {me ? t("social.commentPlaceholder") : t("social.loginToInteract")}
+            </p>
           ) : (
             <ul className="space-y-3">
               {comments.map((comment) => (

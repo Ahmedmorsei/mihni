@@ -10,12 +10,13 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
 import NotificationBell from "./NotificationBell";
 import BottomNav from "./BottomNav";
-import { CloseIcon, CompassIcon, HomeIcon, MenuIcon, MessageIcon, PlusIcon, SearchIcon, UserIcon } from "./icons";
+import { BookIcon, CloseIcon, CompassIcon, HomeIcon, MenuIcon, MessageIcon, PlusIcon, SearchIcon, UserIcon } from "./icons";
 
-// App shell (Phase 1A): mobile top bar + five-destination bottom nav with a
-// central Create plus; desktop keeps a full top bar. Secondary surfaces
-// (opportunities/services/requests/dashboard, language, theme, logout) live
-// in the menu sheet so the five destinations stay uncrowded.
+// App shell: mobile top bar + six-destination bottom nav (Home, Explore,
+// Create, Learn, Messages, Profile); desktop keeps a full top bar with
+// the same primary destinations. Secondary surfaces
+// (opportunities/services/requests/dashboard, language, theme, logout)
+// live in the menu sheet so the primary destinations stay uncrowded.
 export default function Navbar() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -43,8 +44,9 @@ export default function Navbar() {
 
   const primaryLinks = [
     { label: t("navbar.home"), href: "/", icon: <HomeIcon className="h-5 w-5" /> },
-    { label: t("navbar.discoverShort"), href: "/discover", icon: <CompassIcon className="h-5 w-5" /> },
+    { label: t("navbar.discoverShort"), href: "/explore", icon: <CompassIcon className="h-5 w-5" /> },
     { label: t("navbar.create"), href: protectedHref("/create"), icon: <PlusIcon className="h-5 w-5" /> },
+    { label: t("navbar.learn"), href: "/learn", icon: <BookIcon className="h-5 w-5" /> },
     { label: t("navbar.messages"), href: protectedHref("/messages"), icon: <MessageIcon className="h-5 w-5" /> },
     { label: t("navbar.profile"), href: protectedHref("/profile"), icon: <UserIcon className="h-5 w-5" /> },
   ];
@@ -55,6 +57,9 @@ export default function Navbar() {
         [t("navbar.services"), "/services"],
         [t("navbar.requests"), "/requests"],
         [t("navbar.myWork"), "/dashboard"],
+        [t("navbar.saved"), "/saved"],
+        [t("navbar.onboarding"), "/onboarding"],
+        [t("navbar.settings"), "/settings"],
       ]
     : [
         [t("navbar.opportunities"), "/opportunities"],
@@ -102,7 +107,7 @@ export default function Navbar() {
             <span className="ms-2 hidden text-xs font-medium text-gray-600 sm:inline">mihni.work</span>
           </Link>
           <div className="flex items-center gap-1">
-            <Link href="/discover" aria-label={t("home.searchLabel")} className={iconButtonClasses}>
+            <Link href="/explore" aria-label={t("home.searchLabel")} className={iconButtonClasses}>
               <SearchIcon />
             </Link>
             {user ? (

@@ -6,17 +6,44 @@ import {
   REPORT_REASONS,
   reportReasonLabels,
   validateReportInput,
+  type ReportReason,
   type ReportTargetType,
 } from "@/lib/safety";
+
+export type ReportButtonLabels = {
+  report: string;
+  reason: string;
+  details: string;
+  send: string;
+  sending: string;
+  cancel: string;
+  done: string;
+  error: string;
+  reasons: Record<ReportReason, string>;
+};
+
+const defaultLabels: ReportButtonLabels = {
+  report: "إبلاغ",
+  reason: "سبب البلاغ",
+  details: "تفاصيل (اختياري)",
+  send: "إرسال البلاغ",
+  sending: "جارٍ الإرسال…",
+  cancel: "إلغاء",
+  done: "تم إرسال البلاغ. شكراً لك.",
+  error: "تعذر إرسال البلاغ حالياً.",
+  reasons: reportReasonLabels,
+};
 
 // Report a profile, post, job, service, or request. Reports are
 // stored for manual review; nothing is auto-hidden in v1.
 export default function ReportButton({
   targetType,
   targetId,
+  labels = defaultLabels,
 }: {
   targetType: ReportTargetType;
   targetId: string;
+  labels?: ReportButtonLabels;
 }) {
   const [me, setMe] = useState<string | null | undefined>(undefined);
   const [open, setOpen] = useState(false);
@@ -35,7 +62,7 @@ export default function ReportButton({
   }, []);
 
   if (me === undefined || me === null) return null;
-  if (done) return <p className="text-sm text-gray-600">تم إرسال البلاغ. شكراً لك.</p>;
+  if (done) return <p className="text-sm text-gray-600">{labels.done}</p>;
 
   async function submit() {
     if (!me) return;
@@ -55,7 +82,7 @@ export default function ReportButton({
     });
     setBusy(false);
     if (insertError) {
-      setError("تعذر إرسال البلاغ حالياً.");
+      setError(labels.error);
       return;
     }
     setDone(true);
@@ -64,7 +91,7 @@ export default function ReportButton({
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="text-sm font-semibold text-gray-600 hover:text-coral">
-        إبلاغ
+        {labels.report}
       </button>
     );
   }
@@ -72,24 +99,24 @@ export default function ReportButton({
   return (
     <div className="w-full max-w-md rounded-xl border border-gray-200 p-4 dark:border-gray-800">
       <label className="block text-sm font-semibold">
-        سبب البلاغ
+        {labels.reason}
         <select value={reason} onChange={(event) => setReason(event.target.value)} className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm dark:border-gray-700 dark:bg-night">
           {REPORT_REASONS.map((value) => (
-            <option key={value} value={value}>{reportReasonLabels[value]}</option>
+            <option key={value} value={value}>{labels.reasons[value]}</option>
           ))}
         </select>
       </label>
       <label className="mt-3 block text-sm font-semibold">
-        تفاصيل (اختياري)
+        {labels.details}
         <textarea value={details} onChange={(event) => setDetails(event.target.value)} rows={3} maxLength={500} className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm dark:border-gray-700 dark:bg-night" />
       </label>
       {error && <p role="alert" className="mt-2 text-sm text-coral">{error}</p>}
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={submit} disabled={busy} className="rounded-lg bg-coral px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
-          {busy ? "جارٍ الإرسال…" : "إرسال البلاغ"}
+          {busy ? labels.sending : labels.send}
         </button>
         <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold dark:border-gray-700">
-          إلغاء
+          {labels.cancel}
         </button>
       </div>
     </div>

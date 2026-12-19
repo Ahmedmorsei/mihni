@@ -106,6 +106,8 @@ export default function DashboardPage() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <Link href="/opportunities" className="rounded-lg border border-gray-200 p-5 font-semibold hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800">أبحث عن شغل <span className="mt-1 block text-sm font-normal text-gray-600">تصفح فرص العمل المفتوحة الآن</span></Link>
           <Link href="/create" className="rounded-lg border border-gray-200 p-5 font-semibold hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800">أنشئ محتوى <span className="mt-1 block text-sm font-normal text-gray-600">منشور أو فرصة أو خدمة أو طلب عمل</span></Link>
+          <Link href="/onboarding" className="rounded-lg border border-gray-200 p-5 font-semibold hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800">خطوات البداية <span className="mt-1 block text-sm font-normal text-gray-600">أكمل ملفك وتابع أول شخص وانشر أول منشور</span></Link>
+          <Link href="/explore" className="rounded-lg border border-gray-200 p-5 font-semibold hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800">استكشف <span className="mt-1 block text-sm font-normal text-gray-600">أشخاص ومنشورات وهاشتاج ومهارات</span></Link>
         </div>
       </section>
     </div>

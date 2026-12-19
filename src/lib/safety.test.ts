@@ -8,8 +8,8 @@ describe("validateReportInput", () => {
     expect(validateReportInput(valid)).toBeNull();
   });
 
-  it("accepts comment/quiz/poll targets (20261219193000)", () => {
-    for (const targetType of ["comment", "quiz", "poll"]) {
+  it("accepts comment/quiz/poll/story targets (20261219211000)", () => {
+    for (const targetType of ["comment", "quiz", "poll", "story"]) {
       expect(validateReportInput({ ...valid, targetType })).toBeNull();
     }
   });
