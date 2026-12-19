@@ -40,6 +40,7 @@ export default function LearnPage() {
         .limit(50);
       if (cancelled) return;
       if (seriesError || !data) {
+        console.error("learn series load failed", seriesError?.code);
         setError(true);
         return;
       }
@@ -53,6 +54,7 @@ export default function LearnPage() {
           .in("series_id", rows.map((r) => r.id));
         if (cancelled) return;
         if (lessonsError) {
+          console.error("learn lessons load failed", lessonsError.code);
           setError(true);
           return;
         }

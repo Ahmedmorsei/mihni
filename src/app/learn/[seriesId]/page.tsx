@@ -35,6 +35,7 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
         .maybeSingle();
       if (cancelled) return;
       if (seriesError) {
+        console.error("learn series load failed", seriesError.code);
         setState({ kind: "error" });
         return;
       }
@@ -52,6 +53,7 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
         .order("position", { ascending: true });
       if (cancelled) return;
       if (lessonError || !lessonData) {
+        console.error("learn lessons load failed", lessonError?.code);
         setState({ kind: "error" });
         return;
       }

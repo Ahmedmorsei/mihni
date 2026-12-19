@@ -84,4 +84,14 @@ describe("Gate 0.2 migration chain", () => {
     expect(page).not.toContain('.from("conversations").update');
     expect(page).not.toContain("readColumn");
   });
+
+  it("learning read repair re-asserts grants/policies and reloads PostgREST schema", () => {
+    const sql = read("20261219180000_learning_read_repair.sql");
+    expect(sql).toContain("grant select (id, owner_id, title, description, language, status, created_at, updated_at)");
+    expect(sql).toContain("on public.content_series to anon, authenticated");
+    expect(sql).toContain("on public.lessons to anon, authenticated");
+    expect(sql).toContain("grant execute on function public.pair_blocked(uuid) to anon, authenticated");
+    expect(sql).toContain("notify pgrst, 'reload schema';");
+    expect(sql).not.toMatch(/grant (insert|update|delete|all)/i);
+  });
 });
