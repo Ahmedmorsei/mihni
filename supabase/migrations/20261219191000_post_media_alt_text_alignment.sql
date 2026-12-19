@@ -1,10 +1,11 @@
 -- Post media alignment for the LIVE post_media shape (Mihni Test first;
 -- never apply to Production without the usual Test + two-account gate).
 --
--- Live columns observed 2026-12-19:
+-- Live columns confirmed by the failed first apply on 2026-12-19:
 --   post_id, owner_id, storage_path, mime_type, byte_size, width, height,
---   duration_seconds, sort_order
--- There is NO alt_text live yet, and the ordering column is sort_order
+--   sort_order, alt_text
+-- duration_seconds is absent live, so this file adds it before the
+-- preflight guard. The ordering column is sort_order
 -- (not the `position` name used by the earlier repo-only draft
 -- 20261219121000). Bucket `post-media` is private, 5 MiB, jpeg/png/webp.
 --
@@ -35,6 +36,21 @@
 -- only if no client has written it yet.
 
 begin;
+
+-- Live Mihni Test lacks duration_seconds (proved by the guard's first
+-- run on 2026-12-19). Add it before the guard; existing image rows stay
+-- NULL. Clients receive no insert/update grant for it below.
+do $$
+begin
+  if to_regclass('public.post_media') is null then
+    raise exception 'post_media alignment: expected table missing';
+  end if;
+end
+$$;
+
+alter table public.post_media
+  add column if not exists duration_seconds integer
+  check (duration_seconds is null or duration_seconds between 1 and 86400);
 
 -- ------------------------------------------------------------- preflight
 do $$
@@ -74,6 +90,8 @@ begin
         or (c.column_name = 'alt_text' and c.data_type <> 'text')
         or (c.column_name in ('byte_size', 'width', 'height', 'sort_order')
             and c.data_type not in ('smallint', 'integer', 'bigint'))
+        or (c.column_name = 'duration_seconds'
+            and c.data_type not in ('smallint', 'integer', 'bigint', 'numeric'))
       )
   ) or not exists (
     select 1 from information_schema.columns
@@ -184,7 +202,9 @@ begin
       ('post_media_dimensions_1919',
        '(width is null or width between 1 and 8000) and (height is null or height between 1 and 8000)'),
       ('post_media_storage_path_1919',
-       'char_length(storage_path) between 1 and 300')
+       'char_length(storage_path) between 1 and 300'),
+      ('post_media_duration_seconds_1919',
+       'duration_seconds is null or duration_seconds between 1 and 86400')
     ) as t (name, definition)
   loop
     if not exists (

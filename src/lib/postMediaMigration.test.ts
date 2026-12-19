@@ -38,6 +38,14 @@ describe("post media alt_text alignment migration", () => {
     expect(sql).toContain("grant update (alt_text, sort_order)");
     expect(sql).not.toMatch(/grant (insert|update) \([^)]*duration_seconds/);
     expect(sql).toContain("alter column duration_seconds drop not null");
+    // Live Mihni Test lacks duration_seconds (guard proved it
+    // 2026-12-19): the migration must add it before the guard runs.
+    expect(sql).toContain(
+      "add column if not exists duration_seconds integer"
+    );
+    expect(
+      sql.indexOf("add column if not exists duration_seconds")
+    ).toBeLessThan(sql.indexOf("live columns missing"));
   });
 
   it("enforces owner, published author, and blocked-pair rules in RLS + storage", () => {
