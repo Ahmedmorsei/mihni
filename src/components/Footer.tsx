@@ -19,7 +19,7 @@ export default function Footer() {
           <Link href="/requests" className="hover:text-primary">{t("navbar.requests")}</Link>
           <Link href="/login" className="hover:text-primary">{t("navbar.login")}</Link>
         </div>
-        <p className="text-xs text-gray-500">© {new Date().getFullYear()} Mihni</p>
+        <p dir="ltr" className="text-xs font-semibold text-gray-600 dark:text-gray-300">© {new Date().getFullYear()} Mihni</p>
       </div>
     </footer>
   );

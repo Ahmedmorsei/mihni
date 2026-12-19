@@ -1,3 +1,4 @@
+import { avatarInitial } from "@/lib/avatarInitial";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -142,7 +143,7 @@ export default async function PublicProfessionalProfile({
         <div className="h-2 bg-gradient-to-l from-primary to-violet" />
         <div className="p-6 sm:p-10">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            {profile.avatar_url ? <Image src={profile.avatar_url} alt={`الصورة الشخصية لـ ${profile.full_name ?? "المهني"}`} width={96} height={96} unoptimized className="h-24 w-24 rounded-full object-cover ring-2 ring-primary/40" /> : <div aria-hidden="true" className="flex h-24 w-24 items-center justify-center rounded-full bg-gray-100 text-3xl text-gray-400 ring-2 ring-primary/40 dark:bg-night">م</div>}
+            {profile.avatar_url ? <Image src={profile.avatar_url} alt={`الصورة الشخصية لـ ${profile.full_name ?? "المهني"}`} width={96} height={96} unoptimized className="h-24 w-24 rounded-full object-cover ring-2 ring-primary/40" /> : <div aria-hidden="true" className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender text-4xl font-extrabold text-true-black ring-4 ring-white dark:ring-night-raised">{avatarInitial(profile.full_name || profile.username)}</div>}
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold sm:text-3xl">{profile.full_name || profile.username}</h1>

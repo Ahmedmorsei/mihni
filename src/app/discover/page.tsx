@@ -10,6 +10,7 @@ import {
   splitVisibleSkills,
   type DiscoverParams,
 } from "@/lib/discover";
+import { avatarInitial } from "@/lib/avatarInitial";
 import EmptyState from "@/components/EmptyState";
 import ListPageHeader from "@/components/ListPageHeader";
 
@@ -165,7 +166,7 @@ function FilterChip({ label, href }: { label: string; href: string }) {
   return (
     <Link
       href={href}
-      className={`inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary ${focusClasses}`}
+      className={`inline-flex min-h-11 items-center gap-1.5 rounded-full bg-pastel-yellow px-3 py-1.5 text-sm font-bold text-gray-800 ${focusClasses}`}
     >
       {label}
       <span aria-hidden="true">×</span>
@@ -203,8 +204,51 @@ export default async function DiscoverPage({
     return (
       <section dir="rtl" className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
         <ListPageHeader eyebrow="اكتشف" title="اكتشف المحترفين" subtitle="ابحث عن أصحاب المهارات والشركات وتصفح ملفاتهم المهنية." />
+        <nav aria-label="روابط سريعة" className="mt-4 flex flex-wrap gap-2">
+          <Link href="/opportunities" className={`inline-flex min-h-11 items-center rounded-full bg-pastel-yellow px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light ${focusClasses}`}>فرص العمل</Link>
+          <Link href="/services" className={`inline-flex min-h-11 items-center rounded-full bg-pastel-mint px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light ${focusClasses}`}>الخدمات</Link>
+          <Link href="/requests" className={`inline-flex min-h-11 items-center rounded-full bg-pastel-pink px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light ${focusClasses}`}>الطلبات</Link>
+        </nav>
 
-        <form method="get" action="/discover" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
+        <details className="mt-6 rounded-2xl border border-border-light bg-white p-3 dark:border-gray-800 dark:bg-gray-950 lg:hidden" open={hasActiveFilters}>
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between px-2 font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">البحث والفلاتر<span aria-hidden="true" className="text-gray-500">▾</span></summary>
+          <form method="get" action="/discover" className="mt-3 grid gap-3">
+            <div>
+              <label htmlFor="discover-q-m" className="mb-1 block text-sm font-medium">البحث</label>
+              <input id="discover-q-m" name="q" type="search" defaultValue={params.q} placeholder="الاسم أو المسمى أو اسم المستخدم" className={inputClasses} />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="discover-skill-m" className="mb-1 block text-sm font-medium">المهارة</label>
+                <select id="discover-skill-m" name="skill" defaultValue={params.skill} className={inputClasses}>
+                  <option value="">كل المهارات</option>
+                  {skills.map((skill) => (<option key={skill.id} value={skill.slug}>{skill.name}</option>))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="discover-availability-m" className="mb-1 block text-sm font-medium">حالة التوفر</label>
+                <select id="discover-availability-m" name="availability" defaultValue={params.availability} className={inputClasses}>
+                  <option value="">الكل</option><option value="available">متاح للعمل</option><option value="busy">مشغول حالياً</option><option value="unavailable">غير متاح</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="discover-location-m" className="mb-1 block text-sm font-medium">الموقع</label>
+                <input id="discover-location-m" name="location" type="text" defaultValue={params.location} placeholder="مثال: القاهرة" className={inputClasses} />
+              </div>
+              <div>
+                <label htmlFor="discover-account-type-m" className="mb-1 block text-sm font-medium">نوع الحساب</label>
+                <select id="discover-account-type-m" name="account_type" defaultValue={params.accountType} className={inputClasses}>
+                  <option value="">الكل</option><option value="professional">مهني</option><option value="company">شركة</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button type="submit" className={`min-h-11 flex-1 rounded-full bg-pastel-blue px-5 text-sm font-extrabold text-true-black ring-1 ring-feed-blue/40 ${focusClasses}`}>بحث</button>
+              {hasActiveFilters && (<Link href="/discover" className={`inline-flex min-h-11 items-center rounded-full border border-gray-300 px-4 text-sm font-semibold dark:border-gray-700 ${focusClasses}`}>مسح</Link>)}
+            </div>
+          </form>
+        </details>
+        <form method="get" action="/discover" className="mt-8 hidden gap-4 sm:grid-cols-2 lg:grid lg:grid-cols-12">
           <div className="sm:col-span-2 lg:col-span-3">
             <label htmlFor="discover-q" className="mb-1.5 block text-sm font-medium">
               البحث
@@ -278,7 +322,7 @@ export default async function DiscoverPage({
           <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-1 lg:flex-col lg:items-stretch lg:justify-end">
             <button
               type="submit"
-              className={`rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white ${focusClasses}`}
+              className={`min-h-11 rounded-full bg-pastel-blue px-5 py-2.5 text-sm font-extrabold text-true-black ring-1 ring-feed-blue/40 ${focusClasses}`}
             >
               بحث
             </button>
@@ -328,7 +372,7 @@ export default async function DiscoverPage({
           </div>
         )}
 
-        <p aria-live="polite" className="mt-6 text-sm text-gray-500">
+        <p aria-live="polite" className="mt-5 text-sm font-semibold text-gray-600 dark:text-gray-300">
           {profiles.length ? `عدد النتائج: ${total}` : ""}
         </p>
 
@@ -363,9 +407,9 @@ export default async function DiscoverPage({
                       ) : (
                         <div
                           aria-hidden="true"
-                          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gray-100 text-2xl text-gray-400 dark:bg-gray-800"
+                          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender text-2xl font-extrabold text-true-black ring-4 ring-white dark:ring-night-raised"
                         >
-                          م
+                          {avatarInitial(profile.full_name || profile.username)}
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
@@ -382,7 +426,7 @@ export default async function DiscoverPage({
                           <p className="mt-1 text-sm text-gray-500">{profile.location}</p>
                         )}
                         {availability.success && (
-                          <p className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-primary">
+                          <p className={`mt-2 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-sm font-bold ${availability.data === "available" ? "bg-pastel-mint text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200" : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200"}`}>
                             <span
                               aria-hidden="true"
                               className={`h-2 w-2 rounded-full ${availabilityDotClasses[availability.data]}`}
@@ -395,7 +439,7 @@ export default async function DiscoverPage({
                             {visible.map((skill) => (
                               <li
                                 key={skill.id}
-                                className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
+                                className="rounded-full bg-pastel-blue px-2.5 py-1 text-xs font-bold text-gray-800 dark:bg-primary/20 dark:text-gray-100"
                               >
                                 {skill.name}
                               </li>

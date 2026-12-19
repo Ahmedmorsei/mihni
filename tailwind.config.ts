@@ -8,7 +8,7 @@ const config: Config = {
       colors: {
         // Mihni — Electric Social + True Black tokens (Blueprint v1).
         "true-black": "#08090D",
-        electric: "#4263FF",
+        electric: "#5568B8",
         coral: "#FF746C",
         purple: "#A77BFF",
         turquoise: "#38D9C0",
@@ -33,7 +33,7 @@ const config: Config = {
         "pastel-sky": "#B9CBE8",
         "pastel-sage": "#BFD8D2",
         "pastel-violet": "#CFC4E8",
-        "feed-blue": "#5B73C9",
+        "feed-blue": "#5568B8",
         "pastel-blue": "#DCEBFF",
         "pastel-yellow": "#FFF0C9",
         "pastel-pink": "#FFE0EA",
@@ -41,7 +41,7 @@ const config: Config = {
         "pastel-lavender": "#E9E2FF",
         // Compatibility aliases so existing pages adopt the new identity
         // gradually without a whole-project rewrite.
-        primary: "#4263FF",
+        primary: "#5568B8",
         "primary-light": "#7C93FF",
         violet: "#A77BFF",
         night: "#08090D",

@@ -106,7 +106,7 @@ export default function RootLayout({
           </a>
           <Navbar />
           {/* Reserve space for the mobile bottom nav (+ safe area). */}
-          <div className="pb-[calc(84px+env(safe-area-inset-bottom))] lg:pb-0">
+          <div className="pb-[calc(92px+env(safe-area-inset-bottom))] lg:pb-0">
             <main id="main-content" className="min-h-[80vh]">
               {children}
             </main>

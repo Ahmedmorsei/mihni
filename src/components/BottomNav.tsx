@@ -42,12 +42,12 @@ export default function BottomNav({ user }: { user: User | null | undefined }) {
   }, [user]);
 
   const shellClasses =
-    "fixed inset-x-0 bottom-0 z-40 border-t border-white/70 bg-white/95 backdrop-blur dark:border-white/10 dark:bg-night-raised/95 lg:hidden";
+    "fixed inset-x-0 bottom-0 z-40 border-t border-border-light bg-white shadow-[0_-8px_30px_rgba(80,72,58,0.08)] dark:border-white/10 dark:bg-night-raised lg:hidden";
 
   if (user === undefined) {
     return (
       <div aria-busy="true" className={shellClasses} style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div className="mx-auto flex h-[68px] max-w-xl items-center justify-around px-2" aria-hidden="true">
+        <div className="mx-auto flex h-[76px] max-w-xl items-center justify-around px-2" aria-hidden="true">
           {[0, 1, 2, 3, 4].map((i) => (
             <span key={i} className="h-9 w-9 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700" />
           ))}
@@ -102,14 +102,14 @@ export default function BottomNav({ user }: { user: User | null | undefined }) {
 
   return (
     <nav aria-label={t("navbar.bottomLabel")} className={shellClasses} style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-      <ul className="mx-auto flex h-[68px] max-w-xl items-stretch px-1">
+      <ul className="mx-auto flex h-[76px] max-w-xl items-stretch px-1">
         {items.map((item) => (
           <li key={item.key} className="min-w-0 flex-1">
             <Link
               href={item.href}
               aria-current={item.active ? "page" : undefined}
               aria-label={!user && item.key !== "home" && item.key !== "discover" ? `${item.label} — ${t("navbar.signInFirst")}` : undefined}
-              className={`flex h-full min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[11px] leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              className={`flex h-full min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 item.active
                   ? "font-extrabold text-true-black dark:text-soft-white"
                   : "font-semibold text-gray-500 hover:text-true-black dark:text-gray-300 dark:hover:text-soft-white"
@@ -117,8 +117,8 @@ export default function BottomNav({ user }: { user: User | null | undefined }) {
             >
               {"central" in item && item.central ? (
                 <span
-                  className={`-mt-5 flex h-14 w-14 items-center justify-center rounded-full shadow-lg ring-4 ring-white transition dark:ring-night-raised ${
-                    item.active ? "bg-primary text-white" : "bg-true-black text-soft-white dark:bg-soft-white dark:text-true-black"
+                  className={`flex h-12 w-12 items-center justify-center rounded-full shadow-md ring-4 ring-pastel-yellow transition dark:ring-night-raised ${
+                    item.active ? "bg-feed-blue text-white" : "bg-true-black text-soft-white dark:bg-soft-white dark:text-true-black"
                   }`}
                 >
                   {item.icon}

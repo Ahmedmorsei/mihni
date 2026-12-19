@@ -76,8 +76,8 @@ export default function Navbar() {
     }`;
 
   const sheetLinkClasses = (href: string) =>
-    `flex min-h-12 items-center whitespace-nowrap rounded-soft px-4 py-3 text-sm font-medium hover:bg-gray-100 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:bg-night-raised ${
-      isActive(href) ? "font-semibold text-primary" : "text-gray-700 dark:text-gray-200"
+    `flex min-h-12 items-center whitespace-nowrap rounded-soft px-4 py-3 text-sm font-medium hover:bg-gray-100 hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:bg-night-raised ${
+      isActive(href) ? "font-semibold text-true-black dark:text-soft-white" : "text-gray-700 dark:text-gray-200"
     }`;
 
   const logout = async () => {
@@ -94,11 +94,11 @@ export default function Navbar() {
         {/* Mobile top bar */}
         <nav
           aria-label={t("navbar.label")}
-          className="flex min-h-14 items-center justify-between gap-2 border-b border-white/70 bg-white/90 px-3 backdrop-blur dark:border-white/10 dark:bg-night-raised/95 lg:hidden"
+          className="flex min-h-14 items-center justify-between gap-2 border-b border-white/70 bg-white px-3 dark:border-white/10 dark:bg-night-raised/95 lg:hidden"
           style={{ paddingTop: "env(safe-area-inset-top)" }}
         >
           <Link href="/" className="flex min-h-12 shrink-0 items-center whitespace-nowrap text-xl font-extrabold tracking-tight text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white">
-            <span className="text-primary">مِهني</span>
+            <span className="text-true-black dark:text-soft-white">مِهني</span><span aria-hidden="true" className="ms-1.5 inline-block h-2 w-2 rounded-full bg-ref-pink align-middle" />
             <span className="ms-2 hidden text-xs font-medium text-gray-500 sm:inline">mihni.work</span>
           </Link>
           <div className="flex items-center gap-1">
@@ -126,9 +126,9 @@ export default function Navbar() {
         </nav>
 
         {/* Desktop top bar */}
-        <nav aria-label={t("navbar.label")} className="mx-auto hidden min-h-16 max-w-[1500px] items-center justify-between gap-3 rounded-full border border-white/70 bg-white/90 px-6 shadow-[0_12px_40px_rgba(37,60,70,0.10)] backdrop-blur dark:border-white/10 dark:bg-night-raised/95 lg:flex">
+        <nav aria-label={t("navbar.label")} className="mx-auto hidden min-h-16 max-w-[1500px] items-center justify-between gap-3 rounded-full border border-white/70 bg-white px-6 shadow-[0_12px_40px_rgba(37,60,70,0.10)] dark:border-white/10 dark:bg-night-raised/95 lg:flex">
           <Link href="/" className="shrink-0 whitespace-nowrap text-xl font-extrabold tracking-tight text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white">
-            <span className="text-primary">مِهني</span>
+            <span className="text-true-black dark:text-soft-white">مِهني</span><span aria-hidden="true" className="ms-1.5 inline-block h-2 w-2 rounded-full bg-ref-pink align-middle" />
             <span className="ms-2 text-xs font-medium text-gray-500">mihni.work</span>
           </Link>
           <div className="flex items-center gap-1 xl:gap-2">
@@ -159,7 +159,7 @@ export default function Navbar() {
         {/* Menu sheet: secondary destinations and settings */}
         <div
           id="site-navigation"
-          className={`${menuOpen ? "flex" : "hidden"} mx-3 mt-2 max-w-7xl flex-col gap-1 rounded-panel border border-white/70 bg-white/95 p-4 shadow-[0_12px_40px_rgba(37,60,70,0.10)] dark:border-white/10 dark:bg-night-raised sm:mx-5 lg:hidden`}
+          className={`${menuOpen ? "flex" : "hidden"} mx-3 mt-2 max-w-7xl flex-col gap-1 rounded-panel border border-border-light bg-white p-4 shadow-[0_12px_40px_rgba(37,60,70,0.10)] dark:border-white/10 dark:bg-night-raised sm:mx-5 lg:hidden`}
         >
           {secondaryLinks.map(([label, href]) => (
             <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={sheetLinkClasses(href)}>
@@ -167,7 +167,7 @@ export default function Navbar() {
             </Link>
           ))}
           {user ? (
-            <button type="button" onClick={logout} className="flex min-h-12 items-center whitespace-nowrap rounded-soft px-4 py-3 text-start text-sm font-medium text-gray-500 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button type="button" onClick={logout} className="flex min-h-12 items-center whitespace-nowrap rounded-soft px-4 py-3 text-start text-sm font-medium text-gray-500 hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               {t("navbar.logout")}
             </button>
           ) : user === null ? (

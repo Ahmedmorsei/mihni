@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { supabase } from "@/lib/supabaseClient";
 import { splitVisibleSkills } from "@/lib/discover";
+import { avatarInitial } from "@/lib/avatarInitial";
 import { BookIcon, CarouselIcon, PlaySeriesIcon, PollIcon, QuizIcon } from "@/components/icons";
 
 type AvailableProfile = {
@@ -72,7 +73,7 @@ function Avatar({ src, name, size = 48 }: { src: string | null; name: string; si
       className="flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender font-extrabold text-true-black ring-4 ring-white dark:ring-night-raised"
       style={{ width: size, height: size }}
     >
-      {name.trim().charAt(0) || "م"}
+      {avatarInitial(name)}
     </span>
   );
 }
@@ -250,7 +251,7 @@ export default function HomePage() {
       <div aria-hidden="true" className="pointer-events-none absolute top-72 end-[4%] h-72 w-72 rounded-full bg-pastel-blue/70 blur-3xl dark:bg-primary/10" />
       <div aria-hidden="true" className="pointer-events-none absolute bottom-10 start-[35%] h-56 w-56 rounded-full bg-pastel-yellow/70 blur-3xl dark:bg-coral/10" />
 
-      <div className="relative mx-auto max-w-7xl rounded-[3.25rem] border border-white/90 bg-[#FFFEFA]/90 p-5 shadow-[0_24px_80px_rgba(80,72,58,0.10)] backdrop-blur sm:p-8 lg:max-w-[1500px] lg:rounded-[3.75rem] lg:border-white lg:bg-ref-container lg:p-8 lg:shadow-[0_28px_90px_rgba(70,85,110,0.22)] xl:p-10 dark:border-white/10 dark:bg-night-raised/90">
+      <div className="relative mx-auto max-w-7xl rounded-[3.25rem] border border-white/90 bg-[#FFFEFA] p-5 shadow-[0_24px_80px_rgba(80,72,58,0.10)] sm:p-8 lg:max-w-[1500px] lg:rounded-[3.75rem] lg:border-white lg:bg-ref-container lg:p-8 lg:shadow-[0_28px_90px_rgba(70,85,110,0.22)] xl:p-10 dark:border-white/10 dark:bg-night-raised/90">
         <div className="grid gap-8 lg:grid-cols-[215px_minmax(0,1fr)] lg:gap-7 xl:grid-cols-[240px_minmax(0,1fr)_285px] xl:gap-9">
           {/* Logical start sidebar: right in Arabic RTL, left in English LTR. */}
           <aside className="hidden lg:block">
@@ -307,7 +308,7 @@ export default function HomePage() {
             </p>
             <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-[1.3] sm:text-5xl sm:leading-[1.25]">
               {t("home.titleLead")}{" "}
-              <span className="underline decoration-pastel-rose decoration-[6px] underline-offset-8">{t("home.titleHighlight")}</span>
+              <span className="underline decoration-pastel-rose decoration-4 underline-offset-[10px] [text-decoration-skip-ink:auto]">{t("home.titleHighlight")}</span>
             </h1>
             <p className="mt-4 max-w-2xl leading-8 text-gray-600 dark:text-gray-300">{t("home.description")}</p>
 
@@ -318,12 +319,18 @@ export default function HomePage() {
                 name="q"
                 type="search"
                 placeholder={t("home.searchPlaceholder")}
-                className="min-h-12 flex-1 rounded-full bg-transparent px-5 text-base outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-primary"
+                className="min-h-12 flex-1 rounded-full bg-transparent px-5 text-base outline-none placeholder:text-gray-600 dark:placeholder:text-gray-300 focus:ring-2 focus:ring-primary"
               />
-              <button type="submit" className="min-h-12 rounded-full bg-feed-blue px-8 font-extrabold text-white transition hover:bg-true-black">
+              <button type="submit" className="min-h-12 rounded-full bg-pastel-blue px-8 font-extrabold text-true-black ring-1 ring-feed-blue/40 transition hover:bg-ref-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feed-blue">
                 {t("home.searchButton")}
               </button>
             </form>
+
+            <nav aria-label={t("home.quickLinksLabel")} className="mt-4 flex flex-wrap gap-2">
+              <Link href="/opportunities" className="inline-flex min-h-11 items-center rounded-full bg-pastel-yellow px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-ref-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("navbar.opportunities")}</Link>
+              <Link href="/services" className="inline-flex min-h-11 items-center rounded-full bg-pastel-mint px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-ref-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("navbar.services")}</Link>
+              <Link href="/requests" className="inline-flex min-h-11 items-center rounded-full bg-pastel-pink px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-ref-pink/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("navbar.requests")}</Link>
+            </nav>
 
             {/* Stories-like row: real published profiles only, honest empty state. */}
             <div className="mt-9 lg:hidden">
@@ -349,16 +356,16 @@ export default function HomePage() {
             </div>
 
             {/* Learning continuation: honest empty state until lesson series exist. */}
-            <section aria-labelledby="home-learning-title" className="mt-9 rounded-[2.5rem] bg-pastel-lavender p-7 dark:bg-purple/15 sm:p-8">
+            <section aria-labelledby="home-learning-title" className="mt-7 rounded-[2rem] bg-pastel-lavender p-5 dark:bg-purple/15 sm:p-6">
               <div className="flex items-start gap-4">
                 <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/80 text-true-black dark:bg-true-black/40 dark:text-soft-white">
                   <BookIcon />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-extrabold text-feed-blue">{t("home.learningTitle")}</p>
+                  <p className="text-sm font-extrabold text-gray-700 dark:text-gray-200">{t("home.learningTitle")}</p>
                   <h2 id="home-learning-title" className="mt-1 text-xl font-extrabold">{t("home.learningEmptyTitle")}</h2>
                   <p className="mt-2 leading-7 text-gray-600 dark:text-gray-300">{t("home.learningEmptyText")}</p>
-                  <Link href="/discover" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-true-black px-6 font-bold text-soft-white hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <Link href="/discover" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-white/85 px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white">
                     {t("home.learningCta")}
                   </Link>
                 </div>
@@ -375,7 +382,7 @@ export default function HomePage() {
             </div>
             <div className={`mt-6 flex flex-wrap items-end justify-between gap-3 ${feedTab === "opportunities" ? "lg:hidden" : ""}`}>
               <div>
-                <p className="text-sm font-extrabold text-feed-blue">{t("home.postsLabel")}</p>
+                <p className="text-sm font-extrabold text-gray-700 dark:text-gray-200">{t("home.postsLabel")}</p>
                 <h2 id="home-feed-title" className="mt-1 text-3xl font-extrabold">{t("home.feedTitle")}</h2>
               </div>
               <Link href="/create" className="rounded-full bg-pastel-pink px-5 py-2.5 text-sm font-extrabold text-true-black hover:bg-pastel-rose hover:text-true-black dark:bg-coral/20 dark:text-soft-white">
@@ -416,7 +423,7 @@ export default function HomePage() {
             )}</div>
 
             {/* Floating composer: leads to the real create flow. */}
-            <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 mt-9 lg:bottom-5 rounded-[2.5rem] border border-white/80 bg-white/95 p-3 shadow-[0_18px_50px_rgba(37,60,70,0.18)] backdrop-blur dark:border-white/10 dark:bg-night-raised/95">
+            <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 mt-9 lg:bottom-5 rounded-[2.5rem] border border-white/80 bg-white p-3 shadow-[0_18px_50px_rgba(37,60,70,0.18)] dark:border-white/10 dark:bg-night-raised/95">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage to-pastel-sky font-extrabold text-true-black sm:flex">م</span>
                 <Link href="/create" className="flex min-h-12 flex-1 items-center rounded-full bg-canvas px-5 text-gray-500 ring-1 ring-border-light transition hover:ring-primary dark:bg-true-black dark:text-gray-300 dark:ring-white/10">
@@ -426,17 +433,17 @@ export default function HomePage() {
                   {t("home.composerButton")}
                 </Link>
               </div>
-              <p className="mt-2 px-2 text-xs font-semibold text-gray-400">{t("home.composerHint")}</p>
+              <p className="mt-2 px-2 text-xs font-semibold text-gray-600 dark:text-gray-300">{t("home.composerHint")}</p>
             </div>
 
             {(jobs === null || jobsError || jobs.length > 0 || feedTab === "opportunities") && (
               <section aria-labelledby="home-jobs-title" className={`mt-12 ${jobs && jobs.length > 0 ? "" : "hidden lg:block"} ${feedTab === "posts" ? "lg:hidden" : ""}`}>
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <p className="text-sm font-extrabold text-feed-blue">{t("home.jobsLabel")}</p>
+                    <p className="text-sm font-extrabold text-gray-700 dark:text-gray-200">{t("home.jobsLabel")}</p>
                     <h2 id="home-jobs-title" className="mt-1 text-2xl font-extrabold">{t("home.jobsTitle")}</h2>
                   </div>
-                  <Link href="/opportunities" className="text-sm font-extrabold text-feed-blue hover:underline">{t("home.jobsViewAll")}</Link>
+                  <Link href="/opportunities" className="text-sm font-extrabold text-gray-700 dark:text-gray-200 hover:underline">{t("home.jobsViewAll")}</Link>
                 </div>
                 {jobsError ? errorBox(retry) : jobs === null ? <p role="status" className="mt-6 rounded-panel bg-pastel-blue px-6 py-6 text-gray-600">{t("home.jobsLoading")}</p> : jobs.length === 0 ? <p className="mt-6 rounded-panel bg-pastel-yellow px-6 py-6 text-gray-600">{t("home.jobsEmpty")}</p> : (
                 <ul className="mt-6 grid gap-5 sm:grid-cols-3">
@@ -456,7 +463,7 @@ export default function HomePage() {
             {/* Coming soon: disabled placeholders, no counters or fake actions. */}
             <section aria-labelledby="home-coming-title" className="mt-12">
               <h2 id="home-coming-title" className="text-2xl font-extrabold">{t("home.comingTitle")}</h2>
-              <ul className="mt-6 grid grid-cols-2 gap-4">
+              <ul className="mt-4 grid grid-cols-2 gap-3">
                 {[
                   { icon: <PlaySeriesIcon />, title: t("home.seriesTitle"), text: t("home.seriesText"), style: pastelCards[0] },
                   { icon: <CarouselIcon />, title: t("home.carouselTitle"), text: t("home.carouselText"), style: pastelCards[1] },
@@ -464,11 +471,11 @@ export default function HomePage() {
                   { icon: <PollIcon />, title: t("home.pollTitle"), text: t("home.pollText"), style: pastelCards[3] },
                 ].map((item) => (
                   <li key={item.title}>
-                    <article className={`h-full rounded-[2rem] p-6 ${item.style}`}>
+                    <article className={`h-full rounded-[1.5rem] p-4 ${item.style}`}>
                       <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/80 text-true-black dark:bg-true-black/40 dark:text-soft-white">{item.icon}</span>
                       <h3 className="mt-4 font-extrabold">{item.title}</h3>
                       <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">{item.text}</p>
-                      <span className="mt-3 inline-block rounded-full bg-true-black px-3 py-1 text-xs font-extrabold text-soft-white dark:bg-soft-white dark:text-true-black">{t("home.comingSoon")}</span>
+                      <span className="mt-2 inline-block rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-extrabold text-gray-700 ring-1 ring-border-light dark:bg-true-black/40 dark:text-gray-200">{t("home.comingSoon")}</span>
                     </article>
                   </li>
                 ))}
@@ -503,7 +510,7 @@ export default function HomePage() {
               <section aria-labelledby="home-suggestions-title">
                 <div className="flex items-center justify-between gap-3">
                   <h2 id="home-suggestions-title" className="text-xl font-extrabold">{t("home.suggestionsTitle")}</h2>
-                  <Link href="/discover" className="text-sm font-extrabold text-feed-blue hover:underline">{t("home.availableViewAll")}</Link>
+                  <Link href="/discover" className="text-sm font-extrabold text-gray-700 dark:text-gray-200 hover:underline">{t("home.availableViewAll")}</Link>
                 </div>
                 {profilesError ? <span className="hidden" /> : profiles === null ? (
                   <p role="status" className="mt-4 text-sm text-gray-500">{t("home.availableLoading")}</p>
@@ -552,7 +559,7 @@ export default function HomePage() {
         <section aria-labelledby="home-mobile-suggestions" className="mt-12 lg:hidden">
           <div className="flex items-center justify-between gap-3">
             <h2 id="home-mobile-suggestions" className="text-2xl font-extrabold">{t("home.suggestionsTitle")}</h2>
-            <Link href="/discover" className="text-sm font-extrabold text-feed-blue hover:underline">{t("home.availableViewAll")}</Link>
+            <Link href="/discover" className="text-sm font-extrabold text-gray-700 dark:text-gray-200 hover:underline">{t("home.availableViewAll")}</Link>
           </div>
           {profilesError ? <span className="hidden" /> : profiles === null ? (
             <p role="status" className="mt-4 text-gray-500">{t("home.availableLoading")}</p>

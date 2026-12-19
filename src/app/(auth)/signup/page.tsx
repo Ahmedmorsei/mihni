@@ -126,7 +126,7 @@ export default function SignupPage() {
 
   return (
     <div className="flex items-center justify-center px-4 py-16 min-h-[80vh]">
-      <div className="w-full max-w-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-black/30 p-8">
+      <div className="w-full max-w-sm bg-[#FFFEFA] dark:bg-gray-900 border border-border-light dark:border-gray-800 rounded-[2rem] shadow-xl shadow-[#E9E2D6]/60 dark:shadow-black/30 p-8 ring-4 ring-pastel-lavender/50">
         <h1 className="text-2xl font-bold mb-1">أنشئ حسابك</h1>
         <p className="text-sm text-gray-500 mb-6">
           انضم إلى مِهني وابدأ ببناء ملفك المهني.
@@ -181,7 +181,7 @@ export default function SignupPage() {
               </label>
               <input
                 type="email"
-                placeholder="you@example.com"
+                placeholder="you@example.com" dir="ltr"
                 autoComplete="email"
                 aria-invalid={errors.email ? "true" : "false"}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-white dark:bg-gray-900 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition"
@@ -219,7 +219,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg px-3 py-2.5 text-sm font-medium transition shadow-sm shadow-primary/30"
+              className="flex items-center justify-center gap-2 bg-pastel-blue hover:bg-ref-sky text-true-black ring-1 ring-feed-blue/40 disabled:opacity-60 disabled:cursor-not-allowed rounded-full px-3 py-2.5 text-sm font-extrabold transition"
             >
               {loading ? (
                 <>

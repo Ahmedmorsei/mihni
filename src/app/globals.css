@@ -21,7 +21,7 @@ html {
 }
 
 *:focus-visible {
-  outline: 2px solid #4263ff;
+  outline: 3px solid #5568b8;
   outline-offset: 2px;
 }
 
@@ -33,4 +33,11 @@ html {
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Readable placeholders on cream/white (WCAG AA for small text). */
+::placeholder { color: #5b6472; opacity: 1; }
+.dark ::placeholder { color: #b8bec9; }
+@media (prefers-reduced-motion: reduce) {
+  .hover\:-translate-y-0\.5:hover { transform: none !important; }
 }
