@@ -1,4 +1,23 @@
-@tailwind base;
+/* Astryx (Meta design system) prebuilt styles + neutral theme. Layer
+   order is declared in layers.css (imported first in layout.tsx).
+   Tailwind v3 preflight goes into the tw-preflight layer so Astryx
+   theme rules win over it; components/utilities stay unlayered so
+   existing Mihni classes keep their current precedence. */
+@import "@astryxdesign/theme-neutral/fonts.css";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
+
+:where(html:not([data-theme])) {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+
+@layer tw-preflight {
+  @tailwind base;
+}
 @tailwind components;
 @tailwind utilities;
 
@@ -67,14 +86,19 @@
 body {
   /* Gradient backdrop the white app frame floats on. Direction is
      physical (blue to lavender) in both RTL and LTR. */
-  background: linear-gradient(115deg, #dde6f5 0%, #e7e3f2 55%, #ede4ed 100%);
+  /* Prototype backdrop: blue-to-lavender wash with two soft radial
+     glows; the white app frame floats above it. */
+  background:
+    radial-gradient(45% 45% at 12% 16%, rgba(214, 229, 252, 0.72), transparent 70%),
+    radial-gradient(46% 46% at 88% 82%, rgba(248, 222, 232, 0.56), transparent 70%),
+    linear-gradient(135deg, #dce2ec, #eef1f7 50%, #e1e6f0);
   background-attachment: fixed;
   color: rgb(var(--ink));
   font-family:
-    var(--font-cairo), var(--font-noto-arabic), "Cairo", "Noto Sans Arabic",
-    Arial, sans-serif;
-  font-size: 14.5px;
-  line-height: 1.75;
+    var(--font-plex-arabic), var(--font-jakarta), "IBM Plex Sans Arabic",
+    "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 .dark body {

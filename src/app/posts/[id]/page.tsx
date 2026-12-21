@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -39,7 +39,8 @@ type LoadState =
   | { status: "missing" }
   | { status: "ready"; post: PostDetail };
 
-export default function PostPage({ params }: { params: { id: string } }) {
+export default function PostPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const { t, locale } = useLanguage();
   const router = useRouter();
   const [state, setState] = useState<LoadState>({ status: "loading" });

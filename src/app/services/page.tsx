@@ -18,9 +18,9 @@ type Owner = { id: string; full_name: string | null; username: string; avatar_ur
 export default async function ServicesPage({
   searchParams,
 }: {
-  searchParams: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const params = parseListingParams(searchParams);
+  const params = parseListingParams(await searchParams);
   const hasFilters = Boolean(params.q || params.category || params.location);
 
   let query = supabase

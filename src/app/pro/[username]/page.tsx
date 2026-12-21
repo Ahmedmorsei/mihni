@@ -57,16 +57,52 @@ const supabase = createSupabaseServerClient();
 
 type PublicSkill = { id: string; name: string; slug: string; category: string };
 
+type PublishedSeries = {
+  id: string;
+  title: string;
+  description: string | null;
+  cover_url: string | null;
+  category: string | null;
+  created_at: string;
+};
+
+type PortfolioProject = {
+  id: string;
+  title: string;
+  description: string | null;
+  url: string | null;
+  image_url: string | null;
+  created_at: string;
+};
+
+// Restrained tone rotation for series/portfolio cards; tones never
+// encode trust, quality, or ranking.
+const cardTones = [
+  "bg-brand-soft",
+  "bg-lavender-soft",
+  "bg-info-soft",
+  "bg-sand-soft",
+] as const;
+
+function httpsUrl(value: string | null | undefined): string | null {
+  return typeof value === "string" && value.startsWith("https://")
+    ? value
+    : null;
+}
+
 export default async function PublicProfessionalProfile({
   params,
 }: {
-  params: { username: string };
+  params: Promise<{ username: string }>;
 }) {
-  const { username } = params;
+  const { username } = await params;
+  // cover_url is part of the profile row (migration
+  // 20261219210000_profile_cover_follow_lists.sql); environments that
+  // have not applied it yet must not serve this page version.
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select(
-      "id,full_name,username,avatar_url,headline,bio,location,account_type,availability_status",
+      "id,full_name,username,avatar_url,cover_url,headline,bio,location,account_type,availability_status",
     )
     .eq("username", username)
     .maybeSingle();
@@ -74,75 +110,94 @@ export default async function PublicProfessionalProfile({
   if (profileError) throw profileError;
   if (!profile) notFound();
 
-  // Cover lives in its own query: before the cover migration lands on
-  // an environment the column does not exist, and that must degrade
-  // to the calm brand-soft header instead of breaking the profile.
-  let coverUrl: string | null = null;
-  const { data: coverRow } = await supabase
-    .from("profiles")
-    .select("cover_url")
-    .eq("id", profile.id)
-    .maybeSingle();
-  if (
-    coverRow &&
-    typeof coverRow.cover_url === "string" &&
-    coverRow.cover_url.startsWith("https://")
-  ) {
-    coverUrl = coverRow.cover_url;
-  }
+  const coverUrl = httpsUrl(profile.cover_url);
 
-  const { data: assignments, error: skillsError } = await supabase
-    .from("profile_skills")
-    .select("skill_id")
-    .eq("profile_id", profile.id);
-  if (skillsError) throw skillsError;
-
-  const skillIds = (assignments ?? []).map(({ skill_id }) => skill_id);
-  let skills: PublicSkill[] = [];
-  if (skillIds.length) {
-    const { data, error } = await supabase
-      .from("skills")
-      .select("id,name,slug,category")
-      .in("id", skillIds)
-      .order("name");
-    if (error) throw error;
-    skills = (data ?? []) as PublicSkill[];
-  }
-
-  // Query failures are logged and shown explicitly; silently hiding a
+  // Independent server queries run in parallel. Query failures are
+  // logged and shown explicitly per section; silently hiding a
   // section made real outages indistinguishable from empty content.
+  // The one deliberate exception is projects: until migration
+  // 20261221210000_learning_space_portfolio.sql is applied on an
+  // environment the table does not exist, and that must hide the
+  // portfolio section instead of breaking the profile.
+  const [
+    assignmentsResult,
+    postsResult,
+    postCountResult,
+    servicesResult,
+    reviewsResult,
+    reviewRatingsResult,
+    seriesResult,
+    projectsResult,
+  ] = await Promise.all([
+    supabase
+      .from("profile_skills")
+      .select("skill_id")
+      .eq("profile_id", profile.id),
+    supabase
+      .from("posts")
+      .select("id,author_id,body,created_at")
+      .eq("author_id", profile.id)
+      .order("created_at", { ascending: false })
+      .limit(24),
+    supabase
+      .from("posts")
+      .select("id", { count: "exact", head: true })
+      .eq("author_id", profile.id),
+    supabase
+      .from("services")
+      .select(
+        "id,provider_id,title,description,category,price_note,status,created_at",
+      )
+      .eq("provider_id", profile.id)
+      .eq("status", "open")
+      .order("created_at", { ascending: false })
+      .limit(10),
+    supabase
+      .from("reviews")
+      .select("id,reviewer_id,reviewee_id,rating,body,created_at")
+      .eq("reviewee_id", profile.id)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    // Rating column only, no limit: the displayed average/count are
+    // over ALL visible reviews, never the latest-20 window dressed
+    // up as the total. If this query fails we fall back to an
+    // explicitly labelled latest-N average below.
+    supabase.from("reviews").select("rating").eq("reviewee_id", profile.id),
+    supabase
+      .from("content_series")
+      .select("id,title,description,cover_url,category,created_at")
+      .eq("author_id", profile.id)
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .limit(12),
+    supabase
+      .from("projects")
+      .select("id,title,description,url,image_url,created_at")
+      .eq("owner_id", profile.id)
+      .eq("is_published", true)
+      .order("created_at", { ascending: false })
+      .limit(12),
+  ]);
+
+  const { data: assignments, error: skillsError } = assignmentsResult;
+  if (skillsError) throw skillsError;
+  const skillIds = (assignments ?? []).map(({ skill_id }) => skill_id);
+
+  const { data: postRows, error: postsError } = postsResult;
   let posts: PostRow[] = [];
-  const { data: postRows, error: postsError } = await supabase
-    .from("posts")
-    .select("id,author_id,body,created_at")
-    .eq("author_id", profile.id)
-    .order("created_at", { ascending: false })
-    .limit(24);
   if (postsError)
     console.error("profile posts query failed", postsError.code ?? "unknown");
   else posts = (postRows ?? []) as PostRow[];
 
-  const { count: postCount, error: postCountError } = await supabase
-    .from("posts")
-    .select("id", { count: "exact", head: true })
-    .eq("author_id", profile.id);
+  const { count: postCount, error: postCountError } = postCountResult;
   if (postCountError)
     console.error(
       "profile post count query failed",
       postCountError.code ?? "unknown",
     );
 
-  // Services/reviews follow the same explicit-error rule as posts.
+  const { data: serviceRows, error: servicesError } = servicesResult;
   let services: ServiceRow[] = [];
-  const { data: serviceRows, error: servicesError } = await supabase
-    .from("services")
-    .select(
-      "id,provider_id,title,description,category,price_note,status,created_at",
-    )
-    .eq("provider_id", profile.id)
-    .eq("status", "open")
-    .order("created_at", { ascending: false })
-    .limit(10);
   if (servicesError)
     console.error(
       "profile services query failed",
@@ -150,14 +205,8 @@ export default async function PublicProfessionalProfile({
     );
   else services = (serviceRows ?? []) as ServiceRow[];
 
+  const { data: reviewRows, error: reviewsError } = reviewsResult;
   let reviews: ReviewRow[] = [];
-  const reviewerNames = new Map<string, string>();
-  const { data: reviewRows, error: reviewsError } = await supabase
-    .from("reviews")
-    .select("id,reviewer_id,reviewee_id,rating,body,created_at")
-    .eq("reviewee_id", profile.id)
-    .order("created_at", { ascending: false })
-    .limit(20);
   if (reviewsError) {
     console.error(
       "profile reviews query failed",
@@ -165,23 +214,103 @@ export default async function PublicProfessionalProfile({
     );
   } else {
     reviews = (reviewRows ?? []) as ReviewRow[];
-    if (reviews.length) {
-      const { data: reviewers } = await supabase
-        .from("profiles")
-        .select("id,full_name,username")
-        .in(
-          "id",
-          Array.from(new Set(reviews.map((review) => review.reviewer_id))),
-        );
-      for (const reviewer of reviewers ?? []) {
-        reviewerNames.set(
-          reviewer.id,
-          reviewer.full_name || reviewer.username || "مهني",
-        );
-      }
+  }
+
+  const { data: ratingRows, error: ratingsError } = reviewRatingsResult;
+  if (ratingsError)
+    console.error(
+      "profile review ratings query failed",
+      ratingsError.code ?? "unknown",
+    );
+  const allRatings = ratingsError
+    ? null
+    : ((ratingRows ?? []) as { rating: number }[]);
+  // Full average when the ratings query succeeded; otherwise the
+  // latest-window average, labelled as such in the render below.
+  const ratingAverage = averageRating(allRatings ?? reviews);
+  const ratingTotal = allRatings ? allRatings.length : null;
+
+  const { data: seriesRows, error: seriesError } = seriesResult;
+  let publishedSeries: PublishedSeries[] = [];
+  if (seriesError)
+    console.error(
+      "profile series query failed",
+      seriesError.code ?? "unknown",
+    );
+  else publishedSeries = (seriesRows ?? []) as PublishedSeries[];
+
+  const { data: projectRows, error: projectsError } = projectsResult;
+  let projects: PortfolioProject[] = [];
+  if (projectsError) {
+    // Expected until the portfolio migration lands: hide the
+    // section, keep the profile. Code only, no row data logged.
+    console.error(
+      "profile projects query failed",
+      projectsError.code ?? "unknown",
+    );
+  } else {
+    projects = (projectRows ?? []) as PortfolioProject[];
+  }
+
+  // Dependent lookups (need ids from above) also run in parallel:
+  // skill rows, reviewer names, and real published-lesson counts
+  // per series (counted from lesson rows, never a stored counter).
+  const reviewerIds = Array.from(
+    new Set(reviews.map((review) => review.reviewer_id)),
+  );
+  const [skillsResult, reviewersResult, lessonCountsResult] =
+    await Promise.all([
+      skillIds.length
+        ? supabase
+            .from("skills")
+            .select("id,name,slug,category")
+            .in("id", skillIds)
+            .order("name")
+        : Promise.resolve({ data: [], error: null }),
+      reviewerIds.length
+        ? supabase
+            .from("profiles")
+            .select("id,full_name,username")
+            .in("id", reviewerIds)
+        : Promise.resolve({ data: [], error: null }),
+      publishedSeries.length
+        ? supabase
+            .from("lessons")
+            .select("series_id")
+            .eq("status", "published")
+            .in(
+              "series_id",
+              publishedSeries.map((series) => series.id),
+            )
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+
+  if (skillsResult.error) throw skillsResult.error;
+  const skills = (skillsResult.data ?? []) as PublicSkill[];
+
+  const reviewerNames = new Map<string, string>();
+  for (const reviewer of reviewersResult.data ?? []) {
+    const name = reviewer.full_name || reviewer.username;
+    if (name) reviewerNames.set(reviewer.id, name);
+  }
+
+  // On a count failure the chip is omitted rather than showing a
+  // fabricated zero.
+  const lessonCounts = new Map<string, number>();
+  if (lessonCountsResult.error) {
+    console.error(
+      "profile series lesson count query failed",
+      lessonCountsResult.error.code ?? "unknown",
+    );
+  } else {
+    for (const lesson of lessonCountsResult.data ?? []) {
+      lessonCounts.set(
+        lesson.series_id,
+        (lessonCounts.get(lesson.series_id) ?? 0) + 1,
+      );
     }
   }
-  const ratingAverage = averageRating(reviews);
+  const lessonCountsAvailable = !lessonCountsResult.error;
 
   // Only verified availability values render an indicator; missing or
   // unknown values hide it instead of defaulting to "unavailable".
@@ -314,6 +443,148 @@ export default async function PublicProfessionalProfile({
               </section>
             )}
 
+            {(seriesError || publishedSeries.length > 0) && (
+              <section className="rounded-[18px] border border-line bg-surface p-5 shadow-card sm:p-6">
+                <h2 className="text-[17px] font-extrabold text-ink">
+                  <LocalizedText k="learn.title" />
+                </h2>
+                {seriesError ? (
+                  <p
+                    role="alert"
+                    className="mt-3 text-sm font-medium text-coral-text"
+                  >
+                    <LocalizedText k="learn.loadError" />
+                  </p>
+                ) : (
+                  <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {publishedSeries.map((series, index) => {
+                      const cover = httpsUrl(series.cover_url);
+                      return (
+                        <li key={series.id}>
+                          <Link
+                            href={`/learn/${series.id}`}
+                            className={`block h-full rounded-[14px] p-4 transition hover:ring-2 hover:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${cardTones[index % cardTones.length]}`}
+                          >
+                            {cover && (
+                              // eslint-disable-next-line @next/next/no-img-element -- author-supplied https cover; next/image has no remote patterns configured
+                              <img
+                                src={cover}
+                                alt=""
+                                loading="lazy"
+                                referrerPolicy="no-referrer"
+                                className="mb-3 aspect-video w-full rounded-[10px] object-cover"
+                              />
+                            )}
+                            <span
+                              dir="auto"
+                              className="block font-bold leading-7 text-ink"
+                            >
+                              {series.title}
+                            </span>
+                            {series.description && (
+                              <span
+                                dir="auto"
+                                className="mt-1 line-clamp-3 block text-[13px] leading-7 text-ink-2"
+                              >
+                                {series.description}
+                              </span>
+                            )}
+                            <span className="mt-3 flex flex-wrap gap-1.5">
+                              {series.category && (
+                                <span
+                                  dir="auto"
+                                  className="mihni-chip mihni-chip-lavender"
+                                >
+                                  {series.category}
+                                </span>
+                              )}
+                              {lessonCountsAvailable && (
+                                <span className="mihni-chip mihni-chip-jade">
+                                  {lessonCounts.get(series.id) ?? 0}{" "}
+                                  <LocalizedText k="learn.lessonsCount" />
+                                </span>
+                              )}
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+            )}
+
+            {projects.length > 0 && (
+              <section className="rounded-[18px] border border-line bg-surface p-5 shadow-card sm:p-6">
+                {/* No messages key exists for portfolio yet and this
+                    page must not add one, so the heading carries both
+                    languages until a key lands. */}
+                <h2 className="text-[17px] font-extrabold text-ink">
+                  <span lang="ar">أعمال وبورتفوليو</span>
+                  <span aria-hidden="true"> · </span>
+                  <span lang="en">Work &amp; portfolio</span>
+                </h2>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {projects.map((project, index) => {
+                    const image = httpsUrl(project.image_url);
+                    const href = httpsUrl(project.url);
+                    const card = (
+                      <>
+                        {image && (
+                          // eslint-disable-next-line @next/next/no-img-element -- owner-supplied https image; next/image has no remote patterns configured
+                          <img
+                            src={image}
+                            alt=""
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            className="mb-3 aspect-video w-full rounded-[10px] object-cover"
+                          />
+                        )}
+                        <span
+                          dir="auto"
+                          className="block font-bold leading-7 text-ink"
+                        >
+                          {project.title}
+                        </span>
+                        {project.description && (
+                          <span
+                            dir="auto"
+                            className="mt-1 line-clamp-3 block text-[13px] leading-7 text-ink-2"
+                          >
+                            {project.description}
+                          </span>
+                        )}
+                        {href && (
+                          <span className="mihni-chip mihni-chip-blue mt-3">
+                            <span lang="ar">رابط العمل</span>
+                            <span aria-hidden="true"> · </span>
+                            <span lang="en">View work</span>
+                          </span>
+                        )}
+                      </>
+                    );
+                    const classes = `block h-full rounded-[14px] p-4 ${cardTones[(index + 1) % cardTones.length]}`;
+                    return (
+                      <li key={project.id}>
+                        {href ? (
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer nofollow"
+                            className={`${classes} transition hover:ring-2 hover:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand`}
+                          >
+                            {card}
+                          </a>
+                        ) : (
+                          <div className={classes}>{card}</div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+
             {
               <section
                 id="profile-posts"
@@ -356,6 +627,14 @@ export default async function PublicProfessionalProfile({
                       >
                         {post.body}
                       </p>
+                      {/* Media stays a per-post client loader on
+                          purpose: PostMediaCarousel accepts batched
+                          items, but fetching them here with the
+                          anonymous server client would bypass the
+                          signed-in viewer's block check for media
+                          rows and signed URLs. Batching needs a
+                          client batch loader in PostMediaCarousel
+                          (outside this page's scope). */}
                       <PostMediaForPost postId={post.id} />
                       <PostSocialBar
                         postId={post.id}
@@ -366,6 +645,11 @@ export default async function PublicProfessionalProfile({
                           dateTime={post.created_at}
                           className="text-xs text-ink-2"
                         >
+                          {/* Locale lives in client storage, so a
+                              server page cannot follow it yet;
+                              Arabic is the default locale. A
+                              LocalizedDate client component (or a
+                              locale cookie) is the follow-up. */}
                           {formatDate("ar", post.created_at)}
                         </time>
                         <span className="flex items-center gap-3">
@@ -407,7 +691,8 @@ export default async function PublicProfessionalProfile({
                         </span>
                         <span className="mt-2 flex flex-wrap gap-1.5">
                           <span className="mihni-chip mihni-chip-blue">
-                            {categoryLabels[service.category]}
+                            {categoryLabels[service.category]} ·{" "}
+                            {service.category}
                           </span>
                           {service.price_note && (
                             <span className="mihni-chip mihni-chip-sand">
@@ -436,9 +721,34 @@ export default async function PublicProfessionalProfile({
               ) : reviews.length ? (
                 <>
                   <p className="mt-2 text-sm text-ink-2">
-                    <LocalizedText k="profileSocial.averageRating" />{" "}
-                    {ratingAverage?.toFixed(1)} · {reviews.length}{" "}
-                    <LocalizedText k="profileSocial.ofReviews" />
+                    {ratingTotal !== null ? (
+                      <>
+                        <LocalizedText k="profileSocial.averageRating" />{" "}
+                        {ratingAverage?.toFixed(1)} · {ratingTotal}{" "}
+                        <LocalizedText k="profileSocial.ofReviews" />
+                        {ratingTotal > reviews.length && (
+                          <>
+                            {" "}
+                            · <span lang="ar">تُعرض أحدث {reviews.length}</span>
+                            <span aria-hidden="true"> · </span>
+                            <span lang="en">
+                              showing latest {reviews.length}
+                            </span>
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <span lang="ar">
+                          متوسط أحدث {reviews.length} تقييم
+                        </span>
+                        <span aria-hidden="true"> · </span>
+                        <span lang="en">
+                          Average of latest {reviews.length} reviews
+                        </span>{" "}
+                        {ratingAverage?.toFixed(1)}
+                      </>
+                    )}
                   </p>
                   <ul className="mt-4 space-y-3">
                     {reviews.map((review) => (
@@ -448,10 +758,12 @@ export default async function PublicProfessionalProfile({
                       >
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-bold">
-                            {reviewerNames.get(review.reviewer_id) ?? "مهني"}
+                            {reviewerNames.get(review.reviewer_id) ?? (
+                              <LocalizedText k="profileSocial.professional" />
+                            )}
                           </span>
                           <span
-                            aria-label={`${review.rating} من 5`}
+                            aria-label={`${review.rating} من 5 · ${review.rating} of 5`}
                             className="text-sand-text"
                           >
                             {"★".repeat(review.rating)}
@@ -508,7 +820,9 @@ export default async function PublicProfessionalProfile({
                       return (
                         <div key={category}>
                           <h3 className="text-sm font-semibold text-ink-2">
-                            {meta.label}
+                            {meta.label === category
+                              ? category
+                              : `${meta.label} · ${category}`}
                           </h3>
                           <ul className="mt-2 flex flex-wrap gap-2">
                             {group.map((skill) => (

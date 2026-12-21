@@ -48,6 +48,14 @@ vi.mock("@/lib/supabaseClient", () => ({
   },
 }));
 
+vi.mock("@/lib/auth/AuthContext", () => ({
+  useAuth: () => ({
+    user: { id: "me" },
+    profile: { id: "me", full_name: "Me Myself", username: "me", avatar_url: null, headline: null },
+    refreshProfile: async () => {},
+  }),
+}));
+
 import StoriesBar from "./StoriesBar";
 
 const inHours = (hours: number) => new Date(Date.now() + hours * 3600_000).toISOString();

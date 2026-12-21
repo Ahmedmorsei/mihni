@@ -262,3 +262,134 @@ describe("lesson ordering", () => {
     expect(nextSortOrder([lesson({ sort_order: 3 }), lesson({ sort_order: 7 })])).toBe(8);
   });
 });
+
+import {
+  seriesTone,
+  SERIES_TONES,
+  displayLessonCount,
+  progressActivityAt,
+  startedSeriesPercent,
+  continueLearningEntries,
+  seriesCategories,
+  normalizeSearchText,
+  filterSeries,
+  type SeriesRow,
+} from "./learning";
+
+const seriesRow = (over: Partial<SeriesRow>): SeriesRow => ({
+  id: "s1",
+  author_id: "owner",
+  title: "أساسيات النجارة",
+  description: "دروس عملية",
+  cover_url: null,
+  category: "حرف",
+  status: "published",
+  lessons_count: 0,
+  created_at: "2026-12-19T00:00:00Z",
+  updated_at: "2026-12-19T00:00:00Z",
+  ...over,
+});
+
+describe("continue learning rail (real progress only)", () => {
+  const s1 = seriesRow({ id: "s1" });
+  const s2 = seriesRow({ id: "s2", title: "برمجة" });
+  const draft = seriesRow({ id: "s3", status: "draft" });
+  const lessons = [
+    lesson({ id: "a1", series_id: "s1", sort_order: 1 }),
+    lesson({ id: "a2", series_id: "s1", sort_order: 2 }),
+    lesson({ id: "b1", series_id: "s2", sort_order: 1 }),
+    lesson({ id: "c1", series_id: "s3", sort_order: 1 }),
+    lesson({ id: "a3", series_id: "s1", sort_order: 3, status: "draft" }),
+  ];
+
+  it("is empty with no progress (no fabricated entries)", () => {
+    expect(continueLearningEntries([s1, s2], lessons, [])).toEqual([]);
+  });
+
+  it("builds percent/next lesson and sorts by latest activity", () => {
+    const entries = continueLearningEntries(
+      [s1, s2, draft],
+      lessons,
+      [
+        progress({ lesson_id: "a1", status: "completed", completed_at: "2026-12-20T10:00:00Z" }),
+        progress({ lesson_id: "b1", status: "started", started_at: "2026-12-21T09:00:00Z" }),
+        // Progress on a draft series / draft lesson never surfaces.
+        progress({ lesson_id: "c1", status: "completed", completed_at: "2026-12-21T12:00:00Z" }),
+        progress({ lesson_id: "a3", status: "completed", completed_at: "2026-12-21T13:00:00Z" }),
+      ]
+    );
+    expect(entries.map((e) => e.series.id)).toEqual(["s2", "s1"]);
+    expect(entries[1].percent).toBe(50);
+    expect(entries[1].completedCount).toBe(1);
+    expect(entries[1].totalLessons).toBe(2);
+    expect(entries[1].next?.id).toBe("a2");
+    expect(entries[0].percent).toBe(0);
+    expect(entries[0].next?.id).toBe("b1");
+  });
+
+  it("fully completed series has no next lesson", () => {
+    const entries = continueLearningEntries([s1], lessons, [
+      progress({ lesson_id: "a1", status: "completed" }),
+      progress({ lesson_id: "a2", status: "completed" }),
+    ]);
+    expect(entries[0].percent).toBe(100);
+    expect(entries[0].next).toBeNull();
+  });
+
+  it("progressActivityAt takes the latest real timestamp", () => {
+    expect(
+      progressActivityAt({ started_at: "2026-12-20T00:00:00Z", completed_at: "2026-12-21T00:00:00Z" })
+    ).toBe(Date.parse("2026-12-21T00:00:00Z"));
+    expect(progressActivityAt({ started_at: "not-a-date", completed_at: null })).toBe(0);
+  });
+
+  it("startedSeriesPercent is null until the learner actually starts", () => {
+    const s1Lessons = lessons.filter((l) => l.series_id === "s1");
+    expect(startedSeriesPercent(s1Lessons, [])).toBeNull();
+    expect(
+      startedSeriesPercent(s1Lessons, [progress({ lesson_id: "a3", status: "completed" })])
+    ).toBeNull();
+    expect(
+      startedSeriesPercent(s1Lessons, [progress({ lesson_id: "a1", status: "completed" })])
+    ).toBe(50);
+  });
+});
+
+describe("catalogue tones, counts, search and category filter", () => {
+  it("seriesTone rotates the five prototype hues", () => {
+    expect([0, 1, 2, 3, 4, 5].map(seriesTone)).toEqual([...SERIES_TONES, "info"]);
+    expect(seriesTone(-1)).toBe("sand");
+  });
+
+  it("displayLessonCount prefers stored lessons_count, else the real count", () => {
+    expect(displayLessonCount({ lessons_count: 7 }, 3)).toBe(7);
+    expect(displayLessonCount({ lessons_count: 0 }, 3)).toBe(3);
+    expect(displayLessonCount({ lessons_count: 0 }, 0)).toBe(0);
+  });
+
+  it("seriesCategories derives distinct real categories only", () => {
+    expect(
+      seriesCategories([
+        { category: "حرف" },
+        { category: " برمجة " },
+        { category: "حرف" },
+        { category: "" },
+        { category: "   " },
+      ])
+    ).toEqual(["برمجة", "حرف"].sort((a, b) => a.localeCompare(b)));
+  });
+
+  it("filterSeries matches query words and exact category", () => {
+    const rows = [
+      seriesRow({ id: "1", title: "أساسيات النِّجارة", category: "حرف" }),
+      seriesRow({ id: "2", title: "React Basics", description: "Frontend", category: "برمجة" }),
+      seriesRow({ id: "3", title: "طبخ شرقي", category: "طبخ" }),
+    ];
+    expect(filterSeries(rows, {}).map((r) => r.id)).toEqual(["1", "2", "3"]);
+    expect(filterSeries(rows, { query: "النجارة" }).map((r) => r.id)).toEqual(["1"]);
+    expect(filterSeries(rows, { query: "react frontend" }).map((r) => r.id)).toEqual(["2"]);
+    expect(filterSeries(rows, { category: "حرف" }).map((r) => r.id)).toEqual(["1"]);
+    expect(filterSeries(rows, { query: "react", category: "حرف" })).toEqual([]);
+    expect(normalizeSearchText("الإتقان")).toBe("الاتقان");
+  });
+});

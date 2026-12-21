@@ -1,21 +1,24 @@
+import "./layers.css";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import Providers from "@/components/Providers";
 import type { Metadata } from "next";
-import { Cairo, Noto_Sans_Arabic } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google";
 
-const notoSansArabic = Noto_Sans_Arabic({
+// Prototype type system: IBM Plex Sans Arabic for Arabic, Plus Jakarta
+// Sans for Latin, both geometric with heavy display weights.
+const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-noto-arabic",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex-arabic",
   display: "swap",
 });
 
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-cairo",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -97,7 +100,7 @@ export default function RootLayout({
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`${cairo.variable} ${notoSansArabic.variable}`}
+      className={`${plexArabic.variable} ${jakarta.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
@@ -110,14 +113,18 @@ export default function RootLayout({
           >
             Skip to main content
           </a>
-          {/* Floating white app frame on the gradient backdrop. */}
-          <div className="mx-2 my-2 min-h-[calc(100vh-1rem)] rounded-[18px] bg-surface shadow-panel ring-1 ring-line sm:mx-3 sm:my-3 sm:min-h-[calc(100vh-1.5rem)] lg:mx-6 lg:my-6 lg:min-h-[calc(100vh-3rem)]">
+          {/* Floating white app frame (prototype: max 1460px, radius 20,
+              12px/16px inset) on the gradient backdrop. The frame
+              disappears on small screens, exactly like the prototype. */}
+          <div className="min-[861px]:px-4 min-[861px]:py-3">
+          <div className="mx-auto min-h-screen w-full bg-surface min-[861px]:min-h-[calc(100vh-1.5rem)] min-[861px]:max-w-[1460px] min-[861px]:rounded-[20px] min-[861px]:shadow-[0_28px_72px_rgba(24,32,48,0.12),0_4px_16px_rgba(24,32,48,0.04)] min-[861px]:ring-1 min-[861px]:ring-white/85">
             <Navbar>
               <main id="main-content" className="min-h-[70vh]">
                 {children}
               </main>
               <SiteFooter />
             </Navbar>
+          </div>
           </div>
         </Providers>
       </body>

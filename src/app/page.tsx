@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { formatDate } from "@/lib/format";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { supabase } from "@/lib/supabaseClient";
 import { splitVisibleSkills } from "@/lib/discover";
 import { avatarInitial } from "@/lib/avatarInitial";
@@ -106,13 +107,19 @@ export default function HomePage() {
   const [profilesError, setProfilesError] = useState(false);
   const [postsError, setPostsError] = useState(false);
   const [jobsError, setJobsError] = useState(false);
-  const [ownProfile, setOwnProfile] = useState<OwnProfile | null | undefined>(
-    undefined,
-  );
-  const [signedIn, setSignedIn] = useState<boolean | undefined>(undefined);
-  const [feedTab, setFeedTab] = useState<"all" | "posts" | "opportunities">(
+  const { user, profile: ownProfile } = useAuth();
+  const signedIn = user === undefined ? undefined : Boolean(user);
+  const [feedTab, setFeedTab] = useState<"all" | "following" | "opportunities">(
     "all",
   );
+  const [hasMorePosts, setHasMorePosts] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const cursorRef = useRef<{ created_at: string; id: string } | null>(null);
+  const [resume, setResume] = useState<{
+    seriesId: string;
+    title: string;
+    percent: number;
+  } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -179,70 +186,178 @@ export default function HomePage() {
     };
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const { data, error } = await supabase
-          .from("posts")
-          .select("id,author_id,body,created_at")
-          .order("created_at", { ascending: false })
-          .limit(6);
-        if (error) throw error;
-        const rows = data ?? [];
-        if (!rows.length) {
-          if (!cancelled) setPosts([]);
-          return;
-        }
-        const authorIds = Array.from(new Set(rows.map((row) => row.author_id)));
-        const { data: authors, error: authorsError } = await supabase
-          .from("profiles")
-          .select("id,full_name,username,avatar_url")
-          .in("id", authorIds)
-          .not("username", "is", null);
-        if (authorsError) throw authorsError;
-        const byId = new Map((authors ?? []).map((a) => [a.id, a]));
-        const mapped = rows.flatMap((row) => {
-          const author = byId.get(row.author_id);
-          if (!author?.username) return [];
-          return [
-            {
-              id: row.id,
-              body: row.body,
-              created_at: row.created_at,
-              authorId: row.author_id,
-              authorName: author.full_name || author.username,
-              authorUsername: author.username,
-              authorAvatar: author.avatar_url,
-              media: [],
-            },
-          ];
-        });
-        // Media is additive: if post_media/signed URLs fail (e.g. before
-        // the alt_text migration lands on Test) posts still render.
-        const { byPost } = await fetchPostMedia(
-          supabase,
-          mapped.map((post) => post.id),
+  const loadPosts = useCallback(
+    async (tab: "all" | "following", append: boolean) => {
+      const PAGE = 12;
+      let query = supabase
+        .from("posts")
+        .select("id,author_id,body,created_at")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(PAGE + 1);
+      if (tab === "following") {
+        if (!user) return [] as LatestPost[];
+        const { data: follows, error: followsError } = await supabase
+          .from("follows")
+          .select("followee_id")
+          .eq("follower_id", user.id)
+          .limit(500);
+        if (followsError) throw followsError;
+        const ids = (follows ?? []).map((row) => row.followee_id);
+        if (!ids.length) return [] as LatestPost[];
+        query = query.in("author_id", ids);
+      }
+      const cursor = append ? cursorRef.current : null;
+      if (cursor) {
+        query = query.or(
+          `created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id})`,
         );
-        if (!cancelled) {
-          setPosts(
-            mapped.map((post) => ({
-              ...post,
-              media: byPost.get(post.id) ?? [],
-            })),
-          );
-        }
-      } catch {
+      }
+      const { data, error } = await query;
+      if (error) throw error;
+      const rows = data ?? [];
+      const pageRows = rows.slice(0, PAGE);
+      setHasMorePosts(rows.length > PAGE);
+      const last = pageRows[pageRows.length - 1];
+      cursorRef.current = last
+        ? { created_at: last.created_at, id: last.id }
+        : null;
+      if (!pageRows.length) return [] as LatestPost[];
+      const authorIds = Array.from(new Set(pageRows.map((row) => row.author_id)));
+      const { data: authors, error: authorsError } = await supabase
+        .from("profiles")
+        .select("id,full_name,username,avatar_url")
+        .in("id", authorIds)
+        .not("username", "is", null);
+      if (authorsError) throw authorsError;
+      const byId = new Map((authors ?? []).map((a) => [a.id, a]));
+      const mapped = pageRows.flatMap((row) => {
+        const author = byId.get(row.author_id);
+        if (!author?.username) return [];
+        return [
+          {
+            id: row.id,
+            body: row.body,
+            created_at: row.created_at,
+            authorId: row.author_id,
+            authorName: author.full_name || author.username,
+            authorUsername: author.username,
+            authorAvatar: author.avatar_url,
+            media: [] as PostMediaItem[],
+          },
+        ];
+      });
+      const { byPost } = await fetchPostMedia(
+        supabase,
+        mapped.map((post) => post.id),
+      );
+      return mapped.map((post) => ({
+        ...post,
+        media: byPost.get(post.id) ?? [],
+      }));
+    },
+    [user],
+  );
+
+  useEffect(() => {
+    if (feedTab === "opportunities") return;
+    if (feedTab === "following" && user === undefined) return;
+    let cancelled = false;
+    cursorRef.current = null;
+    setPosts(null);
+    setPostsError(false);
+    loadPosts(feedTab, false)
+      .then((mapped) => {
+        if (!cancelled) setPosts(mapped);
+      })
+      .catch(() => {
         if (!cancelled) {
           setPosts([]);
           setPostsError(true);
         }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [feedTab, loadPosts, user]);
+
+  const loadMorePosts = async () => {
+    if (loadingMore || feedTab === "opportunities") return;
+    setLoadingMore(true);
+    try {
+      const mapped = await loadPosts(feedTab, true);
+      setPosts((current) => {
+        const seen = new Set((current ?? []).map((post) => post.id));
+        return [...(current ?? []), ...mapped.filter((post) => !seen.has(post.id))];
+      });
+    } catch {
+      setPostsError(true);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  // Real continue-learning for the rail: my lesson_progress -> lessons
+  // -> published series, percent from real completed/total counts.
+  useEffect(() => {
+    if (!user) {
+      setResume(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data: progress } = await supabase
+          .from("lesson_progress")
+          .select("lesson_id,status,started_at,completed_at")
+          .eq("user_id", user.id)
+          .order("started_at", { ascending: false })
+          .limit(100);
+        if (!progress?.length) return;
+        const lessonIds = progress.map((row) => row.lesson_id);
+        const { data: lessons } = await supabase
+          .from("lessons")
+          .select("id,series_id")
+          .in("id", lessonIds)
+          .eq("status", "published");
+        if (!lessons?.length) return;
+        const seriesOf = new Map(lessons.map((l) => [l.id, l.series_id]));
+        const latestSeriesId = progress
+          .map((row) => seriesOf.get(row.lesson_id))
+          .find(Boolean);
+        if (!latestSeriesId) return;
+        const [{ data: series }, { data: allLessons }] = await Promise.all([
+          supabase
+            .from("content_series")
+            .select("id,title")
+            .eq("id", latestSeriesId)
+            .eq("status", "published")
+            .maybeSingle(),
+          supabase
+            .from("lessons")
+            .select("id")
+            .eq("series_id", latestSeriesId)
+            .eq("status", "published"),
+        ]);
+        if (!series || cancelled) return;
+        const total = allLessons?.length ?? 0;
+        const lessonIdSet = new Set((allLessons ?? []).map((l) => l.id));
+        const completed = progress.filter(
+          (row) => lessonIdSet.has(row.lesson_id) && row.status === "completed",
+        ).length;
+        setResume({
+          seriesId: series.id,
+          title: series.title,
+          percent: total ? Math.round((completed / total) * 100) : 0,
+        });
+      } catch {
+        // Rail falls back to the honest empty learning card.
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     let cancelled = false;
@@ -265,48 +380,6 @@ export default function HomePage() {
     })();
     return () => {
       cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      const { data: auth } = await supabase.auth.getUser();
-      if (cancelled) return;
-      setSignedIn(Boolean(auth.user));
-      if (!auth.user) {
-        setOwnProfile(null);
-        return;
-      }
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id,full_name,username,avatar_url,headline")
-        .eq("id", auth.user.id)
-        .maybeSingle();
-      if (!cancelled)
-        setOwnProfile(
-          error
-            ? {
-                id: auth.user.id,
-                full_name: null,
-                username: null,
-                avatar_url: null,
-                headline: null,
-              }
-            : ((data as OwnProfile | null) ?? {
-                id: auth.user.id,
-                full_name: null,
-                username: null,
-                avatar_url: null,
-                headline: null,
-              }),
-        );
-    };
-    load();
-    const { data: sub } = supabase.auth.onAuthStateChange(() => load());
-    return () => {
-      cancelled = true;
-      sub.subscription.unsubscribe();
     };
   }, []);
 
@@ -467,7 +540,7 @@ export default function HomePage() {
                 {(
                   [
                     ["all", t("home.feedTabAll")],
-                    ["posts", t("home.feedTabPosts")],
+                    ["following", t("profileSocial.following")],
                     ["opportunities", t("home.feedTabOpportunities")],
                   ] as const
                 ).map(([value, label]) => (
@@ -604,6 +677,18 @@ export default function HomePage() {
                   ))}
                 </ul>
               )}
+              {hasMorePosts && posts !== null && posts.length > 0 && (
+                <div className="mt-6 text-center">
+                  <button
+                    type="button"
+                    onClick={loadMorePosts}
+                    disabled={loadingMore}
+                    className="min-h-11 rounded-[10px] bg-surface px-6 text-sm font-extrabold text-ink ring-1 ring-line transition hover:bg-canvas disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  >
+                    {loadingMore ? t("home.feedLoading") : t("profileSocial.loadMore")}
+                  </button>
+                </div>
+              )}
             </div>
 
             {(jobs === null ||
@@ -612,7 +697,7 @@ export default function HomePage() {
               feedTab === "opportunities") && (
               <section
                 aria-labelledby="home-jobs-title"
-                className={`mt-10 ${jobs && jobs.length > 0 ? "" : "hidden lg:block"} ${feedTab === "posts" ? "hidden" : ""}`}
+                className={`mt-10 ${jobs && jobs.length > 0 ? "" : "hidden lg:block"} ${feedTab === "following" ? "hidden" : ""}`}
               >
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
@@ -718,7 +803,7 @@ export default function HomePage() {
 
           {/* End rail: learning entry, real suggestions, category tiles. */}
           <aside className="hidden xl:block">
-            <div className="sticky top-[calc(68px+1.5rem)] max-h-[calc(100vh-68px-3rem)] space-y-7 overflow-y-auto pe-1 pb-2">
+            <div className="sticky top-[calc(64px+1.5rem)] max-h-[calc(100vh-64px-3rem)] space-y-7 overflow-y-auto pe-1 pb-2">
               <section
                 aria-labelledby="home-learning-title"
                 className="rounded-[18px] bg-brand-soft p-5"
@@ -730,13 +815,31 @@ export default function HomePage() {
                   id="home-learning-title"
                   className="mt-3 text-[17px] font-extrabold leading-7 text-ink"
                 >
-                  {t("home.learningEmptyTitle")}
+                  {resume ? resume.title : t("home.learningEmptyTitle")}
                 </h2>
-                <p className="mt-1.5 text-[13px] leading-7 text-ink-2">
-                  {t("home.learningEmptyText")}
-                </p>
+                {resume ? (
+                  <>
+                    <div
+                      className="mihni-progress mt-3"
+                      role="progressbar"
+                      aria-valuenow={resume.percent}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={t("home.learningTitle")}
+                    >
+                      <span style={{ width: `${resume.percent}%` }} />
+                    </div>
+                    <p className="mt-2 text-[13px] font-bold text-brand">
+                      {new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en").format(resume.percent)}%
+                    </p>
+                  </>
+                ) : (
+                  <p className="mt-1.5 text-[13px] leading-7 text-ink-2">
+                    {t("home.learningEmptyText")}
+                  </p>
+                )}
                 <Link
-                  href="/learn"
+                  href={resume ? `/learn/${resume.seriesId}` : "/learn"}
                   className="mt-4 inline-flex min-h-11 items-center rounded-[10px] bg-ink px-5 text-sm font-extrabold text-on-ink transition hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   {t("home.learningCta")}

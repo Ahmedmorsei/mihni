@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { BellIcon } from "./icons";
 
 // Icon bell with a real unread badge. Rendered only for signed-in users by
@@ -11,23 +12,24 @@ import { BellIcon } from "./icons";
 // disappearing and shifting the top bar layout.
 export default function NotificationBell() {
   const { t } = useLanguage();
+  const { user } = useAuth();
   const [unread, setUnread] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
-    supabase.auth.getUser().then(async ({ data }) => {
-      if (!active || !data.user) return;
-      const { count, error } = await supabase
-        .from("notifications")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", data.user.id)
-        .is("read_at", null);
-      if (active && !error) setUnread(count ?? 0);
-    });
+    if (!user) return;
+    supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .is("read_at", null)
+      .then(({ count, error }) => {
+        if (active && !error) setUnread(count ?? 0);
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [user]);
 
   const label =
     unread !== null && unread > 0
@@ -45,9 +47,9 @@ export default function NotificationBell() {
         <span
           aria-hidden="true"
           dir="ltr"
-          className="absolute end-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-danger-solid px-1 text-xs font-extrabold leading-5 text-white"
+          className="absolute -end-[5px] -top-[5px] inline-flex h-[19px] min-w-[19px] items-center justify-center rounded-full border-2 border-surface bg-[#E11D48] px-1 text-[10px] font-extrabold leading-none text-white"
         >
-          {unread > 99 ? "99+" : unread}
+          {unread > 9 ? "9+" : unread}
         </span>
       )}
     </Link>

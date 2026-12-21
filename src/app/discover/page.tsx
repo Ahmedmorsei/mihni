@@ -177,10 +177,11 @@ function FilterChip({ label, href }: { label: string; href: string }) {
 }
 
 export default async function DiscoverPage({
-  searchParams,
+  searchParams: searchParamsPromise,
 }: {
-  searchParams: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const searchParams = await searchParamsPromise;
   let skills: Skill[] = [];
   try {
     const { data, error } = await supabase

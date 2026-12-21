@@ -1,0 +1,7 @@
+/* Cascade-layer order must be declared before any layered CSS loads.
+   Astryx styles live in `reset -> astryx-base -> astryx-theme`; Tailwind
+   v3 preflight is placed in `tw-preflight` (below astryx-theme) from
+   globals.css so it cannot silently override Astryx component padding.
+   This file is imported first in layout.tsx because Next.js hoists
+   @import rules above an inline @layer statement. */
+@layer reset, tw-preflight, astryx-base, astryx-theme;

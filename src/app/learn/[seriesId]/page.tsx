@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -45,7 +45,8 @@ type State =
  * the author and other learners never see them. Completion is a
  * self-reported viewing state, not a skill or certificate.
  */
-export default function SeriesPage({ params }: { params: { seriesId: string } }) {
+export default function SeriesPage({ params: paramsPromise }: { params: Promise<{ seriesId: string }> }) {
+  const params = use(paramsPromise);
   const { t } = useLanguage();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [busyLessonId, setBusyLessonId] = useState<string | null>(null);

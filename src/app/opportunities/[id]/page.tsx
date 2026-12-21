@@ -13,11 +13,12 @@ export const dynamic = "force-dynamic";
 
 const supabase = createSupabaseServerClient();
 
-export default async function JobDetailPage({ params }: { params: { id: string } }) {
+export default async function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const { data: job } = await supabase
     .from("jobs")
     .select("id,poster_id,title,description,job_type,work_mode,location,status,created_at")
-    .eq("id", params.id)
+    .eq("id", id)
     .maybeSingle();
   if (!job) notFound();
   const row = job as JobRow;

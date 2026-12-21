@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/lib/supabaseClient";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   BookIcon,
@@ -22,36 +20,15 @@ import {
 // destinations route through login with a return path, while Home,
 // Explore and Learn stay public.
 // No badges or counters are invented here.
-export default function BottomNav({ user }: { user: User | null | undefined }) {
+export default function BottomNav() {
+  const { user, profile } = useAuth();
+  const avatarUrl = profile?.avatar_url ?? null;
+  const username = profile?.username ?? null;
   const pathname = usePathname();
   const { t } = useLanguage();
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-  const [username, setUsername] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    if (!user) {
-      setAvatarUrl(null);
-      setUsername(null);
-      return;
-    }
-    supabase
-      .from("profiles")
-      .select("avatar_url,username")
-      .eq("id", user.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!active) return;
-        setAvatarUrl(data?.avatar_url ?? null);
-        setUsername(data?.username ?? null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [user]);
 
   const shellClasses =
-    "fixed inset-x-2 bottom-2 z-40 rounded-[18px] border border-line bg-surface/95 shadow-panel backdrop-blur sm:inset-x-3 sm:bottom-3 lg:hidden";
+    "fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur min-[861px]:hidden";
 
   if (user === undefined) {
     return (

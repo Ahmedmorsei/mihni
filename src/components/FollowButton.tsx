@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useAuth } from "@/lib/auth/AuthContext";
 import Link from "next/link";
 import { parseFollowCounts, type FollowCounts } from "@/lib/social";
 
@@ -20,7 +21,8 @@ export default function FollowButton({
 }) {
   const { t } = useLanguage();
   const [counts, setCounts] = useState<FollowCounts | null>(null);
-  const [me, setMe] = useState<string | null | undefined>(undefined);
+  const { user } = useAuth();
+  const me = user === undefined ? undefined : (user?.id ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,9 +35,6 @@ export default function FollowButton({
 
   useEffect(() => {
     let cancelled = false;
-    supabase.auth.getUser().then(({ data }) => {
-      if (!cancelled) setMe(data.user?.id ?? null);
-    });
     load().catch(() => {
       if (!cancelled) setCounts(null);
     });

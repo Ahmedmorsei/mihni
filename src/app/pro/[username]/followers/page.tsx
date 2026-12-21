@@ -14,12 +14,13 @@ const supabase = createSupabaseServerClient();
 export default async function Page({
   params,
 }: {
-  params: { username: string };
+  params: Promise<{ username: string }>;
 }) {
+  const { username } = await params;
   const { data: profile, error } = await supabase
     .from("profiles")
     .select("id,full_name,username")
-    .eq("username", params.username)
+    .eq("username", username)
     .maybeSingle();
   if (error) throw error;
   if (!profile?.username) notFound();

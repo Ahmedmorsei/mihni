@@ -383,3 +383,160 @@ export function movedLessonOrder<T extends { id: string }>(
 export function nextSortOrder(lessons: Pick<LessonRow, "sort_order">[]): number {
   return lessons.reduce((max, l) => Math.max(max, l.sort_order), 0) + 1;
 }
+
+// ------------------------------------------------- continue learning (home)
+// Pure builders for the /learn "continue learning" rail and catalogue
+// filtering. Inputs are real rows only (the caller's own lesson_progress,
+// published lessons, published series); nothing is invented when a learner
+// has no progress -- the rail is simply empty.
+
+/**
+ * Semantic card tones, rotating in the prototype's five-hue order:
+ * fjord (info), jade (brand), coral, lavender, sand. The UI maps each tone
+ * to its soft background + text tokens from globals.css.
+ */
+export const SERIES_TONES = ["info", "brand", "coral", "lavender", "sand"] as const;
+export type SeriesTone = (typeof SERIES_TONES)[number];
+
+export function seriesTone(index: number): SeriesTone {
+  const safe = Number.isFinite(index) ? Math.trunc(index) : 0;
+  return SERIES_TONES[((safe % SERIES_TONES.length) + SERIES_TONES.length) % SERIES_TONES.length];
+}
+
+/**
+ * Lesson count to display: the stored lessons_count when it is present
+ * (positive), otherwise the count of real lesson rows just loaded.
+ */
+export function displayLessonCount(
+  series: Pick<SeriesRow, "lessons_count">,
+  countedLessons: number
+): number {
+  return series.lessons_count > 0 ? series.lessons_count : Math.max(0, countedLessons);
+}
+
+/** Latest real activity timestamp on a progress row (ms), 0 when unknown. */
+export function progressActivityAt(
+  row: Pick<LessonProgressRow, "started_at" | "completed_at">
+): number {
+  const times = [row.completed_at, row.started_at]
+    .map((value) => (value ? Date.parse(value) : Number.NaN))
+    .filter((value) => Number.isFinite(value));
+  return times.length > 0 ? Math.max(...times) : 0;
+}
+
+/**
+ * The learner's real completion percent for one series, or null when they
+ * have not started it (no progress row on a published lesson) or it has no
+ * published lessons -- the UI shows no badge instead of a fabricated 0%.
+ */
+export function startedSeriesPercent(
+  lessons: LessonRow[],
+  progress: LessonProgressRow[]
+): number | null {
+  const publishedIds = new Set(
+    lessons.filter((l) => l.status === "published").map((l) => l.id)
+  );
+  if (!progress.some((p) => publishedIds.has(p.lesson_id))) return null;
+  return completionPercent(lessons, progress);
+}
+
+export type ContinueLearningEntry = {
+  series: SeriesRow;
+  /** Real completion percent (never null: entries require published lessons). */
+  percent: number;
+  completedCount: number;
+  totalLessons: number;
+  /** First published lesson not yet completed, or null when all are done. */
+  next: LessonRow | null;
+  /** Latest completed_at/started_at across the series' progress (ms). */
+  lastActivityAt: number;
+};
+
+/**
+ * "Continue learning" entries from the learner's own progress rows joined
+ * to published lessons of published series, most recently active first.
+ * Series the learner never started, unpublished series/lessons, and
+ * progress on lessons that are no longer published never appear.
+ */
+export function continueLearningEntries(
+  series: SeriesRow[],
+  lessons: LessonRow[],
+  progress: LessonProgressRow[]
+): ContinueLearningEntry[] {
+  const lessonsBySeries = new Map<string, LessonRow[]>();
+  for (const lesson of lessons) {
+    if (lesson.status !== "published") continue;
+    const list = lessonsBySeries.get(lesson.series_id) ?? [];
+    list.push(lesson);
+    lessonsBySeries.set(lesson.series_id, list);
+  }
+  const entries: ContinueLearningEntry[] = [];
+  for (const item of series) {
+    if (item.status !== "published") continue;
+    const seriesLessons = lessonsBySeries.get(item.id) ?? [];
+    if (seriesLessons.length === 0) continue;
+    const lessonIds = new Set(seriesLessons.map((l) => l.id));
+    const own = progress.filter((p) => lessonIds.has(p.lesson_id));
+    if (own.length === 0) continue;
+    const percent = completionPercent(seriesLessons, own);
+    if (percent === null) continue;
+    entries.push({
+      series: item,
+      percent,
+      completedCount: own.filter((p) => p.status === "completed").length,
+      totalLessons: seriesLessons.length,
+      next: nextLesson(seriesLessons, own),
+      lastActivityAt: Math.max(...own.map(progressActivityAt)),
+    });
+  }
+  return entries.sort((a, b) => b.lastActivityAt - a.lastActivityAt);
+}
+
+// ------------------------------------------------------ catalogue filtering
+/** Distinct real categories present in the loaded series, sorted for chips. */
+export function seriesCategories(
+  series: Pick<SeriesRow, "category">[]
+): string[] {
+  const seen = new Set<string>();
+  for (const item of series) {
+    const category = item.category?.trim();
+    if (category) seen.add(category);
+  }
+  return Array.from(seen).sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Search normalisation: case-fold, strip Arabic diacritics/tatweel, and
+ * fold alef/ya variants so "النجاره" still finds "النجارة"-style titles
+ * typed without hamza. Applied to both the query and the haystack.
+ */
+export function normalizeSearchText(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/[ً-ٰٟـ]/g, "")
+    .replace(/[إأآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .toLowerCase()
+    .trim();
+}
+
+/**
+ * Client-side catalogue filter over already-loaded published series:
+ * free-text query across title/description/category plus an exact
+ * category chip (null/empty = all categories).
+ */
+export function filterSeries<T extends Pick<SeriesRow, "title" | "description" | "category">>(
+  series: T[],
+  filter: { query?: string; category?: string | null }
+): T[] {
+  const query = normalizeSearchText(filter.query ?? "");
+  const category = filter.category?.trim() ? filter.category.trim() : null;
+  return series.filter((item) => {
+    if (category && item.category?.trim() !== category) return false;
+    if (!query) return true;
+    const haystack = normalizeSearchText(
+      [item.title, item.description ?? "", item.category ?? ""].join(" ")
+    );
+    return query.split(/\s+/).every((word) => haystack.includes(word));
+  });
+}

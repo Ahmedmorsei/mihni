@@ -1,24 +1,26 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { User } from "@supabase/supabase-js";
 import BottomNav from "./BottomNav";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
-vi.mock("@/lib/supabaseClient", () => ({
-  supabase: {
-    from: () => ({
-      select: () => ({
-        eq: () => ({
-          maybeSingle: () => Promise.resolve({ data: { avatar_url: null, username: "gate02d" } }),
-        }),
-      }),
-    }),
-  },
+
+const authState = vi.hoisted(() => ({
+  user: null as { id: string } | null | undefined,
+  profile: null as { avatar_url: string | null; username: string | null } | null,
+}));
+vi.mock("@/lib/auth/AuthContext", () => ({
+  useAuth: () => ({
+    user: authState.user,
+    profile: authState.profile,
+    refreshProfile: async () => {},
+  }),
 }));
 
 describe("BottomNav", () => {
   it("renders six familiar destinations for guests, public ones direct", () => {
-    render(<BottomNav user={null} />);
+    authState.user = null;
+    authState.profile = null;
+    render(<BottomNav />);
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(6);
     expect(links[0]).toHaveAttribute("href", "/");
@@ -33,7 +35,9 @@ describe("BottomNav", () => {
   });
 
   it("renders direct destinations for signed-in users", () => {
-    render(<BottomNav user={{ id: "user-1" } as User} />);
+    authState.user = { id: "user-1" };
+    authState.profile = { avatar_url: null, username: "gate02d" };
+    render(<BottomNav />);
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(6);
     expect(links[2]).toHaveAttribute("href", "/create");
@@ -43,7 +47,9 @@ describe("BottomNav", () => {
   });
 
   it("reserves space without links while auth is loading", () => {
-    const { container } = render(<BottomNav user={undefined} />);
+    authState.user = undefined;
+    authState.profile = null;
+    const { container } = render(<BottomNav />);
     expect(screen.queryAllByRole("link")).toHaveLength(0);
     expect(container.querySelector("[aria-busy='true']")).not.toBeNull();
   });

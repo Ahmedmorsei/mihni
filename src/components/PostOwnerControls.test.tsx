@@ -46,6 +46,13 @@ vi.mock("@/lib/supabaseClient", () => ({
     },
   },
 }));
+vi.mock("@/lib/auth/AuthContext", () => ({
+  useAuth: () => ({
+    user: currentUserId ? { id: currentUserId } : null,
+    profile: null,
+    refreshProfile: async () => {},
+  }),
+}));
 vi.mock("@/lib/postMedia", () => ({
   removePostMediaObjects: vi.fn().mockResolvedValue(undefined),
 }));

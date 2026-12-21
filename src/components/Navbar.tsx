@@ -5,8 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
-import type { User } from "@supabase/supabase-js";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { avatarInitial } from "@/lib/avatarInitial";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
@@ -30,50 +30,15 @@ import {
   UserIcon,
 } from "./icons";
 
-type OwnProfile = {
-  full_name: string | null;
-  username: string | null;
-  avatar_url: string | null;
-  headline: string | null;
-};
-
 // App shell inside the floating frame: 68px header with centered real
 // search, a 243px grouped sidebar on desktop (profile block, black
 // active item, lavender Create), and the six-destination bottom nav
 // on mobile only. Guests see an honest join block, never fake data.
 export default function Navbar({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null | undefined>(undefined);
-  const [ownProfile, setOwnProfile] = useState<OwnProfile | null>(null);
+  const { user, profile: ownProfile } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const { t } = useLanguage();
-
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setUser(data.user));
-    const { data } = supabase.auth.onAuthStateChange((_event, session) =>
-      setUser(session?.user ?? null),
-    );
-    return () => data.subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    if (!user) {
-      setOwnProfile(null);
-      return;
-    }
-    supabase
-      .from("profiles")
-      .select("full_name,username,avatar_url,headline")
-      .eq("id", user.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (active) setOwnProfile((data as OwnProfile | null) ?? null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [user]);
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
@@ -196,9 +161,9 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <header className="sticky top-2 z-40 rounded-t-[18px] border-b border-line bg-surface/95 backdrop-blur sm:top-3 lg:top-6">
+      <header className="sticky top-0 z-40 min-[861px]:top-3 min-[861px]:rounded-t-[20px] border-b border-line bg-surface/95 backdrop-blur ">
         <div
-          className="flex h-[68px] items-center gap-3 px-4 md:grid md:grid-cols-[1fr_minmax(0,440px)_1fr] lg:px-6"
+          className="flex h-16 items-center gap-4 px-4 md:grid md:grid-cols-[1fr_minmax(0,460px)_1fr] lg:px-6"
           style={{ paddingTop: "env(safe-area-inset-top)" }}
         >
           <Link
@@ -342,7 +307,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
 
       <div className="flex items-stretch">
         {/* Desktop sidebar: profile block + grouped navigation */}
-        <aside className="sticky top-[calc(68px+1.5rem)] hidden h-[calc(100vh-68px-3rem)] w-[243px] shrink-0 flex-col overflow-y-auto border-e border-line px-4 py-5 lg:flex">
+        <aside className="sticky top-[calc(64px+0.75rem)] hidden h-[calc(100vh-64px-1.5rem)] w-[244px] shrink-0 flex-col overflow-y-auto border-e border-line px-4 py-5 lg:flex">
           <div className="text-center">
             {user === undefined ? (
               <p role="status" className="py-6 text-sm text-ink-3">
@@ -357,6 +322,8 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                 }
                 className="block rounded-[14px] px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
+                <span className="relative mx-auto block h-[54px] w-[98px]">
+                  <span aria-hidden="true" className="absolute start-1/2 top-0 h-12 w-12 -translate-x-1/2 translate-x-[-14px] rounded-full bg-[linear-gradient(135deg,#C9DCFF,#F7D4EA,#CBF0E1)] rtl:translate-x-[14px]" />
                 {ownProfile?.avatar_url ? (
                   <Image
                     src={ownProfile.avatar_url}
@@ -364,16 +331,17 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                     width={56}
                     height={56}
                     unoptimized
-                    className="mx-auto h-14 w-14 rounded-full object-cover ring-4 ring-brand-soft"
+                    className="relative mx-auto h-[50px] w-[50px] rounded-full object-cover ring-[3px] ring-white shadow"
                   />
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-soft text-xl font-extrabold text-brand ring-4 ring-canvas"
+                    className="relative mx-auto flex h-[50px] w-[50px] items-center justify-center rounded-full bg-brand-soft text-xl font-extrabold text-brand ring-[3px] ring-white shadow"
                   >
                     {avatarInitial(profileName)}
                   </span>
                 )}
+                </span>
                 <span className="mt-2.5 block truncate text-[15px] font-extrabold text-ink">
                   {profileName}
                 </span>
@@ -429,7 +397,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
             className={`mt-3 flex min-h-11 items-center justify-center gap-2 rounded-[12px] px-3 text-[14.5px] font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               isActive("/create")
                 ? "bg-ink text-on-ink"
-                : "bg-lavender-soft text-lavender-text hover:bg-info-soft hover:text-info-text"
+                : "bg-[linear-gradient(135deg,#EBF3FE,#F1EDFD)] text-ink hover:brightness-[0.98] dark:bg-lavender-soft dark:text-lavender-text"
             }`}
           >
             <PlusIcon className="h-5 w-5" />
@@ -478,7 +446,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      <BottomNav user={user} />
+      <BottomNav />
     </>
   );
 }

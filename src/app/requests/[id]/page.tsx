@@ -13,11 +13,12 @@ export const dynamic = "force-dynamic";
 
 const supabase = createSupabaseServerClient();
 
-export default async function RequestsDetailPage({ params }: { params: { id: string } }) {
+export default async function RequestsDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const { data } = await supabase
     .from("requests")
     .select("id,requester_id,title,description,category,location,status,created_at")
-    .eq("id", params.id)
+    .eq("id", id)
     .maybeSingle();
   if (!data) notFound();
   const row = data as RequestRow;

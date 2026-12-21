@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { formatDate } from "@/lib/format";
 import ReportButton from "@/components/ReportButton";
 import SharePostButton from "@/components/SharePostButton";
@@ -63,7 +64,8 @@ export default function PostSocialBar({
 }) {
   const { t, locale } = useLanguage();
   const [counts, setCounts] = useState<PostSocialCounts | null>(null);
-  const [me, setMe] = useState<string | null | undefined>(undefined);
+  const { user } = useAuth();
+  const me = user === undefined ? undefined : (user?.id ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [commentsOpen, setCommentsOpen] = useState(defaultCommentsOpen);
@@ -80,9 +82,6 @@ export default function PostSocialBar({
 
   useEffect(() => {
     let cancelled = false;
-    supabase.auth.getUser().then(({ data }) => {
-      if (!cancelled) setMe(data.user?.id ?? null);
-    });
     loadCounts().catch(() => {
       if (!cancelled) setCounts(null);
     });

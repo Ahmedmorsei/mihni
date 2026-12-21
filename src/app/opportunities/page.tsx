@@ -25,9 +25,9 @@ type Poster = { id: string; full_name: string | null; username: string; avatar_u
 export default async function OpportunitiesPage({
   searchParams,
 }: {
-  searchParams: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const params = parseJobParams(searchParams);
+  const params = parseJobParams(await searchParams);
   const hasFilters = Boolean(params.q || params.jobType || params.workMode || params.location);
 
   let query = supabase

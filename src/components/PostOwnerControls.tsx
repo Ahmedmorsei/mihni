@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { MAX_POST_LENGTH, validatePostBody } from "@/lib/posts";
 import { removePostMediaObjects } from "@/lib/postMedia";
 
@@ -26,22 +27,13 @@ export default function PostOwnerControls({
   onDeleted?: () => void;
 }) {
   const { t } = useLanguage();
-  const [isAuthor, setIsAuthor] = useState(false);
+  const { user } = useAuth();
+  const isAuthor = user?.id === authorId;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(body);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (active) setIsAuthor(data.user?.id === authorId);
-    });
-    return () => {
-      active = false;
-    };
-  }, [authorId]);
 
   if (!isAuthor) return null;
 

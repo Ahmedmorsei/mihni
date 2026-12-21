@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
@@ -41,10 +41,11 @@ type State =
  * present, cannot collide mid-swap.
  */
 export default function ManageSeriesDetailPage({
-  params,
+  params: paramsPromise,
 }: {
-  params: { seriesId: string };
+  params: Promise<{ seriesId: string }>;
 }) {
+  const params = use(paramsPromise);
   const { t } = useLanguage();
   const router = useRouter();
   const [state, setState] = useState<State>({ kind: "loading" });

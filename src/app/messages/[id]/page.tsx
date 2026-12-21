@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { use, useCallback, useEffect, useRef, useState } from "react";
 import { formatTime } from "@/lib/format";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,7 +14,8 @@ import {
   type MessageRow,
 } from "@/lib/messages";
 
-export default function ConversationPage({ params }: { params: { id: string } }) {
+export default function ConversationPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [me, setMe] = useState<string | null>(null);
   const [conversation, setConversation] = useState<ConversationRow | null>(null);

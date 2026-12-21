@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { supabase } from "@/lib/supabaseClient";
 import { avatarInitial } from "@/lib/avatarInitial";
 import { PlusIcon, CloseIcon } from "@/components/icons";
@@ -95,8 +96,11 @@ function StoryAvatar({
 
 export default function StoriesBar() {
   const { t, locale } = useLanguage();
-  const [me, setMe] = useState<string | null | undefined>(undefined);
-  const [ownProfile, setOwnProfile] = useState<OwnProfile | null>(null);
+  const { user, profile: authProfile } = useAuth();
+  const me = user === undefined ? undefined : (user?.id ?? null);
+  const ownProfile: OwnProfile | null = authProfile
+    ? { id: authProfile.id, full_name: authProfile.full_name, username: authProfile.username, avatar_url: authProfile.avatar_url }
+    : null;
   const [groups, setGroups] = useState<StoryGroup[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -108,29 +112,15 @@ export default function StoriesBar() {
   const [composerOpen, setComposerOpen] = useState(false);
 
   const load = useCallback(async () => {
-    const { data: auth } = await supabase.auth.getUser();
-    const userId = auth.user?.id ?? null;
-    setMe(userId);
-    if (userId) {
-      const { data } = await supabase
-        .from("profiles")
-        .select("id,full_name,username,avatar_url")
-        .eq("id", userId)
-        .maybeSingle();
-      setOwnProfile((data as OwnProfile | null) ?? null);
-    } else {
-      setOwnProfile(null);
-    }
     const { stories, error } = await fetchStories(client);
     setLoadError(error);
-    setGroups(error ? [] : groupStories(stories, userId));
-  }, []);
+    setGroups(error ? [] : groupStories(stories, me ?? null));
+  }, [me]);
 
   useEffect(() => {
+    if (me === undefined) return;
     load();
-    const { data: sub } = supabase.auth.onAuthStateChange(() => load());
-    return () => sub.subscription.unsubscribe();
-  }, [load]);
+  }, [load, me]);
 
   const ownGroup = useMemo(
     () =>
