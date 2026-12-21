@@ -430,8 +430,8 @@ export default function HomePage() {
               </ul>
             )}</div>
 
-            {/* Composer: static in flow on mobile so it never covers feed content; sticky only on lg. Leads to the real create flow. */}
-            <div className="mihni-rise z-20 mt-9 lg:sticky rounded-[1.25rem] border border-line bg-surface p-3 shadow-panel lg:bottom-5">
+            {/* Composer: static in flow so it never covers feed content. Leads to the real create flow. */}
+            <div className="mihni-rise mt-9 rounded-[1.25rem] border border-line bg-surface p-3 shadow-panel">
               <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-soft font-extrabold text-true-black sm:flex">م</span>
                 <Link href="/create" className="flex min-h-12 flex-1 items-center rounded-full bg-canvas px-5 text-ink-2 ring-1 ring-line transition hover:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
