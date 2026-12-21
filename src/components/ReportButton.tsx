@@ -58,7 +58,9 @@ export default function ReportButton({
     supabase.auth.getUser().then(({ data }) => {
       if (active) setMe(data.user?.id ?? null);
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (me === undefined || me === null) return null;
@@ -90,32 +92,61 @@ export default function ReportButton({
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="text-sm font-semibold text-ink-2 hover:text-coral-text">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="text-sm font-semibold text-ink-2 hover:text-coral-text"
+      >
         {labels.report}
       </button>
     );
   }
 
   return (
-    <div className="w-full max-w-md rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+    <div className="w-full max-w-md rounded-[14px] border border-line p-4 ">
       <label className="block text-sm font-semibold">
         {labels.reason}
-        <select value={reason} onChange={(event) => setReason(event.target.value)} className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm dark:border-gray-700 dark:bg-night">
+        <select
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          className="mt-1.5 w-full rounded-[10px] border border-line px-3 py-2.5 text-sm "
+        >
           {REPORT_REASONS.map((value) => (
-            <option key={value} value={value}>{labels.reasons[value]}</option>
+            <option key={value} value={value}>
+              {labels.reasons[value]}
+            </option>
           ))}
         </select>
       </label>
       <label className="mt-3 block text-sm font-semibold">
         {labels.details}
-        <textarea value={details} onChange={(event) => setDetails(event.target.value)} rows={3} maxLength={500} className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm dark:border-gray-700 dark:bg-night" />
+        <textarea
+          value={details}
+          onChange={(event) => setDetails(event.target.value)}
+          rows={3}
+          maxLength={500}
+          className="mt-1.5 w-full rounded-[10px] border border-line px-3 py-2.5 text-sm "
+        />
       </label>
-      {error && <p role="alert" className="mt-2 text-sm text-coral-text">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-coral-text">
+          {error}
+        </p>
+      )}
       <div className="mt-3 flex gap-2">
-        <button type="button" onClick={submit} disabled={busy} className="rounded-lg bg-coral-solid px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+        <button
+          type="button"
+          onClick={submit}
+          disabled={busy}
+          className="rounded-[10px] bg-danger-solid px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+        >
           {busy ? labels.sending : labels.send}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold dark:border-gray-700">
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="rounded-[10px] border border-line px-4 py-2 text-sm font-semibold "
+        >
           {labels.cancel}
         </button>
       </div>

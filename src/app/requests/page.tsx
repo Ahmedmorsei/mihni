@@ -51,17 +51,17 @@ export default async function RequestsPage({
   }
   const visible = rows.filter((row) => owners.has(row.requester_id));
 
-  const inputClasses = "min-h-11 rounded-lg border border-gray-300 bg-surface px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-gray-700 dark:bg-night-raised";
+  const inputClasses = "min-h-11 rounded-[10px] border border-line bg-surface px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
   return (
-    <main dir="rtl" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <main dir="rtl" className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 lg:px-7 lg:py-8">
       <ListPageHeader eyebrow="طلبات العمل" title="طلبات تحتاج محترفين" subtitle="انشر طلبك ليصل إلى المحترفين المناسبين، أو تصفح طلبات تحتاج مهاراتك." />
       <nav aria-label="روابط سريعة" className="mt-4 flex flex-wrap gap-2">
         <Link href="/create/request" className="inline-flex min-h-11 items-center rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">انشر طلبك</Link>
         <Link href="/discover" className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">اكتشف المحترفين</Link>
       </nav>
 
-      <form method="get" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-12" role="search">
+      <form method="get" className="mt-6 grid gap-3 rounded-[18px] border border-line bg-surface p-5 shadow-card sm:grid-cols-2 lg:grid-cols-12" role="search">
         <label className="grid gap-1 text-sm font-medium sm:col-span-2 lg:col-span-5">
           بحث
           <input name="q" defaultValue={params.q} placeholder="عنوان أو كلمة من الوصف" className={inputClasses} />
@@ -79,7 +79,7 @@ export default async function RequestsPage({
         </label>
         <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-2">
           <button type="submit" className="inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">بحث</button>
-          {hasFilters && <Link href="/requests" className="inline-flex min-h-11 items-center px-2 text-sm font-extrabold text-gray-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-gray-200">مسح الفلاتر</Link>}
+          {hasFilters && <Link href="/requests" className="inline-flex min-h-11 items-center px-2 text-sm font-extrabold text-ink-2 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ">مسح الفلاتر</Link>}
         </div>
       </form>
 
@@ -90,12 +90,12 @@ export default async function RequestsPage({
       {error ? (
         <EmptyState tone="error" title="تعذر تحميل الطلبات" description="حدث خطأ أثناء التحميل. تحقق من اتصالك ثم حاول مرة أخرى." ctaHref="/requests" ctaLabel="إعادة المحاولة" />
       ) : visible.length ? (
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-5 grid gap-[18px] sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((row) => {
             const owner = owners.get(row.requester_id)!;
             return (
               <li key={row.id}>
-                <Link href={`/requests/${row.id}`} className="mihni-card block h-full rounded-[1.25rem] bg-surface p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                <Link href={`/requests/${row.id}`} className="mihni-card block h-full rounded-[18px] bg-surface p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                   <span className="flex items-center gap-3">
                     {owner.avatar_url ? (
                       <Image src={owner.avatar_url} alt="" width={40} height={40} unoptimized className="h-10 w-10 rounded-full object-cover" />
@@ -112,7 +112,7 @@ export default async function RequestsPage({
                   <span className="mt-3 block text-lg font-bold">{row.title}</span>
                   <span className="mt-2 flex flex-wrap gap-1.5">
                     <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">{categoryLabels[row.category]}</span>
-                    {row.location && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-ink-2 dark:bg-night">{row.location}</span>}
+                    {row.location && <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-2">{row.location}</span>}
                   </span>
                 </Link>
               </li>

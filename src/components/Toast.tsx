@@ -59,7 +59,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="alert"
-            className={`pointer-events-auto flex items-start justify-between gap-3 rounded-[1.25rem] border px-4 py-3 text-sm shadow-panel ${TYPE_STYLES[toast.type]}`}
+            className={`pointer-events-auto flex items-start justify-between gap-3 rounded-[18px] border px-4 py-3 text-sm shadow-panel ${TYPE_STYLES[toast.type]}`}
           >
             <span>{toast.message}</span>
             <button

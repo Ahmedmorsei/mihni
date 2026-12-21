@@ -23,9 +23,9 @@ type BlockedEntry = {
 };
 
 const sectionClasses =
-  "mt-6 rounded-panel bg-surface p-5 shadow-card ring-1 ring-line sm:p-6";
+  "mt-5 rounded-[18px] border border-line bg-surface p-5 shadow-card sm:p-6";
 const rowLink =
-  "flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-canvas px-4 py-2.5 text-sm font-extrabold text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-canvas dark:text-ink";
+  "flex min-h-11 items-center justify-between gap-3 rounded-[12px] bg-canvas px-4 py-2.5 text-sm font-extrabold text-ink transition hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
 export default function SettingsPage() {
   const { t, locale } = useLanguage();
@@ -163,7 +163,7 @@ export default function SettingsPage() {
     <main
       className="mihni-rise mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12"
     >
-      <h1 className="text-3xl font-extrabold">{t("settings.title")}</h1>
+      <h1 className="text-[28px] font-extrabold leading-[1.35] text-ink">{t("settings.title")}</h1>
       <p className="mt-2 text-sm leading-7 text-ink-2">
         {t("settings.subtitle")}
       </p>
@@ -173,7 +173,7 @@ export default function SettingsPage() {
           <Spinner className="h-6 w-6 text-brand" />
         </div>
       ) : loadError ? (
-        <p role="alert" className="mt-8 rounded-[1.25rem] bg-surface p-6 text-center font-semibold text-true-black dark:text-ink">
+        <p role="alert" className="mt-8 rounded-[18px] bg-surface p-6 text-center font-semibold text-true-black dark:text-ink">
           {t("settings.loadError")}
         </p>
       ) : (
@@ -221,7 +221,7 @@ export default function SettingsPage() {
             <h2 id="settings-privacy" className="text-lg font-extrabold">
               {t("settings.privacy")}
             </h2>
-            <p className="mt-3 text-sm leading-7 text-gray-700 dark:text-gray-200">
+            <p className="mt-3 text-sm leading-7 text-ink-2">
               {t("settings.privacyText")}
             </p>
 
@@ -234,7 +234,7 @@ export default function SettingsPage() {
                 {blocked.map((entry) => (
                   <li
                     key={entry.id}
-                    className="flex items-center gap-3 rounded-2xl bg-canvas p-3 dark:bg-canvas"
+                    className="flex items-center gap-3 rounded-[18px] bg-canvas p-3 dark:bg-canvas"
                   >
                     {entry.avatarUrl ? (
                       <Image

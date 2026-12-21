@@ -139,7 +139,7 @@ export default function ConversationPage({ params }: { params: { id: string } })
           const mine = message.sender_id === me;
           return (
             <li key={message.id} className={`flex ${mine ? "justify-start" : "justify-end"}`}>
-              <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${mine ? "bg-brand-solid text-white" : "bg-surface text-gray-800 ring-1 ring-line dark:text-gray-100"}`}>
+              <div className={`max-w-[80%] rounded-[18px] px-4 py-3 ${mine ? "bg-ink text-on-ink" : "bg-canvas text-ink ring-1 ring-line"}`}>
                 <p dir="auto" className="whitespace-pre-wrap leading-7">{message.body}</p>
                 <time dateTime={message.created_at} className={`mt-1 block text-xs ${mine ? "text-white/85" : "text-ink-2"}`}>
                   {formatTime("ar", message.created_at)}
@@ -161,7 +161,7 @@ export default function ConversationPage({ params }: { params: { id: string } })
             onChange={(event) => setBody(event.target.value)}
             rows={2}
             placeholder="اكتب رسالتك…"
-            className="flex-1 rounded-[1.25rem] border border-line bg-surface p-3 leading-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="flex-1 rounded-[18px] border border-line bg-surface p-3 leading-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           />
           <button type="submit" disabled={sending} className="min-h-11 self-end rounded-full bg-ink px-6 py-3 text-sm font-extrabold text-on-ink hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60">
             {sending ? "جارٍ الإرسال…" : "إرسال"}

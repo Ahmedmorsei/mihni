@@ -29,7 +29,7 @@ export default function ReviewForm({ revieweeId }: { revieweeId: string }) {
   if (me === undefined || me === revieweeId) return null;
   if (me === null) {
     return (
-      <Link href="/login" className="inline-block rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold hover:border-brand hover:text-brand dark:border-gray-700">
+      <Link href="/login" className="inline-block rounded-[10px] border border-line px-4 py-2 text-sm font-semibold hover:border-brand hover:text-brand">
         سجّل الدخول لكتابة تقييم
       </Link>
     );
@@ -68,7 +68,7 @@ export default function ReviewForm({ revieweeId }: { revieweeId: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-5 rounded-xl bg-gray-50 p-4 dark:bg-night">
+    <form onSubmit={submit} className="mt-5 rounded-[14px] bg-canvas p-4">
       <p className="text-sm font-semibold">قيّم هذا المهني</p>
       <div className="mt-2 flex gap-1" role="radiogroup" aria-label="التقييم">
         {[1, 2, 3, 4, 5].map((value) => (
@@ -92,12 +92,12 @@ export default function ReviewForm({ revieweeId }: { revieweeId: string }) {
           onChange={(event) => setBody(event.target.value)}
           rows={2}
           placeholder="كيف كانت تجربتك في العمل معه؟"
-          className="w-full rounded-xl border border-gray-300 bg-surface p-3 leading-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-gray-700 dark:bg-night-raised"
+          className="w-full rounded-[14px] border border-line bg-surface p-3 leading-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         />
       </label>
       {error && <p role="alert" className="mt-2 text-sm font-medium text-coral-text">{error}</p>}
       {saved && <p role="status" className="mt-2 text-sm font-medium text-emerald-600">تم حفظ تقييمك.</p>}
-      <button type="submit" disabled={submitting} className="mt-3 rounded-lg bg-brand-solid px-4 py-2 text-sm font-semibold text-white hover:bg-brand-solid/90 disabled:opacity-60">
+      <button type="submit" disabled={submitting} className="mt-3 rounded-[10px] bg-brand-solid px-4 py-2 text-sm font-semibold text-white hover:bg-brand-solid/90 disabled:opacity-60">
         {submitting ? "جارٍ الحفظ…" : "احفظ التقييم"}
       </button>
     </form>

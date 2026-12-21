@@ -18,7 +18,12 @@ import ProfileStats from "@/components/ProfileStats";
 import OwnProfileActions from "@/components/OwnProfileActions";
 import ProfilePostGrid from "@/components/ProfilePostGrid";
 import { LocaleShell, LocalizedText } from "@/components/Localized";
-import { averageRating, categoryLabels, type ReviewRow, type ServiceRow } from "@/lib/market";
+import {
+  averageRating,
+  categoryLabels,
+  type ReviewRow,
+  type ServiceRow,
+} from "@/lib/market";
 
 export const dynamic = "force-dynamic";
 
@@ -37,14 +42,14 @@ const availabilityDotClasses = {
 // Skill categories come from the catalog data; accents stay restrained and
 // never encode trust or quality.
 const categoryMeta: Record<string, { label: string; chipClasses: string }> = {
-  Technology: { label: "تقنية", chipClasses: "bg-brand-soft text-brand" },
+  Technology: { label: "تقنية", chipClasses: "mihni-chip mihni-chip-jade" },
   "Technical Trades": {
     label: "حرف تقنية",
-    chipClasses: "bg-brand-soft text-brand",
+    chipClasses: "mihni-chip mihni-chip-jade",
   },
   Business: {
     label: "أعمال",
-    chipClasses: "bg-lavender-soft text-lavender-text",
+    chipClasses: "mihni-chip mihni-chip-lavender",
   },
 };
 
@@ -60,7 +65,9 @@ export default async function PublicProfessionalProfile({
   const { username } = params;
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("id,full_name,username,avatar_url,headline,bio,location,account_type,availability_status")
+    .select(
+      "id,full_name,username,avatar_url,headline,bio,location,account_type,availability_status",
+    )
     .eq("username", username)
     .maybeSingle();
 
@@ -76,7 +83,11 @@ export default async function PublicProfessionalProfile({
     .select("cover_url")
     .eq("id", profile.id)
     .maybeSingle();
-  if (coverRow && typeof coverRow.cover_url === "string" && coverRow.cover_url.startsWith("https://")) {
+  if (
+    coverRow &&
+    typeof coverRow.cover_url === "string" &&
+    coverRow.cover_url.startsWith("https://")
+  ) {
     coverUrl = coverRow.cover_url;
   }
 
@@ -107,25 +118,36 @@ export default async function PublicProfessionalProfile({
     .eq("author_id", profile.id)
     .order("created_at", { ascending: false })
     .limit(24);
-  if (postsError) console.error("profile posts query failed", postsError.code ?? "unknown");
+  if (postsError)
+    console.error("profile posts query failed", postsError.code ?? "unknown");
   else posts = (postRows ?? []) as PostRow[];
 
   const { count: postCount, error: postCountError } = await supabase
     .from("posts")
     .select("id", { count: "exact", head: true })
     .eq("author_id", profile.id);
-  if (postCountError) console.error("profile post count query failed", postCountError.code ?? "unknown");
+  if (postCountError)
+    console.error(
+      "profile post count query failed",
+      postCountError.code ?? "unknown",
+    );
 
   // Services/reviews follow the same explicit-error rule as posts.
   let services: ServiceRow[] = [];
   const { data: serviceRows, error: servicesError } = await supabase
     .from("services")
-    .select("id,provider_id,title,description,category,price_note,status,created_at")
+    .select(
+      "id,provider_id,title,description,category,price_note,status,created_at",
+    )
     .eq("provider_id", profile.id)
     .eq("status", "open")
     .order("created_at", { ascending: false })
     .limit(10);
-  if (servicesError) console.error("profile services query failed", servicesError.code ?? "unknown");
+  if (servicesError)
+    console.error(
+      "profile services query failed",
+      servicesError.code ?? "unknown",
+    );
   else services = (serviceRows ?? []) as ServiceRow[];
 
   let reviews: ReviewRow[] = [];
@@ -137,16 +159,25 @@ export default async function PublicProfessionalProfile({
     .order("created_at", { ascending: false })
     .limit(20);
   if (reviewsError) {
-    console.error("profile reviews query failed", reviewsError.code ?? "unknown");
+    console.error(
+      "profile reviews query failed",
+      reviewsError.code ?? "unknown",
+    );
   } else {
     reviews = (reviewRows ?? []) as ReviewRow[];
     if (reviews.length) {
       const { data: reviewers } = await supabase
         .from("profiles")
         .select("id,full_name,username")
-        .in("id", Array.from(new Set(reviews.map((review) => review.reviewer_id))));
+        .in(
+          "id",
+          Array.from(new Set(reviews.map((review) => review.reviewer_id))),
+        );
       for (const reviewer of reviewers ?? []) {
-        reviewerNames.set(reviewer.id, reviewer.full_name || reviewer.username || "مهني");
+        reviewerNames.set(
+          reviewer.id,
+          reviewer.full_name || reviewer.username || "مهني",
+        );
       }
     }
   }
@@ -154,8 +185,13 @@ export default async function PublicProfessionalProfile({
 
   // Only verified availability values render an indicator; missing or
   // unknown values hide it instead of defaulting to "unavailable".
-  const availability = availabilityStatusSchema.safeParse(profile.availability_status);
-  const accountTypeKey = profile.account_type === "company" ? "profileSocial.company" : "profileSocial.professional";
+  const availability = availabilityStatusSchema.safeParse(
+    profile.availability_status,
+  );
+  const accountTypeKey =
+    profile.account_type === "company"
+      ? "profileSocial.company"
+      : "profileSocial.professional";
 
   const skillsByCategory = new Map<string, PublicSkill[]>();
   for (const skill of skills) {
@@ -165,168 +201,335 @@ export default async function PublicProfessionalProfile({
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+    <main className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 lg:px-7 lg:py-8">
       <LocaleShell>
-      <article className="overflow-hidden rounded-panel border border-line bg-surface shadow-panel">
-        {coverUrl ? (
-          <Image src={coverUrl} alt="" width={1200} height={400} unoptimized className="h-36 w-full object-cover sm:h-48" />
-        ) : (
-          <div aria-hidden="true" className="h-36 bg-brand-soft sm:h-48" />
-        )}
-        <div className="p-6 pt-0 sm:p-10 sm:pt-0">
-          <div className="-mt-12 flex flex-col gap-4 sm:-mt-14">
-            {profile.avatar_url ? <Image src={profile.avatar_url} alt="" width={112} height={112} unoptimized className="h-24 w-24 rounded-full object-cover ring-4 ring-surface sm:h-28 sm:w-28 dark:ring-night-raised" /> : <div aria-hidden="true" className="flex h-24 w-24 items-center justify-center rounded-full bg-brand-soft text-4xl font-extrabold text-true-black ring-4 ring-surface sm:h-28 sm:w-28 dark:ring-night-raised">{avatarInitial(profile.full_name || profile.username)}</div>}
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 dir="auto" className="text-2xl font-bold sm:text-3xl">{profile.full_name || profile.username}</h1>
-                <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-bold text-brand"><LocalizedText k={accountTypeKey} /></span>
-              </div>
-              <p dir="ltr" className="mt-1 text-start text-sm font-bold text-ink-3">@{profile.username}</p>
-              {profile.headline && <p dir="auto" className="mt-2 text-lg text-gray-700 dark:text-gray-200">{profile.headline}</p>}
-              {profile.location && <p className="mt-2 text-sm font-semibold text-ink-2"><bdi>{profile.location}</bdi></p>}
-              {availability.success && (
-                <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 dark:bg-night dark:text-gray-200">
-                  <span aria-hidden="true" className={`h-2 w-2 rounded-full ${availabilityDotClasses[availability.data]}`} />
-                  <LocalizedText k={availabilityLabelKeys[availability.data]} />
-                </p>
-              )}
-            </div>
-          </div>
-
-          <ProfileStats profileId={profile.id} username={profile.username} postCount={postCountError ? null : (postCount ?? 0)} />
-          <div className="mt-4 flex flex-wrap items-start gap-2">
-            <OwnProfileActions profileId={profile.id} />
-            <FollowButton profileId={profile.id} showCounts={false} />
-            <StartConversationButton otherUserId={profile.id} />
-            <BlockButton otherUserId={profile.id} />
-          </div>
-
-          {profile.bio && <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
-            <h2 className="text-base font-bold"><LocalizedText k="profileSocial.about" /></h2>
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-8 text-ink-2">{profile.bio}</p>
-          </section>}
-
-          <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
-            <h2 className="text-base font-bold"><LocalizedText k="profileSocial.skills" /></h2>
-            {skills.length ? (
-              <div className="mt-4 space-y-5">
-                {Array.from(skillsByCategory.entries()).map(([category, group]) => {
-                  const meta = categoryMeta[category] ?? {
-                    label: category,
-                    chipClasses: "bg-brand-soft text-brand",
-                  };
-                  return (
-                    <div key={category}>
-                      <h3 className="text-sm font-semibold text-ink-2">{meta.label}</h3>
-                      <ul className="mt-2 flex flex-wrap gap-2">
-                        {group.map((skill) => (
-                          <li key={skill.id} className={`rounded-full px-3 py-1.5 text-sm font-medium ${meta.chipClasses}`}>{skill.name}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : <p className="mt-3 text-sm text-ink-2"><LocalizedText k="profileSocial.noSkills" /></p>}
-          </section>
-
-          {(
-            <section id="profile-posts" data-testid="profile-posts" className="mt-9 scroll-mt-24 border-t border-gray-200 pt-7 dark:border-gray-800">
-              <h2 className="text-base font-bold"><LocalizedText k="profileSocial.posts" /></h2>
-              {postsError ? (
-                <p role="alert" className="mt-3 text-sm font-medium text-coral-text"><LocalizedText k="profileSocial.postsError" /></p>
-              ) : posts.length === 0 ? (
-                <p className="mt-3 text-sm text-ink-2"><LocalizedText k="profileSocial.noPosts" /></p>
-              ) : null}
-              {posts.length > 0 && (
-                <div className="mt-4">
-                  <ProfilePostGrid posts={posts} />
-                  <h3 className="mt-8 text-sm font-extrabold text-ink-2"><LocalizedText k="profileSocial.allPosts" /></h3>
+        <article className="overflow-hidden rounded-[18px] border border-line bg-surface shadow-card">
+          {coverUrl ? (
+            <Image
+              src={coverUrl}
+              alt=""
+              width={1200}
+              height={400}
+              unoptimized
+              className="h-40 w-full object-cover sm:h-48"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="h-40 sm:h-48"
+              style={{
+                background:
+                  "radial-gradient(circle at 18% 30%, rgb(var(--brand-chip)) 0 90px, transparent 91px), radial-gradient(circle at 82% 20%, rgb(var(--lavender-soft)) 0 120px, transparent 121px), radial-gradient(circle at 65% 90%, rgb(var(--sand-soft)) 0 80px, transparent 81px), linear-gradient(120deg, rgb(var(--info-soft)), rgb(var(--brand-soft)) 55%, rgb(var(--lavender-soft)))",
+              }}
+            />
+          )}
+          <div className="p-5 pt-0 sm:p-7 sm:pt-0">
+            <div className="-mt-11 flex flex-col gap-3 sm:-mt-12">
+              {profile.avatar_url ? (
+                <Image
+                  src={profile.avatar_url}
+                  alt=""
+                  width={112}
+                  height={112}
+                  unoptimized
+                  className="h-[92px] w-[92px] rounded-full object-cover ring-4 ring-surface"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="flex h-[92px] w-[92px] items-center justify-center rounded-full bg-brand-soft text-4xl font-extrabold text-brand ring-4 ring-surface"
+                >
+                  {avatarInitial(profile.full_name || profile.username)}
                 </div>
               )}
-              <ul className="mt-4 space-y-4">
-                {posts.map((post) => (
-                  <li key={post.id} id={`post-${post.id}`} className="scroll-mt-24 rounded-[1.25rem] bg-canvas p-4 ring-1 ring-line">
-                    <p dir="auto" className="whitespace-pre-wrap text-sm leading-8 text-gray-700 dark:text-gray-200">{post.body}</p>
-                    <PostMediaForPost postId={post.id} />
-                    <PostSocialBar postId={post.id} authorId={post.author_id} />
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                      <time dateTime={post.created_at} className="text-xs text-ink-2">
-                        {formatDate("ar", post.created_at)}
-                      </time>
-                      <span className="flex items-center gap-3">
-                        <ReportButton targetType="post" targetId={post.id} />
-                        <DeletePostButton postId={post.id} authorId={post.author_id} />
-                      </span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {servicesError && (
-            <p role="alert" className="mt-9 border-t border-gray-200 pt-7 text-sm font-medium text-coral-text dark:border-gray-800"><LocalizedText k="profileSocial.servicesError" /></p>
-          )}
-          {services.length > 0 && (
-            <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
-              <h2 className="text-base font-bold"><LocalizedText k="profileSocial.services" /></h2>
-              <ul className="mt-4 space-y-3">
-                {services.map((service) => (
-                  <li key={service.id}>
-                    <Link href={`/services/${service.id}`} className="block rounded-xl bg-gray-50 p-4 transition hover:border-brand dark:bg-night">
-                      <span dir="auto" className="block font-bold">{service.title}</span>
-                      <span className="mt-2 flex flex-wrap gap-1.5">
-                        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">{categoryLabels[service.category]}</span>
-                        {service.price_note && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-ink-2 dark:bg-night-raised">{service.price_note}</span>}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
-            <h2 className="text-base font-bold"><LocalizedText k="profileSocial.reviews" /></h2>
-            {reviewsError ? (
-              <p role="alert" className="mt-3 text-sm font-medium text-coral-text"><LocalizedText k="profileSocial.reviewsError" /></p>
-            ) : reviews.length ? (
-              <>
-                <p className="mt-2 text-sm text-ink-2">
-                  <LocalizedText k="profileSocial.averageRating" /> {ratingAverage?.toFixed(1)} · {reviews.length} <LocalizedText k="profileSocial.ofReviews" />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1
+                    dir="auto"
+                    className="text-2xl font-extrabold leading-[1.35] text-ink"
+                  >
+                    {profile.full_name || profile.username}
+                  </h1>
+                  <span className="mihni-chip mihni-chip-jade">
+                    <LocalizedText k={accountTypeKey} />
+                  </span>
+                </div>
+                <p
+                  dir="ltr"
+                  className="mt-1 text-start text-sm font-bold text-ink-3"
+                >
+                  @{profile.username}
                 </p>
-                <ul className="mt-4 space-y-3">
-                  {reviews.map((review) => (
-                    <li key={review.id} className="rounded-xl bg-gray-50 p-4 dark:bg-night">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold">{reviewerNames.get(review.reviewer_id) ?? "مهني"}</span>
-                        <span aria-label={`${review.rating} من 5`} className="text-amber-400">{"★".repeat(review.rating)}</span>
-                        <time dateTime={review.created_at} className="text-xs text-ink-2">
-                          {formatDate("ar", review.created_at)}
+                {profile.headline && (
+                  <p
+                    dir="auto"
+                    className="mt-2 text-[15px] font-extrabold leading-7 text-ink"
+                  >
+                    {profile.headline}
+                  </p>
+                )}
+                {profile.location && (
+                  <p className="mt-2 text-sm font-semibold text-ink-2">
+                    <bdi>{profile.location}</bdi>
+                  </p>
+                )}
+                {availability.success && (
+                  <p className="mihni-chip mihni-chip-jade mt-3">
+                    <span
+                      aria-hidden="true"
+                      className={`h-2 w-2 rounded-full ${availabilityDotClasses[availability.data]}`}
+                    />
+                    <LocalizedText
+                      k={availabilityLabelKeys[availability.data]}
+                    />
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <ProfileStats
+              profileId={profile.id}
+              username={profile.username}
+              postCount={postCountError ? null : (postCount ?? 0)}
+            />
+            <div className="mt-4 flex flex-wrap items-start gap-2">
+              <OwnProfileActions profileId={profile.id} />
+              <FollowButton profileId={profile.id} showCounts={false} />
+              <StartConversationButton otherUserId={profile.id} />
+              <BlockButton otherUserId={profile.id} />
+            </div>
+          </div>
+        </article>
+
+        <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0 space-y-5">
+            {profile.bio && (
+              <section className="rounded-[18px] border border-line bg-surface p-5 shadow-card sm:p-6">
+                <h2 className="text-[17px] font-extrabold text-ink">
+                  <LocalizedText k="profileSocial.about" />
+                </h2>
+                <p className="mt-3 whitespace-pre-wrap text-sm leading-8 text-ink-2">
+                  {profile.bio}
+                </p>
+              </section>
+            )}
+
+            {
+              <section
+                id="profile-posts"
+                data-testid="profile-posts"
+                className="scroll-mt-28 rounded-[18px] border border-line bg-surface p-5 shadow-card sm:p-6"
+              >
+                <h2 className="text-[17px] font-extrabold text-ink">
+                  <LocalizedText k="profileSocial.posts" />
+                </h2>
+                {postsError ? (
+                  <p
+                    role="alert"
+                    className="mt-3 text-sm font-medium text-coral-text"
+                  >
+                    <LocalizedText k="profileSocial.postsError" />
+                  </p>
+                ) : posts.length === 0 ? (
+                  <p className="mt-3 text-sm text-ink-2">
+                    <LocalizedText k="profileSocial.noPosts" />
+                  </p>
+                ) : null}
+                {posts.length > 0 && (
+                  <div className="mt-4">
+                    <ProfilePostGrid posts={posts} />
+                    <h3 className="mt-8 text-sm font-extrabold text-ink-2">
+                      <LocalizedText k="profileSocial.allPosts" />
+                    </h3>
+                  </div>
+                )}
+                <ul className="mt-4 space-y-4">
+                  {posts.map((post) => (
+                    <li
+                      key={post.id}
+                      id={`post-${post.id}`}
+                      className="scroll-mt-28 rounded-[18px] bg-brand-soft p-5"
+                    >
+                      <p
+                        dir="auto"
+                        className="whitespace-pre-wrap text-[15px] leading-8 text-ink"
+                      >
+                        {post.body}
+                      </p>
+                      <PostMediaForPost postId={post.id} />
+                      <PostSocialBar
+                        postId={post.id}
+                        authorId={post.author_id}
+                      />
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                        <time
+                          dateTime={post.created_at}
+                          className="text-xs text-ink-2"
+                        >
+                          {formatDate("ar", post.created_at)}
                         </time>
+                        <span className="flex items-center gap-3">
+                          <ReportButton targetType="post" targetId={post.id} />
+                          <DeletePostButton
+                            postId={post.id}
+                            authorId={post.author_id}
+                          />
+                        </span>
                       </div>
-                      {review.body && <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-ink-2">{review.body}</p>}
                     </li>
                   ))}
                 </ul>
-              </>
-            ) : (
-              <p className="mt-3 text-sm text-ink-2"><LocalizedText k="profileSocial.noReviews" /></p>
-            )}
-            <ReviewForm revieweeId={profile.id} />
-          </section>
+              </section>
+            }
 
-          <div className="mt-10 flex flex-wrap items-start gap-3 border-t border-gray-200 pt-7 dark:border-gray-800">
-            <Link href="/explore?tab=people" className="inline-flex min-h-11 items-center rounded-full bg-surface px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-              <LocalizedText k="profileSocial.discoverMore" />
-            </Link>
+            {servicesError && (
+              <p
+                role="alert"
+                className="rounded-[18px] bg-coral-soft p-5 text-sm font-bold text-coral-text"
+              >
+                <LocalizedText k="profileSocial.servicesError" />
+              </p>
+            )}
+            {services.length > 0 && (
+              <section className="rounded-[18px] border border-line bg-surface p-5 shadow-card sm:p-6">
+                <h2 className="text-[17px] font-extrabold text-ink">
+                  <LocalizedText k="profileSocial.services" />
+                </h2>
+                <ul className="mt-4 space-y-3">
+                  {services.map((service) => (
+                    <li key={service.id}>
+                      <Link
+                        href={`/services/${service.id}`}
+                        className="block rounded-[14px] bg-info-soft p-4 transition hover:ring-2 hover:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                      >
+                        <span dir="auto" className="block font-bold">
+                          {service.title}
+                        </span>
+                        <span className="mt-2 flex flex-wrap gap-1.5">
+                          <span className="mihni-chip mihni-chip-blue">
+                            {categoryLabels[service.category]}
+                          </span>
+                          {service.price_note && (
+                            <span className="mihni-chip mihni-chip-sand">
+                              {service.price_note}
+                            </span>
+                          )}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <section className="rounded-[18px] border border-line bg-surface p-5 shadow-card sm:p-6">
+              <h2 className="text-[17px] font-extrabold text-ink">
+                <LocalizedText k="profileSocial.reviews" />
+              </h2>
+              {reviewsError ? (
+                <p
+                  role="alert"
+                  className="mt-3 text-sm font-medium text-coral-text"
+                >
+                  <LocalizedText k="profileSocial.reviewsError" />
+                </p>
+              ) : reviews.length ? (
+                <>
+                  <p className="mt-2 text-sm text-ink-2">
+                    <LocalizedText k="profileSocial.averageRating" />{" "}
+                    {ratingAverage?.toFixed(1)} · {reviews.length}{" "}
+                    <LocalizedText k="profileSocial.ofReviews" />
+                  </p>
+                  <ul className="mt-4 space-y-3">
+                    {reviews.map((review) => (
+                      <li
+                        key={review.id}
+                        className="rounded-[14px] bg-sand-soft p-4"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold">
+                            {reviewerNames.get(review.reviewer_id) ?? "مهني"}
+                          </span>
+                          <span
+                            aria-label={`${review.rating} من 5`}
+                            className="text-sand-text"
+                          >
+                            {"★".repeat(review.rating)}
+                          </span>
+                          <time
+                            dateTime={review.created_at}
+                            className="text-xs text-ink-2"
+                          >
+                            {formatDate("ar", review.created_at)}
+                          </time>
+                        </div>
+                        {review.body && (
+                          <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-ink-2">
+                            {review.body}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="mt-3 text-sm text-ink-2">
+                  <LocalizedText k="profileSocial.noReviews" />
+                </p>
+              )}
+              <ReviewForm revieweeId={profile.id} />
+            </section>
+
+            <div className="flex flex-wrap items-start gap-3">
+              <Link
+                href="/explore?tab=people"
+                className="inline-flex min-h-11 items-center rounded-[10px] bg-canvas px-5 text-sm font-extrabold text-ink ring-1 ring-line transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                <LocalizedText k="profileSocial.discoverMore" />
+              </Link>
+            </div>
+            <div>
+              <ReportButton targetType="profile" targetId={profile.id} />
+            </div>
           </div>
-          <div className="mt-4">
-            <ReportButton targetType="profile" targetId={profile.id} />
-          </div>
+          <aside className="min-w-0">
+            <section className="rounded-[18px] border border-line bg-surface p-5 shadow-card xl:sticky xl:top-[calc(68px+1.5rem)]">
+              <h2 className="text-[17px] font-extrabold text-ink">
+                <LocalizedText k="profileSocial.skills" />
+              </h2>
+              {skills.length ? (
+                <div className="mt-4 space-y-5">
+                  {Array.from(skillsByCategory.entries()).map(
+                    ([category, group]) => {
+                      const meta = categoryMeta[category] ?? {
+                        label: category,
+                        chipClasses: "mihni-chip mihni-chip-blue",
+                      };
+                      return (
+                        <div key={category}>
+                          <h3 className="text-sm font-semibold text-ink-2">
+                            {meta.label}
+                          </h3>
+                          <ul className="mt-2 flex flex-wrap gap-2">
+                            {group.map((skill) => (
+                              <li key={skill.id} className={meta.chipClasses}>
+                                {skill.name}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      );
+                    },
+                  )}
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-ink-2">
+                  <LocalizedText k="profileSocial.noSkills" />
+                </p>
+              )}
+            </section>
+          </aside>
         </div>
-      </article>
       </LocaleShell>
     </main>
   );

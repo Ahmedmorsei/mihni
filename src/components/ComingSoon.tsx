@@ -4,9 +4,9 @@ export default function ComingSoon({ title, description }: { title: string; desc
   return (
     <section dir="rtl" className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-start justify-center px-4 py-16 sm:px-6">
       <p className="text-sm font-semibold text-brand">مِهني</p>
-      <h1 className="mt-3 text-3xl font-bold">{title}</h1>
+      <h1 className="mt-3 text-[28px] font-extrabold leading-[1.35] text-ink">{title}</h1>
       <p className="mt-3 max-w-xl leading-7 text-ink-2">{description}</p>
-      <Link href="/" className="mt-7 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold hover:border-brand hover:text-brand dark:border-gray-700">العودة للرئيسية</Link>
+      <Link href="/" className="mt-7 rounded-[10px] border border-line px-4 py-2.5 text-sm font-semibold hover:border-brand hover:text-brand">العودة للرئيسية</Link>
     </section>
   );
 }

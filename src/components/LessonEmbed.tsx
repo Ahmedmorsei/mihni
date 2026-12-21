@@ -36,7 +36,7 @@ export default function LessonEmbed({
     : null;
 
   return (
-    <figure className="overflow-hidden rounded-[1.25rem] bg-surface shadow-card ring-1 ring-line">
+    <figure className="overflow-hidden rounded-[18px] bg-surface shadow-card ring-1 ring-line">
       <div className="relative aspect-video w-full bg-lavender-soft">
         {embedUrl && playing ? (
           <iframe
@@ -61,12 +61,12 @@ export default function LessonEmbed({
                 <path d="M8 5v14l11-7z" />
               </svg>
             </span>
-            <span className="max-w-md text-sm leading-6 text-gray-700 dark:text-gray-200">
+            <span className="max-w-md text-sm leading-6 text-ink-2">
               {t("learn.playHint")}
             </span>
           </button>
         ) : (
-          <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm leading-6 text-gray-700 dark:text-gray-200">
+          <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm leading-6 text-ink-2">
             {t("learn.embedUnavailable")}
           </p>
         )}

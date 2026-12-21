@@ -60,17 +60,17 @@ export default async function OpportunitiesPage({
   }
   const visibleJobs = jobs.filter((job) => posters.has(job.poster_id));
 
-  const inputClasses = "min-h-11 rounded-lg border border-gray-300 bg-surface px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-gray-700 dark:bg-night-raised";
+  const inputClasses = "min-h-11 rounded-[10px] border border-line bg-surface px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
   return (
-    <main dir="rtl" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <main dir="rtl" className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 lg:px-7 lg:py-8">
       <ListPageHeader eyebrow="فرص العمل" title="فرص مهنية حقيقية" subtitle="ابحث عن فرص عمل حقيقية من شركات ومهنيين يبحثون عن مهاراتك." />
       <nav aria-label="روابط سريعة" className="mt-4 flex flex-wrap gap-2">
         <Link href="/create/job" className="inline-flex min-h-11 items-center rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">انشر فرصة</Link>
         <Link href="/discover" className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">اكتشف المحترفين</Link>
       </nav>
 
-      <form method="get" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-12" role="search">
+      <form method="get" className="mt-6 grid gap-3 rounded-[18px] border border-line bg-surface p-5 shadow-card sm:grid-cols-2 lg:grid-cols-12" role="search">
         <label className="grid gap-1 text-sm font-medium sm:col-span-2 lg:col-span-4">
           بحث
           <input name="q" defaultValue={params.q} placeholder="عنوان الفرصة أو كلمة من الوصف" className={inputClasses} />
@@ -95,7 +95,7 @@ export default async function OpportunitiesPage({
         </label>
         <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-2">
           <button type="submit" className="inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">بحث</button>
-          {hasFilters && <Link href="/opportunities" className="inline-flex min-h-11 items-center px-2 text-sm font-extrabold text-gray-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-gray-200">مسح الفلاتر</Link>}
+          {hasFilters && <Link href="/opportunities" className="inline-flex min-h-11 items-center px-2 text-sm font-extrabold text-ink-2 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ">مسح الفلاتر</Link>}
         </div>
       </form>
 
@@ -106,12 +106,12 @@ export default async function OpportunitiesPage({
       {error ? (
         <EmptyState tone="error" title="تعذر تحميل الفرص" description="حدث خطأ أثناء التحميل. تحقق من اتصالك ثم حاول مرة أخرى." ctaHref="/opportunities" ctaLabel="إعادة المحاولة" />
       ) : visibleJobs.length ? (
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-5 grid gap-[18px] sm:grid-cols-2 xl:grid-cols-3">
           {visibleJobs.map((job) => {
             const poster = posters.get(job.poster_id)!;
             return (
               <li key={job.id}>
-                <Link href={`/opportunities/${job.id}`} className="mihni-card block h-full rounded-[1.25rem] bg-surface p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                <Link href={`/opportunities/${job.id}`} className="mihni-card block h-full rounded-[18px] bg-surface p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                   <span className="flex items-center gap-3">
                     {poster.avatar_url ? (
                       <Image src={poster.avatar_url} alt="" width={40} height={40} unoptimized className="h-10 w-10 rounded-full object-cover" />
@@ -129,7 +129,7 @@ export default async function OpportunitiesPage({
                   <span className="mt-2 flex flex-wrap gap-1.5">
                     <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">{jobTypeLabels[job.job_type]}</span>
                     <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-2 ring-1 ring-line">{workModeLabels[job.work_mode]}</span>
-                    {job.location && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-ink-2 dark:bg-night">{job.location}</span>}
+                    {job.location && <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-2">{job.location}</span>}
                   </span>
                 </Link>
               </li>

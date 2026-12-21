@@ -33,7 +33,7 @@ export default async function Page({
         >
           ← <LocalizedText k="profileSocial.backToProfile" />
         </Link>
-        <h1 className="mt-2 text-3xl font-extrabold">
+        <h1 className="mt-2 text-[28px] font-extrabold leading-[1.35] text-ink">
           <LocalizedText k="profileSocial.followingTitle" />
         </h1>
         <p className="mt-1 font-semibold text-ink-2">

@@ -43,7 +43,10 @@ export default function LearnPage() {
           .from("lessons")
           .select("series_id")
           .eq("status", "published")
-          .in("series_id", rows.map((r) => r.id));
+          .in(
+            "series_id",
+            rows.map((r) => r.id),
+          );
         if (cancelled) return;
         if (lessonsError) {
           console.error("learn lessons load failed", lessonsError.code);
@@ -54,7 +57,9 @@ export default function LearnPage() {
           counts.set(lesson.series_id, (counts.get(lesson.series_id) ?? 0) + 1);
         }
       }
-      setSeries(rows.map((r) => ({ ...r, lessonCount: counts.get(r.id) ?? 0 })));
+      setSeries(
+        rows.map((r) => ({ ...r, lessonCount: counts.get(r.id) ?? 0 })),
+      );
     })();
     return () => {
       cancelled = true;
@@ -62,69 +67,91 @@ export default function LearnPage() {
   }, [attempt]);
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-3 py-6 sm:px-6 sm:py-10">
+    <main className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 lg:px-7 lg:py-8">
       <div>
-      <span className="inline-flex rounded-full bg-lavender-soft px-4 py-1.5 text-xs font-extrabold text-lavender-text">{t("learn.growBadge")}</span>
-      <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">{t("learn.title")}</h1>
-      <p className="mt-2 text-sm leading-7 text-ink-2">
-        {t("learn.subtitle")}
-      </p>
-      <Link
-        href="/learn/manage"
-        className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-ink px-6 py-2.5 text-sm font-bold text-on-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-      >
-        {t("learn.manageCta")}
-      </Link>
-
-      {error ? (
-        <>
-          <EmptyState tone="error" title={t("learn.loadError")} />
-          <div className="mt-5 text-center">
-            <button
-              type="button"
-              onClick={() => {
-                setError(false);
-                setSeries(null);
-                setAttempt((value) => value + 1);
-              }}
-              className="inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              {t("learn.retry")}
-            </button>
-          </div>
-        </>
-      ) : series === null ? (
-        <p className="mt-8 text-sm text-ink-2" role="status">
-          {t("learn.loading")}
+        <span className="mihni-chip mihni-chip-lavender">
+          {t("learn.growBadge")}
+        </span>
+        <h1 className="mt-3 text-[28px] font-extrabold leading-[1.35] text-ink">
+          {t("learn.title")}
+        </h1>
+        <p className="mt-2 text-sm leading-7 text-ink-2">
+          {t("learn.subtitle")}
         </p>
-      ) : series.length === 0 ? (
-        <EmptyState title={t("learn.emptyTitle")} description={t("learn.emptyText")} />
-      ) : (
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {series.map((item, index) => (
-            <li key={item.id}>
-              <Link
-                href={`/learn/${item.id}`}
-                style={{ animationDelay: `${Math.min(index, 7) * 60}ms` }} className="mihni-card mihni-rise block h-full min-h-[44px] rounded-[1.25rem] bg-surface p-6 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        <Link
+          href="/learn/manage"
+          className="mt-5 inline-flex min-h-11 items-center rounded-[10px] bg-ink px-5 text-sm font-extrabold text-on-ink shadow-sm transition hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          {t("learn.manageCta")}
+        </Link>
+
+        {error ? (
+          <>
+            <EmptyState tone="error" title={t("learn.loadError")} />
+            <div className="mt-5 text-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setError(false);
+                  setSeries(null);
+                  setAttempt((value) => value + 1);
+                }}
+                className="inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
-                {item.cover_url?.startsWith("https://") && (
-                  // eslint-disable-next-line @next/next/no-img-element -- author-supplied https cover; next/image has no remote patterns configured
-                  <img src={item.cover_url} alt="" loading="lazy" referrerPolicy="no-referrer" className="mb-3 aspect-video w-full rounded-2xl object-cover" />
-                )}
-                <span dir="auto" className="block text-lg font-bold leading-8">{item.title}</span>
-                {item.description && (
-                  <span dir="auto" className="mt-1 line-clamp-3 block text-sm leading-6 text-gray-700 dark:text-gray-300">
-                    {item.description}
+                {t("learn.retry")}
+              </button>
+            </div>
+          </>
+        ) : series === null ? (
+          <p className="mt-8 text-sm text-ink-2" role="status">
+            {t("learn.loading")}
+          </p>
+        ) : series.length === 0 ? (
+          <EmptyState
+            title={t("learn.emptyTitle")}
+            description={t("learn.emptyText")}
+          />
+        ) : (
+          <ul className="mt-7 grid gap-[18px] sm:grid-cols-2 xl:grid-cols-3">
+            {series.map((item, index) => (
+              <li key={item.id}>
+                <Link
+                  href={`/learn/${item.id}`}
+                  style={{ animationDelay: `${Math.min(index, 7) * 60}ms` }}
+                  className="mihni-card mihni-rise flex h-full flex-col rounded-[18px] bg-surface p-5 text-ink shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                >
+                  {item.cover_url?.startsWith("https://") && (
+                    // eslint-disable-next-line @next/next/no-img-element -- author-supplied https cover; next/image has no remote patterns configured
+                    <img
+                      src={item.cover_url}
+                      alt=""
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="mb-4 aspect-video w-full rounded-[14px] object-cover"
+                    />
+                  )}
+                  <span
+                    dir="auto"
+                    className="block text-[17px] font-extrabold leading-7 text-ink"
+                  >
+                    {item.title}
                   </span>
-                )}
-                <span className="mt-4 inline-flex rounded-full bg-lavender-soft px-3 py-1 text-xs font-extrabold text-lavender-text">
-                  {item.lessonCount} {t("learn.lessonsCount")}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+                  {item.description && (
+                    <span
+                      dir="auto"
+                      className="mt-1 line-clamp-3 block text-[13px] leading-7 text-ink-2"
+                    >
+                      {item.description}
+                    </span>
+                  )}
+                  <span className="mihni-chip mihni-chip-lavender mt-4 self-start">
+                    {item.lessonCount} {t("learn.lessonsCount")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </main>
   );

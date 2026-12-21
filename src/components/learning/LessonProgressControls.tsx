@@ -42,7 +42,7 @@ export default function LessonProgressControls({
   return (
     <section
       aria-label={t("learn.progressTitle")}
-      className="mt-4 rounded-panel bg-surface p-5 text-ink dark:bg-night-raised dark:text-ink"
+      className="mt-4 rounded-panel bg-surface p-5 text-ink dark:text-ink"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-extrabold">{t("learn.progressTitle")}</h3>

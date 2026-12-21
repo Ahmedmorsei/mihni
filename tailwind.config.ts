@@ -1,9 +1,10 @@
 import type { Config } from "tailwindcss";
 
-// Calm Mihni identity: warm off-white canvas, white surfaces, ink text,
-// one serious brand green, and small semantic softs. Colors are CSS
-// variables (RGB triplets in globals.css) so dark mode flips by
-// redefining the variables instead of rewriting every dark: utility.
+// Mihni app-frame identity: white frame on a blue-to-lavender
+// gradient, ink #111318, cool hairlines, five structural semantic
+// hues. Colors are CSS variables (RGB triplets in globals.css) so
+// dark mode flips by redefining the variables instead of rewriting
+// every dark: utility.
 const v = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
 const config: Config = {
@@ -22,6 +23,7 @@ const config: Config = {
         brand: v("brand"),
         "brand-solid": v("brand-solid"),
         "brand-soft": v("brand-soft"),
+        "brand-chip": v("brand-chip"),
         "coral-soft": v("coral-soft"),
         "coral-text": v("coral-text"),
         "coral-solid": v("coral-solid"),
@@ -32,6 +34,9 @@ const config: Config = {
         "info-soft": v("info-soft"),
         "info-text": v("info-text"),
         "on-ink": v("on-ink"),
+        "danger-soft": v("danger-soft"),
+        "danger-text": v("danger-text"),
+        "danger-solid": v("danger-solid"),
         // Compatibility aliases: older class names now resolve to the
         // calm tokens and flip with the variables in dark mode.
         "true-black": v("ink"),
@@ -47,70 +52,75 @@ const config: Config = {
         "night-raised": v("surface"),
         mist: v("canvas"),
         "border-light": v("line"),
-        // Warm gray scale so existing gray utilities sit on the canvas.
+        // Cool gray scale aligned with the frame hairlines/fields.
         gray: {
-          50: "#F7F5F0",
-          100: "#EFEBE1",
-          200: "#E3DED2",
-          300: "#CFC8B8",
-          400: "#8A928C",
-          500: "#5F6761",
-          600: "#454B47",
-          700: "#333A36",
-          800: "#262B27",
-          900: "#1D201C",
-          950: "#141612",
+          50: "#F3F5F9",
+          100: "#E9EDF3",
+          200: "#E4E8EE",
+          300: "#CBD3DE",
+          400: "#949EAC",
+          500: "#5B6270",
+          600: "#454D5C",
+          700: "#2E3440",
+          800: "#1D2129",
+          900: "#14171D",
+          950: "#0E1014",
         },
         // Semantic scales aligned with the softs above.
         red: {
-          50: "#FBE9E4",
-          200: "#F0CFC7",
-          300: "#E8A99B",
-          500: "#C0453A",
-          600: "#B23A2E",
-          700: "#B23A2E",
+          50: "#FBE5EB",
+          200: "#F3CBD6",
+          300: "#E79DB2",
+          500: "#C2435E",
+          600: "#A93A54",
+          700: "#A93A54",
           900: "#5C241C",
           950: "#3A211C",
         },
         green: {
-          50: "#E1EFEA",
-          200: "#BFE0D6",
-          400: "#5EC2B0",
-          500: "#12836F",
-          600: "#0B6B5E",
-          700: "#0B6B5E",
+          50: "#E9F6F0",
+          200: "#D1EBDF",
+          400: "#6ED3B2",
+          500: "#1E8560",
+          600: "#176B4D",
+          700: "#176B4D",
           900: "#17332D",
           950: "#122A25",
         },
         emerald: {
-          100: "#E1EFEA",
-          200: "#BFE0D6",
-          400: "#5EC2B0",
-          500: "#12836F",
-          600: "#0B6B5E",
-          700: "#0B6B5E",
+          100: "#E9F6F0",
+          200: "#D1EBDF",
+          400: "#6ED3B2",
+          500: "#1E8560",
+          600: "#176B4D",
+          700: "#176B4D",
           900: "#17332D",
           950: "#122A25",
         },
         amber: {
-          50: "#F5ECD7",
-          200: "#EAD9AE",
+          50: "#FDEFD3",
+          200: "#F6DCAC",
           300: "#E3C87E",
           400: "#D9B45C",
           500: "#B98A2E",
-          800: "#75561A",
+          800: "#8A5E14",
           900: "#4A3A14",
           950: "#332A15",
         },
-        teal: { 700: "#0B6B5E" },
+        teal: { 700: "#176B4D" },
       },
-      borderRadius: { soft: "1.25rem", panel: "1.75rem", bubble: "1.75rem" },
+      borderRadius: { soft: "1rem", panel: "1.125rem", bubble: "1.125rem" },
       boxShadow: {
-        card: "0 10px 30px rgba(60, 52, 35, 0.07)",
-        panel: "0 18px 50px rgba(60, 52, 35, 0.10)",
+        card: "0 8px 24px rgba(47, 64, 96, 0.06)",
+        panel: "0 18px 50px rgba(47, 64, 96, 0.12)",
       },
       fontFamily: {
-        sans: ["var(--font-noto-arabic)", "var(--font-manrope)", "Arial", "sans-serif"],
+        sans: [
+          "var(--font-cairo)",
+          "var(--font-noto-arabic)",
+          "Arial",
+          "sans-serif",
+        ],
         latin: ["var(--font-manrope)", "Arial", "sans-serif"],
       },
     },

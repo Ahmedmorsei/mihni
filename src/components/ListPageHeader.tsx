@@ -14,9 +14,13 @@ export default function ListPageHeader({
 }) {
   return (
     <div>
-      <p className="text-sm font-semibold text-brand">{eyebrow}</p>
-      <h1 className="mt-2 text-3xl font-bold">{title}</h1>
-      <p className="mt-2 max-w-2xl text-ink-2">{subtitle}</p>
+      <p className="mihni-chip mihni-chip-jade">{eyebrow}</p>
+      <h1 className="mt-3 text-[28px] font-extrabold leading-[1.35] text-ink">
+        {title}
+      </h1>
+      <p className="mt-1.5 max-w-2xl text-sm leading-7 text-ink-3">
+        {subtitle}
+      </p>
     </div>
   );
 }

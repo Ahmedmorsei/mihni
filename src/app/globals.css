@@ -2,72 +2,94 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Calm Mihni tokens (RGB triplets; Tailwind wraps them with alpha).
-   Light: warm off-white canvas, white surface, ink text, one brand.
-   Dark: the same variables flip; brand-solid/coral-solid stay fixed
-   because white text sits on them in both modes. */
+/* Mihni app-frame tokens (RGB triplets; Tailwind wraps them with alpha).
+   Light: white app frame floating on a blue-to-lavender gradient, ink
+   #111318, cool hairlines, and five structural semantic hues (jade,
+   blue, pink, lavender, sand) used for typed surfaces and chips.
+   Dark: the same variables flip to a deep ink frame; *-solid tokens
+   stay fixed because white text sits on them in both modes. */
 :root {
   color-scheme: light;
-  --canvas: 247 245 240; /* #F7F5F0 */
+  --canvas: 243 245 249; /* #F3F5F9 field / track / inset surface */
   --surface: 255 255 255;
-  --ink: 23 26 24; /* #171A18 */
-  --ink-2: 69 75 71; /* #454B47 */
-  --ink-3: 95 103 97; /* #5F6761 */
-  --line: 227 222 210; /* #E3DED2 */
-  --line-strong: 138 146 140; /* #8A928C */
-  --brand: 11 107 94; /* #0B6B5E */
-  --brand-solid: 11 107 94;
-  --brand-soft: 225 239 234; /* #E1EFEA */
-  --coral-soft: 251 233 228; /* #FBE9E4 */
-  --coral-text: 178 58 46; /* #B23A2E */
-  --coral-solid: 178 58 46;
-  --lavender-soft: 236 232 247; /* #ECE8F7 */
-  --lavender-text: 94 75 158; /* #5E4B9E */
-  --sand-soft: 245 236 215; /* #F5ECD7 */
-  --sand-text: 117 86 26; /* #75561A */
-  --info-soft: 228 237 245; /* #E4EDF5 */
-  --info-text: 47 93 138; /* #2F5D8A */
+  --ink: 17 19 24; /* #111318 */
+  --ink-2: 69 77 92; /* #454D5C */
+  --ink-3: 91 98 112; /* #5B6270 metadata, AA on white and canvas */
+  --line: 228 232 238; /* #E4E8EE */
+  --line-strong: 124 134 152; /* #7C8698 interactive borders */
+  --brand: 23 107 77; /* #176B4D jade deep */
+  --brand-solid: 23 107 77;
+  --brand-soft: 233 246 240; /* #E9F6F0 jade tint */
+  --brand-chip: 209 235 223; /* #D1EBDF */
+  --coral-soft: 251 229 235; /* #FBE5EB pink tint */
+  --coral-text: 169 58 84; /* #A93A54 AA on the pink tint */
+  --coral-solid: 194 67 94; /* #C2435E */
+  --lavender-soft: 235 228 252; /* #EBE4FC */
+  --lavender-text: 70 50 128; /* #463280 */
+  --sand-soft: 253 239 211; /* #FDEFD3 */
+  --sand-text: 138 94 20; /* #8A5E14 AA on the sand tint */
+  --info-soft: 228 238 253; /* #E4EEFD blue tint */
+  --info-text: 47 95 179; /* #2F5FB3 */
+  --danger-soft: 254 240 238; /* #FEF0EE */
+  --danger-text: 180 35 24; /* #B42318 */
+  --danger-solid: 180 35 24;
   --on-ink: 255 255 255;
 }
 
 .dark {
   color-scheme: dark;
-  --canvas: 20 22 18; /* #141612 warm near-black */
-  --surface: 29 32 28; /* #1D201C */
-  --ink: 242 240 233;
-  --ink-2: 201 205 198;
-  --ink-3: 168 174 166;
-  --line: 51 56 48;
-  --line-strong: 124 133 125;
-  --brand: 94 194 176; /* #5EC2B0 text/links on dark */
-  --brand-solid: 11 107 94; /* fixed: white text on top */
-  --brand-soft: 23 51 45;
-  --coral-soft: 58 33 28;
-  --coral-text: 242 169 155;
-  --coral-solid: 178 58 46; /* fixed: white text on top */
-  --lavender-soft: 42 36 64;
-  --lavender-text: 196 184 236;
-  --sand-soft: 51 42 21;
-  --sand-text: 227 200 126;
-  --info-soft: 27 44 61;
-  --info-text: 156 195 229;
-  --on-ink: 23 26 24;
+  --canvas: 23 27 34; /* #171B22 field / track */
+  --surface: 18 21 27; /* #12151B frame */
+  --ink: 242 244 248;
+  --ink-2: 201 207 218;
+  --ink-3: 164 172 186;
+  --line: 38 44 54;
+  --line-strong: 110 120 136;
+  --brand: 110 211 178; /* jade text on dark */
+  --brand-solid: 23 107 77; /* fixed: white text on top */
+  --brand-soft: 20 46 36;
+  --brand-chip: 26 64 49;
+  --coral-soft: 56 28 38;
+  --coral-text: 244 172 190;
+  --coral-solid: 194 67 94; /* fixed: white text on top */
+  --lavender-soft: 40 34 66;
+  --lavender-text: 203 190 245;
+  --sand-soft: 54 43 20;
+  --sand-text: 238 205 140;
+  --info-soft: 24 40 66;
+  --info-text: 164 198 245;
+  --danger-soft: 58 33 28;
+  --danger-text: 242 169 155;
+  --danger-solid: 180 35 24; /* fixed: white text on top */
+  --on-ink: 17 19 24;
 }
 
 body {
-  background: rgb(var(--canvas));
+  /* Gradient backdrop the white app frame floats on. Direction is
+     physical (blue to lavender) in both RTL and LTR. */
+  background: linear-gradient(115deg, #dde6f5 0%, #e7e3f2 55%, #ede4ed 100%);
+  background-attachment: fixed;
   color: rgb(var(--ink));
-  font-family: var(--font-noto-arabic), var(--font-manrope), "Noto Sans Arabic", Arial, sans-serif;
+  font-family:
+    var(--font-cairo), var(--font-noto-arabic), "Cairo", "Noto Sans Arabic",
+    Arial, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+
+.dark body {
+  background: linear-gradient(115deg, #10141d 0%, #16121f 55%, #1a121c 100%);
+  background-attachment: fixed;
 }
 
 html {
-  /* Keep anchored sections clear of the sticky header. */
-  scroll-padding-top: 5.5rem;
+  /* Keep anchored sections clear of the sticky in-frame header. */
+  scroll-padding-top: 6.5rem;
   scroll-behavior: smooth;
 }
 
 ::selection {
-  background: rgb(var(--brand-soft));
+  background: rgb(var(--brand-chip));
   color: rgb(var(--ink));
 }
 
@@ -77,22 +99,158 @@ html {
 }
 
 /* Readable placeholders in both modes (ink-3 flips with the theme). */
-::placeholder { color: rgb(var(--ink-3)); opacity: 1; }
+::placeholder {
+  color: rgb(var(--ink-3));
+  opacity: 1;
+}
 
-button, a { -webkit-tap-highlight-color: transparent; }
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent iOS Safari focus zoom on small screens. */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Buttons and button-like links are softly squared (radius 11px),
+   not full pills. Chips are spans and keep the pill shape; square
+   icon/avatar controls keep their circle. */
+a.rounded-full:not(.h-11):not(.h-12):not(.w-fit),
+button.rounded-full:not(.h-11):not(.h-12):not(.w-fit) {
+  border-radius: 11px;
+}
 
 /* Quiet entrance: fade + small rise. */
-@keyframes mihni-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-.mihni-rise { animation: mihni-rise 420ms cubic-bezier(.22,.8,.32,1) both; }
+@keyframes mihni-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.mihni-rise {
+  animation: mihni-rise 420ms cubic-bezier(0.22, 0.8, 0.32, 1) both;
+}
 
-/* Content cards: white surface, thin warm line, soft warm shadow.
+/* Content cards: hairline border + very soft cool shadow.
    Hover lift only where the card itself is interactive. */
 .mihni-card {
-  box-shadow: inset 0 0 0 1px rgb(var(--line)), 0 10px 30px rgba(60, 52, 35, 0.07);
-  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--line)),
+    0 8px 24px rgba(47, 64, 96, 0.06);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
 }
-a.mihni-card:hover, button.mihni-card:hover { transform: translateY(-2px); }
-a.mihni-card:active, button.mihni-card:active { transform: translateY(-1px); }
+a.mihni-card:hover,
+button.mihni-card:hover {
+  transform: translateY(-2px);
+}
+a.mihni-card:active,
+button.mihni-card:active {
+  transform: translateY(-1px);
+}
+
+/* Segmented tab track: inset field surface, white selected pill. */
+.mihni-segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 13px;
+  background: rgb(var(--canvas));
+  box-shadow: inset 0 0 0 1px rgb(var(--line));
+}
+.mihni-segmented > a,
+.mihni-segmented > button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1rem;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(var(--ink-3));
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+.mihni-segmented > a[aria-current="page"],
+.mihni-segmented > button[aria-pressed="true"],
+.mihni-segmented > button[aria-selected="true"] {
+  background: rgb(var(--surface));
+  color: rgb(var(--ink));
+  font-weight: 800;
+  box-shadow: 0 1px 4px rgba(17, 19, 24, 0.1);
+}
+.mihni-segmented > a:hover,
+.mihni-segmented > button:hover {
+  color: rgb(var(--ink));
+}
+
+/* Semantic chips: pill, tint background, darker same-hue text. */
+.mihni-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.mihni-chip-jade {
+  background: rgb(var(--brand-chip));
+  color: rgb(var(--brand));
+}
+.mihni-chip-blue {
+  background: rgb(var(--info-soft));
+  color: rgb(var(--info-text));
+}
+.mihni-chip-pink {
+  background: rgb(var(--coral-soft));
+  color: rgb(var(--coral-text));
+}
+.mihni-chip-lavender {
+  background: rgb(var(--lavender-soft));
+  color: rgb(var(--lavender-text));
+}
+.mihni-chip-sand {
+  background: rgb(var(--sand-soft));
+  color: rgb(var(--sand-text));
+}
+.mihni-chip-neutral {
+  background: rgb(var(--canvas));
+  color: rgb(var(--ink-2));
+  box-shadow: inset 0 0 0 1px rgb(var(--line));
+}
+
+/* Thin real-progress bar (6px). */
+.mihni-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(var(--line));
+  overflow: hidden;
+}
+.mihni-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: rgb(var(--brand-solid));
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -102,8 +260,16 @@ a.mihni-card:active, button.mihni-card:active { transform: translateY(-1px); }
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  html { scroll-behavior: auto; }
-  .mihni-rise { animation: none !important; }
-  .mihni-card:hover, .mihni-card:active,
-  .hover\:-translate-y-0\.5:hover { transform: none !important; }
+  html {
+    scroll-behavior: auto;
+  }
+  .mihni-rise {
+    animation: none !important;
+  }
+  .mihni-card:hover,
+  .mihni-card:active,
+  .hover\:-translate-y-0\.5:hover,
+  .active\:scale-95:active {
+    transform: none !important;
+  }
 }

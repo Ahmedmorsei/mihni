@@ -134,7 +134,7 @@ export default function SignupPage() {
         {success ? (
           <p
             role="status"
-            className="text-brand text-sm bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-lg px-3 py-3"
+            className="text-brand text-sm bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-[10px] px-3 py-3"
           >
             تحقق من بريدك الإلكتروني لتأكيد حسابك.
             <span className="mt-3 block">
@@ -147,7 +147,7 @@ export default function SignupPage() {
         ) : (
           <form onSubmit={handleSubmit(handleSignup)} className="flex flex-col gap-4">
             {formError && (
-              <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-coral-text dark:border-red-900 dark:bg-red-950/40">
+              <p role="alert" className="rounded-[10px] border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-coral-text dark:border-red-900 dark:bg-red-950/40">
                 {formError}
                 {resendEmail && (
                   <button type="button" onClick={handleResend} disabled={resending || resendCooldown > 0} className="mt-2 block font-semibold text-brand hover:underline disabled:opacity-60">
@@ -166,7 +166,7 @@ export default function SignupPage() {
                 placeholder="اختر اسم مستخدم"
                 autoComplete="username"
                 aria-invalid={errors.username ? "true" : "false"}
-                className="min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand/50 focus:border-brand transition"
+                className="min-h-11 w-full rounded-[14px] border border-line bg-surface px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand/50 focus:border-brand transition"
                 {...register("username")}
               />
               {errors.username && (
@@ -184,7 +184,7 @@ export default function SignupPage() {
                 placeholder="you@example.com" dir="ltr"
                 autoComplete="email"
                 aria-invalid={errors.email ? "true" : "false"}
-                className="min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand/50 focus:border-brand transition"
+                className="min-h-11 w-full rounded-[14px] border border-line bg-surface px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand/50 focus:border-brand transition"
                 {...register("email")}
               />
               {errors.email && (
@@ -234,14 +234,14 @@ export default function SignupPage() {
         {!success && (
           <>
             <div className="flex items-center gap-3 my-5">
-              <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+              <div className="h-px flex-1 bg-line" />
               <span className="text-xs text-ink-2">أو</span>
-              <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+              <div className="h-px flex-1 bg-line" />
             </div>
             <button
               type="button"
               onClick={handleGoogleSignup}
-              className="w-full flex items-center justify-center gap-2 border border-gray-300 dark:border-gray-700 rounded-lg px-3 min-h-11 py-2.5 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+              className="w-full flex items-center justify-center gap-2 border border-line rounded-[10px] px-3 min-h-11 py-2.5 text-sm font-medium hover:bg-canvas transition"
             >
               <svg
                 width="18"
@@ -261,7 +261,7 @@ export default function SignupPage() {
             <button
               type="button"
               onClick={handleGithubSignup}
-              className="w-full flex items-center justify-center gap-2 border border-gray-300 dark:border-gray-700 rounded-lg px-3 min-h-11 py-2.5 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition mt-3"
+              className="w-full flex items-center justify-center gap-2 border border-line rounded-[10px] px-3 min-h-11 py-2.5 text-sm font-medium hover:bg-canvas transition mt-3"
             >
               <svg
                 width="18"

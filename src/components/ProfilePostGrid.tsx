@@ -54,7 +54,7 @@ export default function ProfilePostGrid({ posts }: { posts: GridPost[] }) {
             <li key={post.id}>
               <a
                 href={`#post-${post.id}`}
-                className={`relative block aspect-square overflow-hidden rounded-2xl ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:ring-line ${
+                className={`relative block aspect-square overflow-hidden rounded-[18px] ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:ring-line ${
                   thumb ? "bg-canvas" : "bg-surface"
                 }`}
                 aria-label={post.body.slice(0, 80)}

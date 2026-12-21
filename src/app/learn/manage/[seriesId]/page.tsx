@@ -271,13 +271,13 @@ export default function ManageSeriesDetailPage({
         )}
       </div>
 
-      <h1 className="mt-6 text-3xl font-bold leading-tight">{series.title}</h1>
+      <h1 className="mt-6 text-[28px] font-extrabold leading-[1.35] text-ink leading-tight">{series.title}</h1>
       <p className="mt-2 text-sm font-semibold text-ink-2">
         {statusLabel(series.status)} · {series.category} · {lessons.length}{" "}
         {t("learn.lessonsCount")}
       </p>
       {error && (
-        <p role="alert" className="mt-4 rounded-2xl bg-coral-soft px-4 py-3 text-sm font-bold text-coral-text">
+        <p role="alert" className="mt-4 rounded-[18px] bg-coral-soft px-4 py-3 text-sm font-bold text-coral-text">
           {error}
         </p>
       )}
@@ -312,7 +312,7 @@ export default function ManageSeriesDetailPage({
             ) : (
               <ol className="mt-4 grid gap-4">
                 {lessons.map((lesson, index) => (
-                  <li key={lesson.id} className="rounded-[1.25rem] bg-surface p-5 shadow-card ring-1 ring-line">
+                  <li key={lesson.id} className="rounded-[18px] bg-surface p-5 shadow-card ring-1 ring-line">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <h3 className="font-extrabold leading-7">
                         {t("learn.lesson")} {index + 1}: {lesson.title}

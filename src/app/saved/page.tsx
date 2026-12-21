@@ -127,7 +127,7 @@ export default function SavedPage() {
     <main
       className="mihni-rise mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12"
     >
-      <h1 className="text-3xl font-extrabold">{t("savedPage.title")}</h1>
+      <h1 className="text-[28px] font-extrabold leading-[1.35] text-ink">{t("savedPage.title")}</h1>
       <p className="mt-2 text-sm leading-7 text-ink-2">
         {t("savedPage.subtitle")}
       </p>
@@ -148,7 +148,7 @@ export default function SavedPage() {
       ) : (
         <>
           {unavailable > 0 && (
-            <p role="status" className="mt-6 rounded-[1.25rem] bg-sand-soft p-4 text-sm font-bold text-sand-text">
+            <p role="status" className="mt-6 rounded-[18px] bg-sand-soft p-4 text-sm font-bold text-sand-text">
               {unavailable} {t("savedPage.unavailableNote")}
             </p>
           )}
@@ -156,11 +156,11 @@ export default function SavedPage() {
             {posts.map((post) => (
               <li
                 key={post.id}
-                className="rounded-[1.25rem] bg-surface p-5 text-true-black shadow-card ring-1 ring-line"
+                className="rounded-[18px] bg-surface p-5 text-true-black shadow-card ring-1 ring-line"
               >
                 <Link
                   href={`/pro/${encodeURIComponent(post.author.username)}`}
-                  className="flex items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="flex items-center gap-3 rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   {post.author.avatarUrl ? (
                     <Image

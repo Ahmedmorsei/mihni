@@ -146,10 +146,10 @@ export default function QuizPollAuthoring({ lessonId }: { lessonId: string }) {
   }
 
   return (
-    <div className="mt-5 rounded-panel bg-surface p-4 text-ink dark:bg-night dark:text-ink">
+    <div className="mt-5 rounded-panel bg-surface p-4 text-ink dark:text-ink">
       <h4 className="font-extrabold">{t("learn.authoringTitle")}</h4>
-      <p className="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300">{t("learn.authoringHint")}</p>
-      {error && <p role="alert" className="mt-3 rounded-2xl bg-surface px-4 py-3 text-sm font-bold">{error}</p>}
+      <p className="mt-1 text-sm leading-6 text-ink-2 ">{t("learn.authoringHint")}</p>
+      {error && <p role="alert" className="mt-3 rounded-[18px] bg-surface px-4 py-3 text-sm font-bold">{error}</p>}
       {activities === null ? (
         <p role="status" className="mt-3 text-sm">{t("learn.loadingActivities")}</p>
       ) : activities.length === 0 ? (
@@ -157,7 +157,7 @@ export default function QuizPollAuthoring({ lessonId }: { lessonId: string }) {
       ) : (
         <ul className="mt-3 grid gap-2">
           {activities.map((activity) => (
-            <li key={`${activity.kind}-${activity.id}`} className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-3 dark:bg-night-raised">
+            <li key={`${activity.kind}-${activity.id}`} className="flex flex-wrap items-center gap-2 rounded-[18px] bg-surface p-3">
               <span className="min-w-0 flex-1 font-bold">
                 {activity.kind === "quiz" ? t("learn.quizTitle") : t("learn.pollTitle")}: {activity.title}
                 <span className="ms-2 rounded-full bg-surface px-2 py-0.5 text-xs text-ink">
@@ -189,7 +189,7 @@ export default function QuizPollAuthoring({ lessonId }: { lessonId: string }) {
             <input id={`activity-title-${lessonId}`} className={inputClasses} value={title} maxLength={mode === "quiz" ? 160 : 300} onChange={(e) => setTitle(e.target.value)} />
           </div>
           {mode === "quiz" ? questions.map((q, qi) => (
-            <fieldset key={qi} className="grid gap-3 rounded-2xl bg-surface p-4 dark:bg-night-raised">
+            <fieldset key={qi} className="grid gap-3 rounded-[18px] bg-surface p-4">
               <div>
                 <label className={labelClasses} htmlFor={`q-${lessonId}-${qi}`}>{t("learn.questionLabel")} {qi + 1}</label>
                 <input id={`q-${lessonId}-${qi}`} className={inputClasses} value={q.prompt} maxLength={500}

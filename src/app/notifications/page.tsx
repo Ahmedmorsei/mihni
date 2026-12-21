@@ -77,10 +77,10 @@ export default function NotificationsPage() {
   }, []);
 
   return (
-    <main dir="rtl" className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="text-2xl font-bold">الإشعارات</h1>
+    <main dir="rtl" className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:py-8">
+      <h1 className="text-[28px] font-extrabold leading-[1.35] text-ink">الإشعارات</h1>
       {error && (
-        <div role="alert" className="mt-4 rounded-[1.25rem] bg-coral-soft px-5 py-4 text-sm font-bold text-coral-text">
+        <div role="alert" className="mt-4 rounded-[18px] bg-coral-soft px-5 py-4 text-sm font-bold text-coral-text">
           <p>{error}</p>
           <Link href="/notifications" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-true-black px-5 font-extrabold text-soft-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">إعادة المحاولة</Link>
         </div>
@@ -90,20 +90,20 @@ export default function NotificationsPage() {
       ) : guest ? (
         <div className="mt-6 rounded-panel bg-surface p-6 shadow-card ring-1 ring-line">
           <h2 className="font-extrabold">سجّل الدخول لعرض إشعاراتك</h2>
-          <p className="mt-1 leading-7 text-gray-700 dark:text-gray-200">الإشعارات مرتبطة بحسابك، وتظهر هنا بعد تسجيل الدخول.</p>
+          <p className="mt-1 leading-7 text-ink-2">الإشعارات مرتبطة بحسابك، وتظهر هنا بعد تسجيل الدخول.</p>
           <Link href="/login?redirectTo=%2Fnotifications" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-true-black px-6 font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">تسجيل الدخول</Link>
         </div>
       ) : rows.length === 0 && !error ? (
-        <p className="mt-6 rounded-[1.25rem] border border-line bg-surface p-6 text-center text-sm leading-7 text-ink-2 shadow-card">
+        <p className="mt-6 rounded-[18px] border border-line bg-surface p-6 text-center text-sm leading-7 text-ink-2 shadow-card">
           لا توجد إشعارات بعد. ستصلك هنا الرسائل والتقييمات الجديدة.
         </p>
       ) : (
         <ul className="mt-6 space-y-3">
           {rows.map((row) => (
             <li key={row.id}>
-              <Link href={notificationHref(row, ownUsername, usernames.get(row.actor_id))} className="flex min-h-14 items-center justify-between gap-3 rounded-[1.25rem] border border-line bg-surface p-4 shadow-card transition hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+              <Link href={notificationHref(row, ownUsername, usernames.get(row.actor_id))} className="flex min-h-14 items-center justify-between gap-3 rounded-[18px] border border-line bg-surface p-4 shadow-card transition hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                 <span className="flex items-center gap-2 text-sm font-medium">
-                  {row.read_at === null && <span className="shrink-0 rounded-full bg-coral-soft px-2 py-0.5 text-xs font-extrabold text-coral-text">جديد<span className="sr-only"> — إشعار غير مقروء</span></span>}
+                  {row.read_at === null && <span className="mihni-chip mihni-chip-pink shrink-0">جديد<span className="sr-only"> — إشعار غير مقروء</span></span>}
                   {notificationText(row, names.get(row.actor_id) ?? "مهني")}
                 </span>
                 <time dateTime={row.created_at} className="shrink-0 text-xs font-semibold text-ink-2">

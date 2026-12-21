@@ -94,11 +94,11 @@ export default function PostOwnerControls({
   }
 
   const textBtn =
-    "inline-flex min-h-11 items-center rounded-full px-3 text-sm font-extrabold text-gray-700 hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 dark:text-gray-200 dark:hover:bg-canvas/40";
+    "inline-flex min-h-11 items-center rounded-full px-3 text-sm font-extrabold text-ink-2 hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 dark:hover:bg-canvas/40";
 
   if (editing) {
     return (
-      <div className="mt-4 rounded-panel bg-canvas p-4 dark:bg-night/60">
+      <div className="mt-4 rounded-panel bg-canvas p-4 /60">
         <label htmlFor={`edit-post-${postId}`} className="text-sm font-extrabold">
           {t("post.editLabel")}
         </label>
@@ -108,7 +108,7 @@ export default function PostOwnerControls({
           onChange={(event) => setDraft(event.target.value)}
           rows={4}
           maxLength={MAX_POST_LENGTH}
-          className="mt-2 w-full rounded-2xl border border-gray-200 px-4 py-3 leading-7 dark:border-gray-700 dark:bg-night"
+          className="mt-2 w-full rounded-[18px] border border-line px-4 py-3 leading-7"
         />
         <p className="mt-1 text-end text-xs font-semibold text-ink-3">
           {draft.trim().length}/{MAX_POST_LENGTH}

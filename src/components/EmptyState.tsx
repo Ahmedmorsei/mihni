@@ -20,18 +20,27 @@ export default function EmptyState({
   tone?: "empty" | "error";
 }) {
   return (
-    <div role={tone === "error" ? "alert" : undefined} className={tone === "error" ? "mt-8 rounded-[1.25rem] bg-coral-soft p-8 text-center text-coral-text" : "mt-8 rounded-[1.25rem] border border-line bg-surface p-8 text-center shadow-card"}>
-      <p className="text-lg font-semibold">{title}</p>
+    <div
+      role={tone === "error" ? "alert" : undefined}
+      className={
+        tone === "error"
+          ? "mt-7 rounded-[18px] bg-coral-soft p-8 text-center text-coral-text"
+          : "mt-7 rounded-[18px] border border-line bg-surface p-8 text-center shadow-card"
+      }
+    >
+      <p className="text-[17px] font-extrabold text-ink">{title}</p>
       {description && (
-        <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-ink-2">{description}</p>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-ink-2">
+          {description}
+        </p>
       )}
       {ctaHref && ctaLabel && (
         <Link
           href={ctaHref}
           className={
             ctaVariant === "primary"
-              ? "mt-5 inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-              : "mt-5 inline-flex min-h-11 items-center rounded-full border border-gray-300 bg-surface px-6 text-sm font-extrabold text-true-black hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-gray-700 dark:bg-night dark:text-ink"
+              ? "mt-5 inline-flex min-h-11 items-center rounded-[10px] bg-ink px-6 text-sm font-extrabold text-on-ink shadow-sm transition hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              : "mt-5 inline-flex min-h-11 items-center rounded-[10px] bg-canvas px-6 text-sm font-extrabold text-ink ring-1 ring-line transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           }
         >
           {ctaLabel}

@@ -99,7 +99,7 @@ export default function OnboardingPage() {
     <main
       className="mihni-rise mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12"
     >
-      <h1 className="text-3xl font-extrabold">{t("onboarding.title")}</h1>
+      <h1 className="text-[28px] font-extrabold leading-[1.35] text-ink">{t("onboarding.title")}</h1>
       <p className="mt-2 text-sm leading-7 text-ink-2">
         {t("onboarding.subtitle")}
       </p>
@@ -109,7 +109,7 @@ export default function OnboardingPage() {
           <Spinner className="h-6 w-6 text-brand" />
         </div>
       ) : loadError ? (
-        <p role="alert" className="mt-8 rounded-[1.25rem] bg-coral-soft p-6 text-center font-semibold text-coral-text">
+        <p role="alert" className="mt-8 rounded-[18px] bg-coral-soft p-6 text-center font-semibold text-coral-text">
           {t("onboarding.loadError")}
         </p>
       ) : (
@@ -121,7 +121,7 @@ export default function OnboardingPage() {
               aria-valuemin={0}
               aria-valuemax={progress.total}
               aria-valuenow={progress.done}
-              className="h-3 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-night"
+              className="mihni-progress flex-1"
             >
               <div
                 className="h-full rounded-full bg-brand-solid transition-[width]"
@@ -151,7 +151,7 @@ export default function OnboardingPage() {
               {steps.map((step, index) => (
                 <li
                   key={step.key}
-                  className="flex items-center gap-4 rounded-[1.25rem] bg-surface p-4 text-true-black shadow-card ring-1 ring-line"
+                  className="flex items-center gap-4 rounded-[18px] bg-surface p-4 text-true-black shadow-card ring-1 ring-line"
                 >
                   <span
                     aria-hidden="true"

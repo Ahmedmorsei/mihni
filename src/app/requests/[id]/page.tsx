@@ -36,24 +36,24 @@ export default async function RequestsDetailPage({ params }: { params: { id: str
       <article className="mt-5 overflow-hidden rounded-panel border border-line bg-surface shadow-card">
         <div aria-hidden="true" className="h-1 bg-brand-solid" />
         <div className="p-6 sm:p-10">
-          <h1 className="text-2xl font-bold sm:text-3xl">{row.title}</h1>
+          <h1 className="text-[26px] font-extrabold leading-[1.4] text-ink">{row.title}</h1>
           <div className="mt-3 flex flex-wrap gap-1.5">
             <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">{categoryLabels[row.category]}</span>
-            {row.location && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-ink-2 dark:bg-night">{row.location}</span>}
+            {row.location && <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-2">{row.location}</span>}
             {row.status === "closed" && <span className="rounded-full bg-coral-soft px-2.5 py-1 text-xs font-medium text-coral-text">مغلق</span>}
           </div>
           <p className="mt-3 text-sm text-ink-2">
             نُشر في <time dateTime={row.created_at}>{formatDate("ar", row.created_at)}</time>
           </p>
 
-          <section className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-800">
+          <section className="mt-8 border-t border-line pt-6 ">
             <h2 className="text-base font-bold">وصف الطلب</h2>
             <p className="mt-3 whitespace-pre-wrap leading-8 text-ink-2">{row.description}</p>
           </section>
 
-          <section className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-800">
+          <section className="mt-8 border-t border-line pt-6 ">
             <h2 className="text-base font-bold">صاحب الطلب</h2>
-            <Link href={`/pro/${owner.username}`} className="mt-3 flex items-center gap-3 rounded-xl bg-gray-50 p-4 dark:bg-night">
+            <Link href={`/pro/${owner.username}`} className="mt-3 flex items-center gap-3 rounded-[14px] bg-canvas p-4">
               {owner.avatar_url ? (
                 <Image src={owner.avatar_url} alt="" width={48} height={48} unoptimized className="h-12 w-12 rounded-full object-cover" />
               ) : (

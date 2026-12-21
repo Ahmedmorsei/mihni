@@ -177,7 +177,7 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
         </Link>
         <Link
           href="/learn/manage"
-          className="inline-flex min-h-[44px] items-center rounded-full bg-surface px-4 py-2 text-sm font-semibold text-ink ring-1 ring-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-night-raised dark:text-ink dark:ring-gray-700"
+          className="inline-flex min-h-[44px] items-center rounded-full bg-surface px-4 py-2 text-sm font-semibold text-ink ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-ink"
         >
           {t("learn.manageCta")}
         </Link>
@@ -194,9 +194,9 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
         <>
           {state.series.cover_url?.startsWith("https://") && (
             // eslint-disable-next-line @next/next/no-img-element -- author-supplied https cover; next/image has no remote patterns configured
-            <img src={state.series.cover_url} alt="" loading="lazy" referrerPolicy="no-referrer" className="mt-6 aspect-video w-full rounded-panel object-cover" />
+            <img src={state.series.cover_url} alt="" loading="lazy" referrerPolicy="no-referrer" className="mt-6 aspect-video w-full rounded-[18px] object-cover" />
           )}
-          <h1 className="mt-6 text-3xl font-bold leading-tight">{state.series.title}</h1>
+          <h1 className="mt-6 text-[28px] font-extrabold leading-[1.35] text-ink leading-tight">{state.series.title}</h1>
           {state.series.description && (
             <p className="mt-2 text-sm leading-7 text-ink-2">
               {state.series.description}
@@ -205,23 +205,23 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
           {state.userId && percent !== null && (
             <section
               aria-label={t("learn.seriesProgress")}
-              className="mt-6 rounded-panel bg-surface p-5 text-ink shadow-card ring-1 ring-line"
+              className="mt-6 rounded-[18px] bg-brand-soft p-5 text-ink"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-extrabold">{t("learn.seriesProgress")}</h2>
                 <span className="text-sm font-extrabold">{percent}%</span>
               </div>
               <div
-                className="mt-3 h-3 overflow-hidden rounded-full bg-canvas"
+                className="mihni-progress mt-3 bg-surface"
                 role="progressbar"
                 aria-valuenow={percent}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-label={t("learn.seriesProgress")}
               >
-                <div className="h-full bg-brand-solid" style={{ width: `${percent}%` }} />
+                <span style={{ width: `${percent}%` }} />
               </div>
-              <p className="mt-3 text-xs font-semibold leading-5 text-gray-700 dark:text-gray-200">
+              <p className="mt-3 text-xs font-semibold leading-5 text-ink-2">
                 {t("learn.progressPrivate")}
               </p>
               {upcoming && (
@@ -246,19 +246,19 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
             </p>
           )}
           {progressError && (
-            <p role="alert" className="mt-4 rounded-2xl bg-coral-soft px-4 py-3 text-sm font-bold text-coral-text">
+            <p role="alert" className="mt-4 rounded-[18px] bg-coral-soft px-4 py-3 text-sm font-bold text-coral-text">
               {progressError}
             </p>
           )}
           {state.lessons.length === 0 ? (
             <EmptyState title={t("learn.noLessons")} />
           ) : (
-            <ol className="mt-8 space-y-8">
+            <ol className="mt-7 space-y-5">
               {state.lessons.map((lesson, index) => {
                 const progress = state.progress.get(lesson.id) ?? null;
                 return (
-                  <li key={lesson.id} id={`lesson-${lesson.id}`} className="scroll-mt-24">
-                    <h2 className="mb-1 text-xl font-bold leading-8">
+                  <li key={lesson.id} id={`lesson-${lesson.id}`} className="scroll-mt-28 rounded-[18px] border border-line bg-surface p-5 shadow-card sm:p-6">
+                    <h2 className="mb-1 text-[17px] font-extrabold leading-7 text-ink">
                       {t("learn.lesson")} {index + 1}: {lesson.title}
                     </h2>
                     {lesson.summary && (
@@ -267,7 +267,7 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
                       </p>
                     )}
                     {lesson.body && (
-                      <p className="mb-3 whitespace-pre-line text-sm leading-7 text-gray-700 dark:text-gray-200">
+                      <p className="mb-3 whitespace-pre-line text-sm leading-7 text-ink-2">
                         {lesson.body}
                       </p>
                     )}

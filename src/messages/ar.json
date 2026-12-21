@@ -29,7 +29,8 @@
     "settings": "الإعدادات",
     "onboarding": "خطوات البداية",
     "explore": "استكشف",
-    "learn": "تعلّم"
+    "learn": "تعلّم",
+    "growthSpaces": "مساحات النمو"
   },
   "footer": {
     "tagline": "سوق الشغل الحقيقي.. بثقة."
@@ -129,12 +130,14 @@
     "jobsEmpty": "لا توجد فرص مفتوحة الآن.",
     "feedEmptyTitle": "الخلاصة فارغة حتى الآن",
     "feedEmptyDiscover": "اكتشف المحترفين",
-    "feedEmptyLearn": "تصفح سلاسل التعلم"
+    "feedEmptyLearn": "تصفح سلاسل التعلم",
+    "greeting": "أهلًا بك في مِهني",
+    "greetingSub": "تابع مجتمعك المهني، وشارك عملك، وتعلّم خطوة بخطوة."
   },
   "theme": {
     "toggleLabel": "تغيير المظهر الداكن",
-    "light": "☀️ فاتح",
-    "dark": "🌙 داكن"
+    "light": "فاتح",
+    "dark": "داكن"
   },
   "language": {
     "label": "اللغة"
@@ -355,7 +358,7 @@
   "explore": {
     "title": "استكشف",
     "subtitle": "ابحث عن أشخاص ومنشورات وهاشتاج ومهارات في مكان واحد.",
-    "searchPlaceholder": "ابحث بالاسم أو @المستخدم أو #هاشتاج أو مهارة…",
+    "searchPlaceholder": "ابحث عن شخص أو مهارة أو منشور…",
     "searchLabel": "البحث في مِهني",
     "tabAll": "الكل",
     "tabPeople": "أشخاص",

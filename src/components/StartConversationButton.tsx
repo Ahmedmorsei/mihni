@@ -25,7 +25,7 @@ export default function StartConversationButton({ otherUserId }: { otherUserId: 
   if (me === undefined || me === otherUserId) return null;
   if (me === null) {
     return (
-      <Link href="/login" className="inline-block rounded-lg bg-brand-solid px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-solid/90">
+      <Link href="/login" className="inline-block rounded-[10px] bg-brand-solid px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-solid/90">
         سجّل الدخول للمراسلة
       </Link>
     );
@@ -61,7 +61,7 @@ export default function StartConversationButton({ otherUserId }: { otherUserId: 
 
   return (
     <span className="inline-flex flex-col gap-1">
-      <button type="button" onClick={start} disabled={busy} className="rounded-lg bg-brand-solid px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-solid/90 disabled:opacity-60">
+      <button type="button" onClick={start} disabled={busy} className="rounded-[10px] bg-brand-solid px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-solid/90 disabled:opacity-60">
         {busy ? "جارٍ الفتح…" : "مراسلة"}
       </button>
       {error && <span role="alert" className="text-sm text-coral-text">{error}</span>}

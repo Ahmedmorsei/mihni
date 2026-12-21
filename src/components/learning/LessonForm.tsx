@@ -129,7 +129,7 @@ export default function LessonForm({
         </select>
       </label>
       {error && (
-        <p role="alert" className="rounded-2xl bg-surface px-4 py-3 text-sm font-bold text-ink">
+        <p role="alert" className="rounded-[18px] bg-surface px-4 py-3 text-sm font-bold text-ink">
           {error}
         </p>
       )}

@@ -77,7 +77,7 @@ function StoryAvatar({
         width={size}
         height={size}
         unoptimized
-        className="shrink-0 rounded-full object-cover ring-4 ring-surface dark:ring-night-raised"
+        className="shrink-0 rounded-full object-cover ring-2 ring-surface dark:ring-night-raised"
         style={{ width: size, height: size }}
       />
     );
@@ -85,7 +85,7 @@ function StoryAvatar({
   return (
     <span
       aria-hidden="true"
-      className="flex shrink-0 items-center justify-center rounded-full bg-brand-soft text-xl font-extrabold text-true-black ring-4 ring-surface dark:ring-night-raised"
+      className="flex shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-extrabold text-brand ring-2 ring-surface dark:ring-night-raised"
       style={{ width: size, height: size }}
     >
       {avatarInitial(name)}
@@ -100,7 +100,10 @@ export default function StoriesBar() {
   const [groups, setGroups] = useState<StoryGroup[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [viewer, setViewer] = useState<{ authorId: string; index: number } | null>(null);
+  const [viewer, setViewer] = useState<{
+    authorId: string;
+    index: number;
+  } | null>(null);
   const [paused, setPaused] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
 
@@ -130,12 +133,13 @@ export default function StoriesBar() {
   }, [load]);
 
   const ownGroup = useMemo(
-    () => (me ? groups?.find((group) => group.authorId === me) ?? null : null),
-    [groups, me]
+    () =>
+      me ? (groups?.find((group) => group.authorId === me) ?? null) : null,
+    [groups, me],
   );
   const otherGroups = useMemo(
     () => (groups ?? []).filter((group) => group.authorId !== me),
-    [groups, me]
+    [groups, me],
   );
   const canPublish = Boolean(me && ownProfile?.username);
 
@@ -144,11 +148,13 @@ export default function StoriesBar() {
       const { hours, minutes } = storyTimeLeft(expiresAt);
       const format = (value: number) =>
         new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en").format(value);
-      if (hours >= 1) return t("stories.hoursLeft").replace("{count}", format(hours));
-      if (minutes >= 1) return t("stories.minutesLeft").replace("{count}", format(minutes));
+      if (hours >= 1)
+        return t("stories.hoursLeft").replace("{count}", format(hours));
+      if (minutes >= 1)
+        return t("stories.minutesLeft").replace("{count}", format(minutes));
       return t("stories.expiresSoon");
     },
-    [locale, t]
+    [locale, t],
   );
 
   const openViewer = (authorId: string) => {
@@ -156,73 +162,132 @@ export default function StoriesBar() {
     setViewer({ authorId, index: 0 });
   };
 
+  // Rectangular story cards (not circular avatars): the latest
+  // story image covers the tile, text stories use their chosen
+  // background, and the author name sits in a white pill at the base.
+  const tileClasses =
+    "relative block h-[144px] w-24 overflow-hidden rounded-[16px] text-start ring-1 ring-line transition hover:ring-2 hover:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-[104px]";
+
   const addTile = (
-    <li className="w-20 shrink-0 text-center">
+    <li className="shrink-0">
       {me === undefined ? (
-        <span className="block py-6 text-xs text-ink-2" role="status">
+        <span
+          className="flex h-[144px] w-24 items-center justify-center rounded-[16px] bg-canvas px-2 text-center text-xs font-semibold text-ink-3 sm:w-[104px]"
+          role="status"
+        >
           {t("stories.loading")}
         </span>
       ) : canPublish ? (
         <button
           type="button"
           onClick={() => setComposerOpen(true)}
-          className="block w-full rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className={`${tileClasses} bg-canvas`}
         >
-          <span className="relative mx-auto block w-fit">
-            <StoryAvatar
-              src={ownProfile?.avatar_url ?? null}
-              name={ownProfile?.full_name || ownProfile?.username || ""}
+          {ownProfile?.avatar_url ? (
+            <Image
+              src={ownProfile.avatar_url}
+              alt=""
+              fill
+              unoptimized
+              className="object-cover"
             />
+          ) : (
             <span
               aria-hidden="true"
-              className="absolute -bottom-1 -end-1 flex h-6 w-6 items-center justify-center rounded-full bg-true-black text-soft-white ring-2 ring-surface dark:ring-night-raised"
+              className="absolute inset-0 flex items-start justify-center bg-brand-soft pt-5 text-2xl font-extrabold text-brand"
             >
-              <PlusIcon className="h-4 w-4" />
+              {avatarInitial(
+                ownProfile?.full_name || ownProfile?.username || "",
+              )}
             </span>
+          )}
+          <span
+            aria-hidden="true"
+            className="absolute end-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-ink text-on-ink ring-2 ring-surface"
+          >
+            <PlusIcon className="h-4 w-4" />
           </span>
-          <span className="mt-2 block text-xs font-bold leading-5">{t("stories.addYours")}</span>
+          <span className="absolute inset-x-2 bottom-2 truncate rounded-full bg-surface px-2 py-1 text-center text-xs font-extrabold text-ink shadow-sm">
+            {t("stories.addYours")}
+          </span>
         </button>
       ) : (
         <Link
           href={me ? "/profile" : "/login"}
-          className="block rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className={`${tileClasses} bg-lavender-soft`}
         >
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-brand ring-4 ring-surface">
-            <PlusIcon />
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 flex items-start justify-center pt-5 text-lavender-text"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-surface">
+              <PlusIcon />
+            </span>
           </span>
-          <span className="mt-2 block text-xs font-bold leading-5">
-            {me ? t("stories.completeProfileToShare") : t("stories.signInToShare")}
+          <span className="absolute inset-x-2 bottom-2 rounded-full bg-surface px-2 py-1 text-center text-xs font-extrabold leading-5 text-ink shadow-sm">
+            {me
+              ? t("stories.completeProfileToShare")
+              : t("stories.signInToShare")}
           </span>
         </Link>
       )}
     </li>
   );
 
-  const groupTile = (group: StoryGroup, label?: string) => (
-    <li key={group.authorId} className="w-20 shrink-0 text-center">
-      <button
-        type="button"
-        onClick={() => openViewer(group.authorId)}
-        aria-label={t("stories.openStory").replace("{name}", group.authorName)}
-        className="block w-full rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-      >
-        <span className="mx-auto block w-fit rounded-full bg-brand-solid p-1">
-          <StoryAvatar src={group.authorAvatar} name={group.authorName} size={60} />
-        </span>
-        <span className="mt-2 block truncate text-xs font-bold">
-          {label ?? group.authorName}
-        </span>
-        <span className="block text-xs font-semibold text-ink-2">
-          {timeLeftLabel(group.stories[group.stories.length - 1].expiresAt)}
-        </span>
-      </button>
-    </li>
-  );
+  const groupTile = (group: StoryGroup, label?: string) => {
+    const latest = group.stories[group.stories.length - 1];
+    return (
+      <li key={group.authorId} className="shrink-0">
+        <button
+          type="button"
+          onClick={() => openViewer(group.authorId)}
+          aria-label={t("stories.openStory").replace(
+            "{name}",
+            group.authorName,
+          )}
+          className={`${tileClasses} ${latest.imageUrl ? "bg-canvas" : backgroundClasses[latest.background]}`}
+        >
+          {latest.imageUrl ? (
+            <Image
+              src={latest.imageUrl}
+              alt=""
+              fill
+              unoptimized
+              className="object-cover"
+            />
+          ) : (
+            <span aria-hidden="true" className="absolute inset-0">
+              <span className="absolute -end-5 -top-5 h-20 w-20 rounded-full bg-surface/50" />
+              <span className="absolute start-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-surface text-base font-extrabold text-brand">
+                {avatarInitial(group.authorName)}
+              </span>
+            </span>
+          )}
+          <span className="absolute inset-x-2 bottom-2 flex items-center gap-1.5 rounded-full bg-surface py-1 pe-2 ps-1 shadow-sm">
+            <StoryAvatar
+              src={group.authorAvatar}
+              name={group.authorName}
+              size={20}
+            />
+            <span className="min-w-0 flex-1 truncate text-xs font-extrabold text-ink">
+              {label ?? group.authorName}
+            </span>
+            <span className="shrink-0 text-xs font-semibold text-ink-3">
+              {timeLeftLabel(latest.expiresAt)}
+            </span>
+          </span>
+        </button>
+      </li>
+    );
+  };
 
   return (
-    <section aria-labelledby="home-stories-bar-title" className="mt-9">
+    <section aria-labelledby="home-stories-bar-title" className="mt-7">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 id="home-stories-bar-title" className="text-xl font-extrabold">
+        <h2
+          id="home-stories-bar-title"
+          className="text-[17px] font-extrabold text-ink"
+        >
           {t("stories.title")}
         </h2>
         <p className="text-sm font-semibold text-ink-2">
@@ -231,13 +296,19 @@ export default function StoriesBar() {
       </div>
 
       {notice && (
-        <p role="status" className="mt-3 rounded-soft bg-brand-soft px-5 py-3 text-sm font-bold text-brand">
+        <p
+          role="status"
+          className="mt-3 rounded-soft bg-brand-soft px-5 py-3 text-sm font-bold text-brand"
+        >
           {notice}
         </p>
       )}
 
       {loadError ? (
-        <div role="alert" className="mt-4 rounded-[1.25rem] bg-coral-soft px-6 py-5 text-sm font-semibold text-coral-text">
+        <div
+          role="alert"
+          className="mt-4 rounded-[18px] bg-coral-soft px-6 py-5 text-sm font-semibold text-coral-text"
+        >
           <p>{t("stories.loadError")}</p>
           <button
             type="button"
@@ -253,13 +324,13 @@ export default function StoriesBar() {
         </p>
       ) : (
         <>
-          <ul className="mt-4 flex gap-4 overflow-x-auto pb-2">
+          <ul className="mt-3 flex gap-3 overflow-x-auto pb-2">
             {addTile}
             {ownGroup && groupTile(ownGroup, t("stories.yourStory"))}
             {otherGroups.map((group) => groupTile(group))}
           </ul>
           {!ownGroup && otherGroups.length === 0 && (
-            <p className="mt-2 rounded-soft bg-surface px-5 py-4 text-sm leading-7 text-gray-700 ring-1 ring-line dark:text-gray-200">
+            <p className="mt-2 rounded-soft bg-surface px-5 py-4 text-sm leading-7 text-ink-2 ring-1 ring-line ">
               {t("stories.empty")}
             </p>
           )}
@@ -331,10 +402,14 @@ function StoryViewer({
   const [fill, setFill] = useState(0);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  const groupIndex = groups.findIndex((group) => group.authorId === viewer.authorId);
+  const groupIndex = groups.findIndex(
+    (group) => group.authorId === viewer.authorId,
+  );
   const group = groupIndex >= 0 ? groups[groupIndex] : null;
   const story: Story | null =
-    group && viewer.index < group.stories.length ? group.stories[viewer.index] : null;
+    group && viewer.index < group.stories.length
+      ? group.stories[viewer.index]
+      : null;
   const isOwn = Boolean(me && group && group.authorId === me);
 
   const close = useCallback(() => setViewer(null), [setViewer]);
@@ -358,7 +433,10 @@ function StoryViewer({
       setViewer({ authorId: group.authorId, index: viewer.index - 1 });
     } else if (groupIndex > 0) {
       const previous = groups[groupIndex - 1];
-      setViewer({ authorId: previous.authorId, index: previous.stories.length - 1 });
+      setViewer({
+        authorId: previous.authorId,
+        index: previous.stories.length - 1,
+      });
     }
     setConfirmDelete(false);
     setError(null);
@@ -369,7 +447,11 @@ function StoryViewer({
   useEffect(() => {
     if (!storyId || paused || confirmDelete) return;
     // Reduced motion: no auto-advance; the reader moves manually.
-    if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
     setFill(0);
     const frame = requestAnimationFrame(() => setFill(100));
     const timer = setTimeout(goNext, STORY_VIEW_MS);
@@ -413,7 +495,10 @@ function StoryViewer({
       await onChanged(t("stories.deleted"));
       if (wasLast) close();
       else if (viewer.index >= group!.stories.length - 1) {
-        setViewer({ authorId: group!.authorId, index: Math.max(0, viewer.index - 1) });
+        setViewer({
+          authorId: group!.authorId,
+          index: Math.max(0, viewer.index - 1),
+        });
       }
       setConfirmDelete(false);
     } catch {
@@ -437,7 +522,10 @@ function StoryViewer({
       >
         <div className="flex gap-1.5 px-4 pt-4" aria-hidden="true">
           {group.stories.map((item, index) => (
-            <span key={item.id} className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-white/15">
+            <span
+              key={item.id}
+              className="h-1.5 flex-1 overflow-hidden rounded-full bg-line dark:bg-white/15"
+            >
               <span
                 className="block h-full rounded-full bg-brand-solid"
                 style={
@@ -463,9 +551,15 @@ function StoryViewer({
             href={`/pro/${group.authorUsername}`}
             className="flex min-w-0 items-center gap-3 rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <StoryAvatar src={group.authorAvatar} name={group.authorName} size={44} />
+            <StoryAvatar
+              src={group.authorAvatar}
+              name={group.authorName}
+              size={44}
+            />
             <span className="min-w-0">
-              <span className="block truncate font-extrabold">{group.authorName}</span>
+              <span className="block truncate font-extrabold">
+                {group.authorName}
+              </span>
               <span className="block text-xs font-semibold text-ink-2">
                 {timeLeftLabel(story.expiresAt)}
               </span>
@@ -492,7 +586,7 @@ function StoryViewer({
           </span>
         </div>
 
-        <div className="relative mx-4 aspect-[4/5] max-h-[62vh] overflow-hidden rounded-[1.25rem] bg-surface dark:bg-canvas">
+        <div className="relative mx-4 aspect-[4/5] max-h-[62vh] overflow-hidden rounded-[18px] bg-surface dark:bg-canvas">
           {story.kind === "image" && story.imageUrl ? (
             <>
               <Image
@@ -504,14 +598,22 @@ function StoryViewer({
                 className="object-cover"
               />
               {story.body && (
-                <p dir="auto" className="absolute inset-x-3 bottom-3 rounded-soft bg-black/70 px-4 py-3 font-bold leading-7 text-white">
+                <p
+                  dir="auto"
+                  className="absolute inset-x-3 bottom-3 rounded-soft bg-black/70 px-4 py-3 font-bold leading-7 text-white"
+                >
                   {story.body}
                 </p>
               )}
             </>
           ) : (
-            <div className={`flex h-full items-center justify-center p-8 ${backgroundClasses[story.background]}`}>
-              <p dir="auto" className="whitespace-pre-wrap text-center text-2xl font-extrabold leading-relaxed text-true-black">
+            <div
+              className={`flex h-full items-center justify-center p-8 ${backgroundClasses[story.background]}`}
+            >
+              <p
+                dir="auto"
+                className="whitespace-pre-wrap text-center text-2xl font-extrabold leading-relaxed text-true-black"
+              >
                 {story.body}
               </p>
             </div>
@@ -532,19 +634,24 @@ function StoryViewer({
 
         <div className="px-4 py-4">
           {error && (
-            <p role="alert" className="mb-3 text-sm font-semibold text-coral-text">
+            <p
+              role="alert"
+              className="mb-3 text-sm font-semibold text-coral-text"
+            >
               {error}
             </p>
           )}
           {isOwn ? (
             confirmDelete ? (
               <div className="flex flex-wrap items-center gap-2">
-                <p className="w-full text-sm font-bold">{t("stories.deleteConfirm")}</p>
+                <p className="w-full text-sm font-bold">
+                  {t("stories.deleteConfirm")}
+                </p>
                 <button
                   type="button"
                   onClick={remove}
                   disabled={busy}
-                  className="min-h-11 rounded-full bg-coral-solid px-5 font-extrabold text-white disabled:opacity-60"
+                  className="min-h-11 rounded-full bg-danger-solid px-5 font-extrabold text-white disabled:opacity-60"
                 >
                   {t("stories.deleteYes")}
                 </button>
@@ -560,7 +667,7 @@ function StoryViewer({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="min-h-11 rounded-full border border-gray-300 px-5 text-sm font-extrabold hover:border-coral-text hover:text-coral-text dark:border-gray-700"
+                className="min-h-11 rounded-full border border-line px-5 text-sm font-extrabold hover:border-coral-text hover:text-coral-text "
               >
                 {t("stories.deleteStory")}
               </button>
@@ -624,7 +731,9 @@ function StoryComposer({
   const [body, setBody] = useState("");
   const [caption, setCaption] = useState("");
   const [background, setBackground] = useState<StoryBackground>("sky");
-  const [draft, setDraft] = useState<Omit<PostMediaDraft, "altText"> | null>(null);
+  const [draft, setDraft] = useState<Omit<PostMediaDraft, "altText"> | null>(
+    null,
+  );
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [altText, setAltText] = useState("");
   const [processing, setProcessing] = useState(false);
@@ -643,7 +752,7 @@ function StoryComposer({
     () => () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     },
-    [previewUrl]
+    [previewUrl],
   );
 
   async function pickImage(file: File | undefined) {
@@ -677,7 +786,7 @@ function StoryComposer({
           ? t("stories.altRequired")
           : problem === "text_required"
             ? t("stories.textRequired")
-            : t("stories.tooLong")
+            : t("stories.tooLong"),
       );
       return;
     }
@@ -707,7 +816,7 @@ function StoryComposer({
       setError(
         caught instanceof StoryError && caught.code === "upload"
           ? t("stories.imageError")
-          : t("stories.publishError")
+          : t("stories.publishError"),
       );
     } finally {
       setBusy(false);
@@ -737,7 +846,9 @@ function StoryComposer({
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-extrabold">{t("stories.createTitle")}</h2>
+            <h2 className="text-2xl font-extrabold">
+              {t("stories.createTitle")}
+            </h2>
             <p className="mt-1 text-sm font-semibold text-ink-2">
               {t("stories.createHint")}
             </p>
@@ -752,7 +863,11 @@ function StoryComposer({
           </button>
         </div>
 
-        <div role="group" aria-label={t("stories.createTitle")} className="mt-5 flex rounded-full bg-canvas p-1 ring-1 ring-line">
+        <div
+          role="group"
+          aria-label={t("stories.createTitle")}
+          className="mt-5 flex rounded-full bg-canvas p-1 ring-1 ring-line"
+        >
           {(
             [
               ["text", t("stories.tabText")],
@@ -777,12 +892,20 @@ function StoryComposer({
 
         {tab === "text" ? (
           <div className="mt-5">
-            <div className={`flex min-h-44 items-center justify-center rounded-[1.25rem] p-6 ${backgroundClasses[background]}`}>
-              <p dir="auto" className="whitespace-pre-wrap text-center text-xl font-extrabold leading-relaxed text-true-black">
+            <div
+              className={`flex min-h-44 items-center justify-center rounded-[18px] p-6 ${backgroundClasses[background]}`}
+            >
+              <p
+                dir="auto"
+                className="whitespace-pre-wrap text-center text-xl font-extrabold leading-relaxed text-true-black"
+              >
                 {body.trim() || t("stories.textPlaceholder")}
               </p>
             </div>
-            <label className="mt-4 block text-sm font-extrabold" htmlFor="story-text">
+            <label
+              className="mt-4 block text-sm font-extrabold"
+              htmlFor="story-text"
+            >
               {t("stories.textLabel")}
             </label>
             <textarea
@@ -792,11 +915,13 @@ function StoryComposer({
               rows={3}
               maxLength={STORY_TEXT_MAX + 50}
               placeholder={t("stories.textPlaceholder")}
-              className="mt-2 w-full rounded-soft border border-gray-300 px-4 py-3 leading-7 dark:border-gray-700 dark:bg-night"
+              className="mt-2 w-full rounded-soft border border-line px-4 py-3 leading-7 "
             />
             <div className="mt-1 text-end">{counter(body)}</div>
             <fieldset className="mt-3">
-              <legend className="text-sm font-extrabold">{t("stories.backgroundLabel")}</legend>
+              <legend className="text-sm font-extrabold">
+                {t("stories.backgroundLabel")}
+              </legend>
               <div className="mt-2 flex gap-2">
                 {STORY_BACKGROUNDS.map((value) => (
                   <button
@@ -813,7 +938,10 @@ function StoryComposer({
           </div>
         ) : (
           <div className="mt-5">
-            <label className="block text-sm font-extrabold" htmlFor="story-image">
+            <label
+              className="block text-sm font-extrabold"
+              htmlFor="story-image"
+            >
               {t("stories.imageLabel")}
             </label>
             <p className="mt-1 text-sm leading-6 text-ink-2">
@@ -825,23 +953,33 @@ function StoryComposer({
               accept={POST_MEDIA_ACCEPT}
               disabled={processing || busy}
               onChange={(event) => pickImage(event.target.files?.[0])}
-              className="mt-3 w-full rounded-soft border border-gray-300 px-4 py-3 text-sm dark:border-gray-700 dark:bg-night"
+              className="mt-3 w-full rounded-soft border border-line px-4 py-3 text-sm "
             />
             {processing && (
-              <p role="status" className="mt-3 text-sm font-semibold text-ink-2">
+              <p
+                role="status"
+                className="mt-3 text-sm font-semibold text-ink-2"
+              >
                 {t("stories.imageProcessing")}
               </p>
             )}
             {previewUrl && (
-              <div className="relative mt-4 aspect-[4/5] max-h-72 overflow-hidden rounded-[1.25rem]">
+              <div className="relative mt-4 aspect-[4/5] max-h-72 overflow-hidden rounded-[18px]">
                 {/* Local object-URL preview of the re-encoded file. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={previewUrl} alt={altText} className="h-full w-full object-cover" />
+                <img
+                  src={previewUrl}
+                  alt={altText}
+                  className="h-full w-full object-cover"
+                />
               </div>
             )}
             {draft && (
               <>
-                <label className="mt-4 block text-sm font-extrabold" htmlFor="story-alt">
+                <label
+                  className="mt-4 block text-sm font-extrabold"
+                  htmlFor="story-alt"
+                >
                   {t("stories.imageAltLabel")}
                 </label>
                 <input
@@ -849,9 +987,12 @@ function StoryComposer({
                   value={altText}
                   onChange={(event) => setAltText(event.target.value)}
                   placeholder={t("stories.imageAltPlaceholder")}
-                  className="mt-2 w-full rounded-soft border border-gray-300 px-4 py-3 dark:border-gray-700 dark:bg-night"
+                  className="mt-2 w-full rounded-soft border border-line px-4 py-3 "
                 />
-                <label className="mt-4 block text-sm font-extrabold" htmlFor="story-caption">
+                <label
+                  className="mt-4 block text-sm font-extrabold"
+                  htmlFor="story-caption"
+                >
                   {t("stories.captionLabel")}
                 </label>
                 <textarea
@@ -861,7 +1002,7 @@ function StoryComposer({
                   rows={2}
                   maxLength={STORY_TEXT_MAX + 50}
                   placeholder={t("stories.captionPlaceholder")}
-                  className="mt-2 w-full rounded-soft border border-gray-300 px-4 py-3 leading-7 dark:border-gray-700 dark:bg-night"
+                  className="mt-2 w-full rounded-soft border border-line px-4 py-3 leading-7 "
                 />
                 <div className="mt-1 text-end">{counter(caption)}</div>
               </>
@@ -870,7 +1011,10 @@ function StoryComposer({
         )}
 
         {error && (
-          <p role="alert" className="mt-4 rounded-soft bg-coral-soft px-4 py-3 text-sm font-bold text-coral-text">
+          <p
+            role="alert"
+            className="mt-4 rounded-soft bg-coral-soft px-4 py-3 text-sm font-bold text-coral-text"
+          >
             {error}
           </p>
         )}

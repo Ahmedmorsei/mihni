@@ -27,14 +27,14 @@ export default function PasswordInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
-        className="min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2.5 pe-11 text-sm transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/50"
+        className="min-h-11 w-full rounded-[14px] border border-line bg-surface px-3 py-2.5 pe-11 text-sm transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/50"
       />
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? hideLabel : showLabel}
         aria-pressed={visible}
-        className="absolute end-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full text-ink-2 transition hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand/50 dark:hover:text-gray-200"
+        className="absolute end-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full text-ink-2 transition hover:text-ink-2 focus:outline-none focus:ring-2 focus:ring-brand/50 dark:hover:text-gray-200"
       >
         {visible ? (
           <svg

@@ -28,7 +28,7 @@ export default function PasswordStrengthMeter({ password }: { password: string }
           <div
             key={i}
             className={`h-1.5 flex-1 rounded-full transition-colors ${
-              i < filledSegments ? BAR_COLORS[label] : "bg-gray-200 dark:bg-gray-800"
+              i < filledSegments ? BAR_COLORS[label] : "bg-line"
             }`}
           />
         ))}

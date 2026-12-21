@@ -17,7 +17,6 @@ export type PersonSummary = {
   headline: string | null;
 };
 
-
 export default function PersonCard({
   person,
   showFollow = true,
@@ -27,43 +26,56 @@ export default function PersonCard({
 }) {
   const name = person.fullName || person.username;
   return (
-    <li
-      className="flex items-center gap-3 rounded-[1.25rem] bg-surface p-4 text-true-black shadow-card ring-1 ring-line"
-    >
+    <li className="mihni-card flex h-full flex-col rounded-[18px] bg-surface p-5 text-ink shadow-card">
       <Link
         href={`/pro/${encodeURIComponent(person.username)}`}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        className="flex min-w-0 items-center gap-3 rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         {person.avatarUrl ? (
           <Image
             src={person.avatarUrl}
             alt=""
-            width={52}
-            height={52}
+            width={44}
+            height={44}
             unoptimized
-            className="h-[52px] w-[52px] shrink-0 rounded-full object-cover ring-2 ring-surface"
+            className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-brand-soft"
           />
         ) : (
           <span
             aria-hidden="true"
-            className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-extrabold text-brand ring-2 ring-surface"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-base font-extrabold text-brand ring-2 ring-canvas"
           >
             {avatarInitial(name)}
           </span>
         )}
         <span className="min-w-0">
-          <span dir="auto" className="block truncate font-extrabold">{name}</span>
-          <span dir="ltr" className="block truncate text-start text-sm font-semibold text-ink-3">
+          <span
+            dir="auto"
+            className="block truncate text-[15px] font-extrabold text-ink"
+          >
+            {name}
+          </span>
+          <span
+            dir="ltr"
+            className="block truncate text-start text-xs font-semibold text-ink-3"
+          >
             @{person.username}
           </span>
-          {person.headline && (
-            <span dir="auto" className="mt-0.5 block truncate text-sm text-ink-2">
-              {person.headline}
-            </span>
-          )}
         </span>
       </Link>
-      {showFollow && <FollowButton profileId={person.id} showCounts={false} />}
+      {person.headline && (
+        <p
+          dir="auto"
+          className="mt-3 line-clamp-2 text-[13px] leading-6 text-ink-2"
+        >
+          {person.headline}
+        </p>
+      )}
+      {showFollow && (
+        <span className="mt-auto block pt-4">
+          <FollowButton profileId={person.id} showCounts={false} />
+        </span>
+      )}
     </li>
   );
 }

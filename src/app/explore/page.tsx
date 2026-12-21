@@ -42,7 +42,13 @@ type ExplorePost = {
   media: PostMediaItem[];
 };
 
-type SkillCount = { id: string; name: string; slug: string; category: string; count: number };
+type SkillCount = {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  count: number;
+};
 
 const tabLabelKeys: Record<ExploreTab, string> = {
   all: "explore.tabAll",
@@ -118,15 +124,15 @@ function ExplorePageInner() {
           .select("id,author_id,body,created_at")
           .order("created_at", { ascending: false });
         if (q) {
-          const needle = isHashtagQuery(q)
-            ? `#${normalizeHashtag(q)}`
-            : q;
+          const needle = isHashtagQuery(q) ? `#${normalizeHashtag(q)}` : q;
           postsQuery = postsQuery.ilike("body", `%${escapeIlikeTerm(needle)}%`);
         }
         const postsResult = await postsQuery.limit(40);
         if (postsResult.error) throw postsResult.error;
         const postRows = postsResult.data ?? [];
-        const authorIds = Array.from(new Set(postRows.map((row) => row.author_id)));
+        const authorIds = Array.from(
+          new Set(postRows.map((row) => row.author_id)),
+        );
         const authorsById = new Map<string, PersonSummary>();
         if (authorIds.length) {
           const { data: authors, error: authorsError } = await supabase
@@ -150,7 +156,15 @@ function ExplorePageInner() {
           .flatMap((row) => {
             const author = authorsById.get(row.author_id);
             return author
-              ? [{ id: row.id, body: row.body, created_at: row.created_at, author, media: [] as PostMediaItem[] }]
+              ? [
+                  {
+                    id: row.id,
+                    body: row.body,
+                    created_at: row.created_at,
+                    author,
+                    media: [] as PostMediaItem[],
+                  },
+                ]
               : [];
           })
           .slice(0, q ? 20 : 12);
@@ -166,7 +180,10 @@ function ExplorePageInner() {
           .order("created_at", { ascending: false })
           .limit(100);
         if (bodiesError) throw bodiesError;
-        let ranked = rankHashtags((recentBodies ?? []).map((row) => row.body), 24);
+        let ranked = rankHashtags(
+          (recentBodies ?? []).map((row) => row.body),
+          24,
+        );
         if (q) {
           const needle = (normalizeHashtag(q) ?? q).toLocaleLowerCase();
           ranked = ranked.filter((entry) => entry.tag.includes(needle));
@@ -195,12 +212,17 @@ function ExplorePageInner() {
             return { ...skill, count: count ?? 0 };
           }),
         );
-        counted.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+        counted.sort(
+          (a, b) => b.count - a.count || a.name.localeCompare(b.name),
+        );
 
         if (!active) return;
         setPeople(peopleRows);
         setPosts(
-          visiblePosts.map((post) => ({ ...post, media: byPost.get(post.id) ?? [] })),
+          visiblePosts.map((post) => ({
+            ...post,
+            media: byPost.get(post.id) ?? [],
+          })),
         );
         setHashtags(ranked.slice(0, 12));
         setSkills(q ? counted : counted.slice(0, 8));
@@ -239,10 +261,10 @@ function ExplorePageInner() {
   const sectionTitle = "text-lg font-extrabold";
 
   return (
-    <main
-      className="mihni-rise mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12"
-    >
-      <h1 className="text-3xl font-extrabold">{t("explore.title")}</h1>
+    <main className="mihni-rise mx-auto max-w-[1180px] px-4 py-6 sm:px-6 lg:px-7 lg:py-8">
+      <h1 className="text-[28px] font-extrabold leading-[1.35] text-ink">
+        {t("explore.title")}
+      </h1>
       <p className="mt-2 text-sm leading-7 text-ink-2">
         {t("explore.subtitle")}
       </p>
@@ -251,7 +273,7 @@ function ExplorePageInner() {
         <label htmlFor="explore-q" className="sr-only">
           {t("explore.searchLabel")}
         </label>
-        <div className="flex items-center gap-2 rounded-full bg-surface p-2 shadow-card ring-1 ring-line focus-within:ring-2 focus-within:ring-brand">
+        <div className="flex items-center gap-2 rounded-[12px] bg-canvas p-1.5 ring-1 ring-line focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand">
           <span className="ps-3 text-ink-2" aria-hidden="true">
             <SearchIcon />
           </span>
@@ -265,45 +287,52 @@ function ExplorePageInner() {
           />
           <button
             type="submit"
-            className="min-h-11 shrink-0 rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="min-h-11 shrink-0 rounded-[10px] bg-ink px-5 text-sm font-extrabold text-on-ink hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             {t("explore.searchLabel")}
           </button>
         </div>
       </form>
 
-      <nav aria-label={t("explore.title")} className="mt-5 flex flex-wrap gap-2">
-        {EXPLORE_TABS.map((tab) => (
-          <Link
-            key={tab}
-            href={buildExploreHref({ q: params.q, tab })}
-            aria-current={params.tab === tab ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-extrabold ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-              params.tab === tab
-                ? "bg-true-black text-soft-white"
-                : "bg-surface text-true-black hover:bg-canvas dark:text-ink"
-            }`}
-          >
-            {t(tabLabelKeys[tab])}
-          </Link>
-        ))}
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <nav
+          aria-label={t("explore.title")}
+          className="mihni-segmented w-full max-w-full overflow-x-auto sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none"
+        >
+          {EXPLORE_TABS.map((tab) => (
+            <Link
+              key={tab}
+              href={buildExploreHref({ q: params.q, tab })}
+              aria-current={params.tab === tab ? "page" : undefined}
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              {t(tabLabelKeys[tab])}
+            </Link>
+          ))}
+        </nav>
         <Link
           href="/discover"
-          className="inline-flex min-h-11 items-center rounded-full bg-brand-soft px-4 text-sm font-extrabold text-brand ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="inline-flex min-h-11 items-center rounded-[10px] bg-brand-soft px-4 text-sm font-extrabold text-brand transition hover:bg-brand-chip focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           {t("explore.advancedFilters")}
         </Link>
-      </nav>
+      </div>
 
       {loading ? (
-        <div className="flex min-h-60 items-center justify-center" aria-busy="true">
+        <div
+          className="flex min-h-60 items-center justify-center"
+          aria-busy="true"
+        >
           <Spinner className="h-6 w-6 text-brand" />
           <span className="sr-only">{t("explore.searching")}</span>
         </div>
       ) : loadError ? (
         <EmptyState tone="error" title={t("explore.loadError")} />
       ) : nothingFound ? (
-        <EmptyState title={t("explore.noResults")} description={t("explore.noResultsHint")} />
+        <EmptyState
+          title={t("explore.noResults")}
+          description={t("explore.noResultsHint")}
+        />
       ) : (
         <div className="mt-8 space-y-10">
           {show("people") && (
@@ -317,7 +346,7 @@ function ExplorePageInner() {
                 </p>
               )}
               {people.length ? (
-                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {people.map((person) => (
                     <PersonCard key={person.id} person={person} />
                   ))}
@@ -341,7 +370,7 @@ function ExplorePageInner() {
                     <li key={tag}>
                       <Link
                         href={buildExploreHref({ q: `#${tag}`, tab: "posts" })}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-line hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-info-soft px-4 text-sm font-extrabold text-info-text transition hover:ring-2 hover:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                         aria-label={`#${tag} — ${count} ${t("explore.postsWithTag")}`}
                       >
                         <bdi>#{tag}</bdi>
@@ -369,7 +398,7 @@ function ExplorePageInner() {
                     <li key={skill.id}>
                       <Link
                         href={`/discover?skill=${encodeURIComponent(skill.slug)}`}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-line hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-lavender-soft px-4 text-sm font-extrabold text-lavender-text transition hover:ring-2 hover:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                       >
                         {skill.name}
                         <span className="tabular-nums text-ink-3">
@@ -393,15 +422,15 @@ function ExplorePageInner() {
                 {params.q ? t("explore.posts") : t("explore.recentPosts")}
               </h2>
               {posts.length ? (
-                <ul className="mt-4 space-y-4">
+                <ul className="mt-4 max-w-3xl space-y-4">
                   {posts.map((post) => (
                     <li
                       key={post.id}
-                      className="rounded-[1.25rem] bg-surface p-5 text-true-black shadow-card ring-1 ring-line"
+                      className={`mihni-card rounded-[20px] p-5 text-ink shadow-card ${post.media.length > 0 ? "bg-info-soft" : "bg-brand-soft"}`}
                     >
                       <Link
                         href={`/pro/${encodeURIComponent(post.author.username)}`}
-                        className="flex items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                        className="flex items-center gap-3 rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                       >
                         {post.author.avatarUrl ? (
                           <Image
@@ -415,31 +444,44 @@ function ExplorePageInner() {
                         ) : (
                           <span
                             aria-hidden="true"
-                            className="flex h-11 w-11 items-center justify-center rounded-full bg-canvas font-extrabold text-true-black ring-2 ring-surface"
+                            className="flex h-11 w-11 items-center justify-center rounded-full bg-surface font-extrabold text-brand ring-2 ring-surface"
                           >
-                            {avatarInitial(post.author.fullName || post.author.username)}
+                            {avatarInitial(
+                              post.author.fullName || post.author.username,
+                            )}
                           </span>
                         )}
                         <span className="min-w-0">
                           <span className="block truncate font-extrabold">
                             {post.author.fullName || post.author.username}
                           </span>
-                          <span dir="ltr" className="block truncate text-start text-sm font-semibold text-ink-3">
+                          <span
+                            dir="ltr"
+                            className="block truncate text-start text-sm font-semibold text-ink-3"
+                          >
                             @{post.author.username}
                           </span>
                         </span>
-                        <time dateTime={post.created_at} className="ms-auto shrink-0 text-xs font-bold text-ink-3">
+                        <time
+                          dateTime={post.created_at}
+                          className="ms-auto shrink-0 text-xs font-bold text-ink-3"
+                        >
                           {formatDate(locale, post.created_at)}
                         </time>
                       </Link>
-                      <p className="mt-4 whitespace-pre-wrap text-[15px] leading-8">{post.body}</p>
+                      <p className="mt-4 whitespace-pre-wrap text-[15px] leading-8">
+                        {post.body}
+                      </p>
                       {extractHashtags(post.body).length > 0 && (
                         <p className="mt-3 flex flex-wrap gap-1.5">
                           {extractHashtags(post.body).map((tag) => (
                             <Link
                               key={tag}
-                              href={buildExploreHref({ q: `#${tag}`, tab: "posts" })}
-                              className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3 text-xs font-extrabold text-true-black ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                              href={buildExploreHref({
+                                q: `#${tag}`,
+                                tab: "posts",
+                              })}
+                              className="inline-flex min-h-11 items-center rounded-full bg-surface/80 px-3 text-xs font-extrabold text-info-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                             >
                               <bdi>#{tag}</bdi>
                             </Link>
@@ -447,7 +489,10 @@ function ExplorePageInner() {
                         </p>
                       )}
                       <PostMediaCarousel items={post.media} />
-                      <PostSocialBar postId={post.id} authorId={post.author.id} />
+                      <PostSocialBar
+                        postId={post.id}
+                        authorId={post.author.id}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -468,7 +513,10 @@ export default function ExplorePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-60 items-center justify-center" aria-busy="true">
+        <div
+          className="flex min-h-60 items-center justify-center"
+          aria-busy="true"
+        >
           <Spinner className="h-6 w-6 text-brand" />
         </div>
       }

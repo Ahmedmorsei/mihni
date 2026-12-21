@@ -8,7 +8,13 @@ import { formatDate } from "@/lib/format";
 import ReportButton from "@/components/ReportButton";
 import SharePostButton from "@/components/SharePostButton";
 import { postPath } from "@/lib/posts";
-import { BookmarkIcon, CommentIcon, HeartIcon, LightbulbIcon, SupportIcon } from "./icons";
+import {
+  BookmarkIcon,
+  CommentIcon,
+  HeartIcon,
+  LightbulbIcon,
+  SupportIcon,
+} from "./icons";
 import {
   COMMENT_MAX_LENGTH,
   REACTION_KINDS,
@@ -35,7 +41,7 @@ type CommentRow = {
 };
 
 const chipBtn =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-canvas px-4 py-2 text-sm font-extrabold text-true-black disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-canvas dark:text-ink";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface/80 px-4 py-2 text-sm font-extrabold text-true-black disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-surface/80 dark:text-ink";
 const chipActive = "ring-2 ring-brand";
 
 const REACTION_ICONS = {
@@ -119,7 +125,7 @@ export default function PostSocialBar({
             authorUsername: author.username,
           },
         ];
-      })
+      }),
     );
   }, [postId]);
 
@@ -187,8 +193,12 @@ export default function PostSocialBar({
     if (!me || !counts) return;
     await act(async () =>
       counts.mySaved
-        ? supabase.from("post_saves").delete().eq("post_id", postId).eq("user_id", me)
-        : supabase.from("post_saves").insert({ post_id: postId, user_id: me })
+        ? supabase
+            .from("post_saves")
+            .delete()
+            .eq("post_id", postId)
+            .eq("user_id", me)
+        : supabase.from("post_saves").insert({ post_id: postId, user_id: me }),
     );
   }
 
@@ -210,7 +220,7 @@ export default function PostSocialBar({
       setError(
         insertError.message?.includes("rate_limited")
           ? t("social.commentRateLimited")
-          : t("social.commentError")
+          : t("social.commentError"),
       );
       return;
     }
@@ -220,7 +230,7 @@ export default function PostSocialBar({
 
   async function deleteComment(commentId: string) {
     const ok = await act(async () =>
-      supabase.from("post_comments").delete().eq("id", commentId)
+      supabase.from("post_comments").delete().eq("id", commentId),
     );
     if (ok) await loadComments();
   }
@@ -240,7 +250,9 @@ export default function PostSocialBar({
             >
               {REACTION_ICONS[kind]}
               {t(`social.${kind}`)}
-              {counts.reactions[kind] > 0 && <span>{counts.reactions[kind]}</span>}
+              {counts.reactions[kind] > 0 && (
+                <span>{counts.reactions[kind]}</span>
+              )}
             </button>
           ))}
         <button
@@ -290,7 +302,7 @@ export default function PostSocialBar({
       )}
 
       {commentsOpen && (
-        <div className="mt-4 rounded-panel bg-canvas p-4 dark:bg-night/60">
+        <div className="mt-4 rounded-panel bg-surface/80 p-4 /60">
           {commentsError ? (
             <p role="alert" className="text-sm font-bold text-coral-text">
               {t("social.commentsError")}
@@ -302,20 +314,28 @@ export default function PostSocialBar({
           ) : comments.length === 0 ? (
             <p className="text-sm text-ink-3">
               {t("social.commentEmpty")}{" "}
-              {me ? t("social.commentPlaceholder") : t("social.loginToInteract")}
+              {me
+                ? t("social.commentPlaceholder")
+                : t("social.loginToInteract")}
             </p>
           ) : (
             <ul className="space-y-3">
               {comments.map((comment) => (
                 <li key={comment.id} className="text-sm leading-7">
                   <span className="font-extrabold">{comment.authorName}</span>{" "}
-                  <time dateTime={comment.created_at} className="text-xs text-ink-3">
+                  <time
+                    dateTime={comment.created_at}
+                    className="text-xs text-ink-3"
+                  >
                     {formatDate(locale, comment.created_at)}
                   </time>
                   <p className="whitespace-pre-wrap">{comment.body}</p>
                   <span className="flex items-center gap-3">
                     {me && me !== comment.author_id && (
-                      <ReportButton targetType="comment" targetId={comment.id} />
+                      <ReportButton
+                        targetType="comment"
+                        targetId={comment.id}
+                      />
                     )}
                     {me && (me === comment.author_id || isAuthor) && (
                       <button
@@ -344,7 +364,7 @@ export default function PostSocialBar({
                 placeholder={t("social.commentPlaceholder")}
                 rows={2}
                 maxLength={COMMENT_MAX_LENGTH}
-                className="w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm dark:border-gray-700 dark:bg-night"
+                className="w-full rounded-[18px] border border-line px-4 py-3 text-sm "
               />
               <button
                 type="button"

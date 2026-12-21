@@ -72,7 +72,7 @@ export default function FollowList({
 
   if (error && !entries) {
     return (
-      <p role="alert" className="mt-8 rounded-[1.25rem] bg-surface p-6 text-center font-semibold text-true-black dark:text-ink">
+      <p role="alert" className="mt-8 rounded-[18px] bg-surface p-6 text-center font-semibold text-true-black dark:text-ink">
         {t("profileSocial.listUnavailable")}
       </p>
     );
@@ -86,7 +86,7 @@ export default function FollowList({
   }
   if (!entries.length) {
     return (
-      <p className="mt-8 rounded-[1.25rem] bg-surface p-6 text-center font-semibold text-true-black dark:bg-night-raised dark:text-ink">
+      <p className="mt-8 rounded-[18px] bg-surface p-6 text-center font-semibold text-true-black dark:text-ink">
         {kind === "followers"
           ? t("profileSocial.noFollowers")
           : t("profileSocial.noFollowing")}

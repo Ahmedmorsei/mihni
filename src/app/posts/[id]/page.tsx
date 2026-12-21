@@ -123,25 +123,25 @@ export default function PostPage({ params }: { params: { id: string } }) {
   const ctaPrimary =
     "inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
   const ctaSecondary =
-    "inline-flex min-h-11 items-center rounded-full bg-surface px-6 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-night-raised dark:text-ink";
+    "inline-flex min-h-11 items-center rounded-full bg-surface px-6 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-ink";
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center text-sm font-extrabold text-gray-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-gray-200"
+        className="inline-flex min-h-11 items-center text-sm font-extrabold text-ink-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand "
       >
         {t("post.backToFeed")}
       </Link>
 
       {state.status === "loading" && (
-        <p role="status" className="mt-6 rounded-[1.25rem] bg-surface px-7 py-8 text-ink-2 ring-1 ring-line">
+        <p role="status" className="mt-6 rounded-[18px] bg-surface px-7 py-8 text-ink-2 ring-1 ring-line">
           {t("post.loading")}
         </p>
       )}
 
       {state.status === "error" && (
-        <div role="alert" className="mt-6 rounded-[1.25rem] bg-coral-soft px-8 py-10 text-center">
+        <div role="alert" className="mt-6 rounded-[18px] bg-coral-soft px-8 py-10 text-center">
           <p className="leading-8 text-coral-text">{t("post.loadError")}</p>
           <button type="button" onClick={() => setReloadKey((key) => key + 1)} className={`mt-4 ${ctaPrimary}`}>
             {t("post.retry")}
@@ -150,9 +150,9 @@ export default function PostPage({ params }: { params: { id: string } }) {
       )}
 
       {state.status === "missing" && (
-        <div className="mt-6 rounded-[1.25rem] bg-surface px-8 py-10 text-center shadow-card ring-1 ring-line">
+        <div className="mt-6 rounded-[18px] bg-surface px-8 py-10 text-center shadow-card ring-1 ring-line">
           <h1 className="text-2xl font-extrabold">{t("post.notFoundTitle")}</h1>
-          <p className="mx-auto mt-3 max-w-md leading-8 text-gray-700 dark:text-gray-200">
+          <p className="mx-auto mt-3 max-w-md leading-8 text-ink-2">
             {t("post.notFoundText")}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -170,7 +170,7 @@ export default function PostPage({ params }: { params: { id: string } }) {
       )}
 
       {state.status === "ready" && (
-        <article className="mihni-card mihni-rise mt-6 rounded-[1.25rem] bg-surface p-7 sm:p-9">
+        <article className="mihni-card mihni-rise mt-6 rounded-[18px] bg-surface p-7 sm:p-9">
           <Link
             href={`/pro/${state.post.authorUsername}`}
             className="flex items-center gap-3 rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
@@ -212,7 +212,7 @@ export default function PostPage({ params }: { params: { id: string } }) {
           </Link>
 
           <h1 className="sr-only">{state.post.authorName}</h1>
-          <p dir="auto" className="mt-6 whitespace-pre-wrap text-lg leading-9 text-gray-800 dark:text-gray-100">
+          <p dir="auto" className="mt-6 whitespace-pre-wrap text-lg leading-9 text-ink ">
             {state.post.body}
           </p>
           <PostMediaCarousel items={state.post.media} />

@@ -51,7 +51,7 @@ export default function ListingOwnerControls({
   }
 
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-gray-200 pt-5 dark:border-gray-800">
+    <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5 ">
       <button type="button" onClick={toggleStatus} disabled={busy} className="min-h-11 rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60">
         {status === "open" ? closeLabel : "إعادة الفتح"}
       </button>

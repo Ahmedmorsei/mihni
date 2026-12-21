@@ -74,10 +74,10 @@ export default function DashboardPage() {
   const completion = profile ? getProfileCompletion(profile) : 0;
 
   return (
-    <div dir="rtl" className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+    <div dir="rtl" className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 lg:px-7 lg:py-8">
       <p className="text-sm font-semibold text-brand">مساحة عملك</p>
-      <h1 className="mt-2 text-3xl font-bold">أهلاً بك في مِهني 👋</h1>
-      <section aria-labelledby="profile-progress-heading" className="mt-8 rounded-xl border border-gray-200 p-5 dark:border-gray-800 sm:p-7">
+      <h1 className="mt-2 text-[28px] font-extrabold leading-[1.35] text-ink">أهلاً بك في مِهني 👋</h1>
+      <section aria-labelledby="profile-progress-heading" className="mt-8 rounded-[14px] border border-line p-5 sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="profile-progress-heading" className="text-xl font-bold">ملفك المهني</h2>
@@ -86,7 +86,7 @@ export default function DashboardPage() {
           <Link href="/profile" className="inline-flex min-h-11 items-center rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">تحديث الملف</Link>
         </div>
         <div className="mt-5 flex items-center gap-3">
-          <div role="progressbar" aria-label="اكتمال الملف المهني" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completion} className="h-2 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+          <div role="progressbar" aria-label="اكتمال الملف المهني" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completion} className="mihni-progress flex-1">
             <div className="h-full rounded-full bg-brand-solid transition-[width]" style={{ width: `${completion}%` }} />
           </div>
           <span className="min-w-12 text-sm font-semibold tabular-nums">{completion}٪</span>
@@ -94,20 +94,20 @@ export default function DashboardPage() {
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
           {checklist.map(({ key, label }) => {
             const done = profile ? isComplete(profile, key) : false;
-            return <li key={key} className="flex items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 dark:bg-gray-900"><span aria-hidden="true" className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${done ? "bg-emerald-100 text-emerald-700" : "bg-gray-200 text-ink-2 dark:bg-gray-800"}`}>{done ? "✓" : "○"}</span><span className="text-sm font-medium">{label}</span></li>;
+            return <li key={key} className="flex items-center gap-3 rounded-[10px] bg-canvas px-4 py-3"><span aria-hidden="true" className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${done ? "bg-emerald-100 text-emerald-700" : "bg-line text-ink-2"}`}>{done ? "✓" : "○"}</span><span className="text-sm font-medium">{label}</span></li>;
           })}
         </ul>
-        <div className="mt-6 border-t border-gray-200 pt-5 dark:border-gray-800">
-          {username ? <Link href={`/pro/${encodeURIComponent(username)}`} className="inline-flex min-h-11 items-center text-sm font-extrabold text-gray-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-gray-200">عرض ملفي العام</Link> : <p className="text-sm text-ink-2">اختر اسم مستخدم من صفحة الملف المهني لتتمكن من عرض ملفك العام.</p>}
+        <div className="mt-6 border-t border-line pt-5 ">
+          {username ? <Link href={`/pro/${encodeURIComponent(username)}`} className="inline-flex min-h-11 items-center text-sm font-extrabold text-ink-2 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ">عرض ملفي العام</Link> : <p className="text-sm text-ink-2">اختر اسم مستخدم من صفحة الملف المهني لتتمكن من عرض ملفك العام.</p>}
         </div>
       </section>
       <section className="mt-8">
         <h2 className="text-lg font-bold">خطوتك التالية</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <Link href="/opportunities" className="mihni-card rounded-[1.25rem] bg-surface p-5 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">أبحث عن شغل <span className="mt-1 block text-sm font-normal text-ink-2">تصفح فرص العمل المفتوحة الآن</span></Link>
-          <Link href="/create" className="mihni-card rounded-[1.25rem] bg-surface p-5 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">أنشئ محتوى <span className="mt-1 block text-sm font-normal text-ink-2">منشور أو فرصة أو خدمة أو طلب عمل</span></Link>
-          <Link href="/onboarding" className="mihni-card rounded-[1.25rem] bg-surface p-5 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">خطوات البداية <span className="mt-1 block text-sm font-normal text-ink-2">أكمل ملفك وتابع أول شخص وانشر أول منشور</span></Link>
-          <Link href="/explore" className="mihni-card rounded-[1.25rem] bg-surface p-5 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">استكشف <span className="mt-1 block text-sm font-normal text-ink-2">أشخاص ومنشورات وهاشتاج ومهارات</span></Link>
+          <Link href="/opportunities" className="mihni-card rounded-[18px] bg-surface p-5 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">أبحث عن شغل <span className="mt-1 block text-sm font-normal text-ink-2">تصفح فرص العمل المفتوحة الآن</span></Link>
+          <Link href="/create" className="mihni-card rounded-[18px] bg-surface p-5 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">أنشئ محتوى <span className="mt-1 block text-sm font-normal text-ink-2">منشور أو فرصة أو خدمة أو طلب عمل</span></Link>
+          <Link href="/onboarding" className="mihni-card rounded-[18px] bg-surface p-5 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">خطوات البداية <span className="mt-1 block text-sm font-normal text-ink-2">أكمل ملفك وتابع أول شخص وانشر أول منشور</span></Link>
+          <Link href="/explore" className="mihni-card rounded-[18px] bg-surface p-5 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">استكشف <span className="mt-1 block text-sm font-normal text-ink-2">أشخاص ومنشورات وهاشتاج ومهارات</span></Link>
         </div>
       </section>
     </div>

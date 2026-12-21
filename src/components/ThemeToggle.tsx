@@ -36,13 +36,12 @@ export default function ThemeToggle() {
     } catch {
       // Ignore write errors (e.g. storage disabled/full).
     }
-
   }, [dark]);
 
   return (
     <button
       onClick={() => setDark((prev) => !prev)}
-      className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg border border-gray-300 px-3 text-sm dark:border-gray-700"
+      className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-[10px] border border-line bg-surface px-3 text-sm font-semibold text-ink-2 transition hover:bg-canvas hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       aria-label={t("theme.toggleLabel")}
     >
       {dark ? t("theme.light") : t("theme.dark")}

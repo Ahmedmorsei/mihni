@@ -38,9 +38,9 @@ type QuizData = {
 type PollData = { poll: PollRow; options: PollOptionRow[]; results: PollResults | null };
 
 const cardClass =
-  "mt-6 rounded-[1.25rem] border border-ink/5 bg-canvas p-5 shadow-card dark:border-line dark:bg-night-raised sm:p-6";
+  "mt-6 rounded-[18px] border border-ink/5 bg-canvas p-5 shadow-card dark:border-line sm:p-6";
 const optionClass =
-  "flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border border-gray-200 px-4 py-2.5 text-sm font-semibold has-[:checked]:border-ink has-[:checked]:bg-surface dark:border-gray-700 dark:has-[:checked]:border-brand dark:has-[:checked]:bg-night";
+  "flex min-h-11 cursor-pointer items-center gap-3 rounded-[18px] border border-line px-4 py-2.5 text-sm font-semibold has-[:checked]:border-ink has-[:checked]:bg-surface dark:has-[:checked]:border-brand dark:has-[:checked]:bg-night";
 const primaryBtn =
   "inline-flex min-h-11 items-center rounded-full bg-ink px-5 py-2.5 text-sm font-extrabold text-on-ink disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 

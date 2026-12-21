@@ -38,14 +38,14 @@ export default function NotificationBell() {
     <Link
       href="/notifications"
       aria-label={label}
-      className="relative flex min-h-12 min-w-12 items-center justify-center rounded-full text-gray-700 transition hover:bg-canvas hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-gray-200 dark:hover:bg-night dark:hover:text-ink"
+      className="relative flex min-h-12 min-w-12 items-center justify-center rounded-full text-ink-2 transition hover:bg-canvas hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:hover:bg-night dark:hover:text-ink"
     >
       <BellIcon />
       {unread !== null && unread > 0 && (
         <span
           aria-hidden="true"
           dir="ltr"
-          className="absolute end-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-coral-solid px-1 text-xs font-extrabold leading-5 text-white"
+          className="absolute end-1 top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-danger-solid px-1 text-xs font-extrabold leading-5 text-white"
         >
           {unread > 99 ? "99+" : unread}
         </span>

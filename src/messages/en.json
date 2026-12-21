@@ -29,7 +29,8 @@
     "settings": "Settings",
     "onboarding": "Getting started",
     "explore": "Explore",
-    "learn": "Learn"
+    "learn": "Learn",
+    "growthSpaces": "Growth spaces"
   },
   "footer": {
     "tagline": "Work. Verified. Trusted."
@@ -129,12 +130,14 @@
     "jobsEmpty": "No open opportunities right now.",
     "feedEmptyTitle": "Your feed is empty for now",
     "feedEmptyDiscover": "Discover professionals",
-    "feedEmptyLearn": "Browse learning series"
+    "feedEmptyLearn": "Browse learning series",
+    "greeting": "Welcome to Mihni",
+    "greetingSub": "Follow your professional community, share your work, and learn step by step."
   },
   "theme": {
     "toggleLabel": "Toggle dark mode",
-    "light": "☀️ Light",
-    "dark": "🌙 Dark"
+    "light": "Light",
+    "dark": "Dark"
   },
   "language": {
     "label": "Language"
@@ -355,7 +358,7 @@
   "explore": {
     "title": "Explore",
     "subtitle": "Search people, posts, hashtags, and skills in one place.",
-    "searchPlaceholder": "Search by name, @username, #hashtag, or skill…",
+    "searchPlaceholder": "Search people, skills, or posts\u2026",
     "searchLabel": "Search Mihni",
     "tabAll": "All",
     "tabPeople": "People",

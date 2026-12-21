@@ -27,7 +27,7 @@ export default function OwnProfileActions({ profileId }: { profileId: string }) 
   const primary =
     "inline-flex min-h-11 items-center rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
   const secondary =
-    "inline-flex min-h-11 items-center rounded-full bg-surface px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-night dark:text-ink dark:ring-line";
+    "inline-flex min-h-11 items-center rounded-full bg-surface px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-ink dark:ring-line";
 
   return (
     <>
