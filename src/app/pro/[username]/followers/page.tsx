@@ -1,12 +1,11 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { createSupabaseServerClient } from "@/lib/supabaseServer";
+import { createSupabaseServerSessionClient } from "@/lib/supabaseServer";
 import FollowList from "@/components/FollowList";
 import { LocaleShell, LocalizedText } from "@/components/Localized";
 
 export const dynamic = "force-dynamic";
-
-const supabase = createSupabaseServerClient();
 
 // Followers list for a published profile. The list itself loads
 // client-side with the viewer's session (profile_follow_list RPC),
@@ -17,6 +16,18 @@ export default async function Page({
   params: Promise<{ username: string }>;
 }) {
   const { username } = await params;
+  // Session-aware client, created per request like the profile page
+  // (never module-level): profiles RLS hides a blocked pair via
+  // pair_blocked(auth.uid()), which only works when a signed-in
+  // viewer's JWT reaches Postgres. The previous anonymous client
+  // always ran as anon, so a blocked signed-in viewer still got
+  // this page header even though the profile itself was hidden.
+  // Guests have no session cookie and keep reading as anon; the
+  // selected columns below are unchanged public fields and no
+  // Service Role key is involved. Middleware refreshes the
+  // session cookie on /pro/:path* so a rotated refresh token is
+  // persisted instead of being lost in this Server Component.
+  const supabase = createSupabaseServerSessionClient(await cookies());
   const { data: profile, error } = await supabase
     .from("profiles")
     .select("id,full_name,username")

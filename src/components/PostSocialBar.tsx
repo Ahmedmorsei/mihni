@@ -359,6 +359,7 @@ export default function PostSocialBar({
                       <ReportButton
                         targetType="comment"
                         targetId={comment.id}
+                        ownerId={comment.author_id}
                       />
                     )}
                     {me && (me === comment.author_id || isAuthor) && (

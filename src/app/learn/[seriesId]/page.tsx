@@ -8,6 +8,7 @@ import EmptyState from "@/components/EmptyState";
 import LessonEmbed from "@/components/LessonEmbed";
 import LessonProgressControls from "@/components/learning/LessonProgressControls";
 import QuizPollSection from "@/components/QuizPoll";
+import ReportButton from "@/components/ReportButton";
 import SeriesSaveButton from "@/components/learningSpace/SeriesSaveButton";
 import LessonNoteEditor from "@/components/learningSpace/LessonNoteEditor";
 import {
@@ -266,7 +267,7 @@ export default function SeriesPage({ params: paramsPromise }: { params: Promise<
               {state.series.description}
             </p>
           )}
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap items-start gap-4">
             <SeriesSaveButton
               seriesId={state.series.id}
               userId={state.userId}
@@ -285,6 +286,11 @@ export default function SeriesPage({ params: paramsPromise }: { params: Promise<
                     : prev,
                 )
               }
+            />
+            <ReportButton
+              targetType="series"
+              targetId={state.series.id}
+              ownerId={state.series.author_id}
             />
           </div>
           {state.userId && percent !== null && (
@@ -408,6 +414,13 @@ export default function SeriesPage({ params: paramsPromise }: { params: Promise<
                       />
                     )}
                     <QuizPollSection lessonId={lesson.id} />
+                    <div className="mt-4">
+                      <ReportButton
+                        targetType="lesson"
+                        targetId={lesson.id}
+                        ownerId={lesson.author_id}
+                      />
+                    </div>
                   </li>
                 );
               })}

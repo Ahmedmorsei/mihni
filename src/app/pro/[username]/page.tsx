@@ -2,8 +2,9 @@ import { avatarInitial } from "@/lib/avatarInitial";
 import { formatDate } from "@/lib/format";
 import Image from "next/image";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { createSupabaseServerClient } from "@/lib/supabaseServer";
+import { createSupabaseServerSessionClient } from "@/lib/supabaseServer";
 import { availabilityStatusSchema } from "@/lib/profileIdentity";
 import type { PostRow } from "@/lib/posts";
 import DeletePostButton from "@/components/DeletePostButton";
@@ -52,8 +53,6 @@ const categoryMeta: Record<string, { label: string; chipClasses: string }> = {
     chipClasses: "mihni-chip mihni-chip-lavender",
   },
 };
-
-const supabase = createSupabaseServerClient();
 
 type PublicSkill = { id: string; name: string; slug: string; category: string };
 
@@ -107,6 +106,15 @@ export default async function PublicProfessionalProfile({
   params: Promise<{ username: string }>;
 }) {
   const { username } = await params;
+  // Session-aware client, created per request (never module-level):
+  // profile/post/series/project RLS hides a blocked pair via
+  // pair_blocked(auth.uid()), which only works when a signed-in
+  // viewer's JWT reaches Postgres. The previous anonymous client
+  // always ran as anon, so a blocked signed-in viewer still saw the
+  // full profile. Guests have no session cookie and keep reading as
+  // anon; the selected columns below are unchanged public fields and
+  // no Service Role key is involved.
+  const supabase = createSupabaseServerSessionClient(await cookies());
   // cover_url is part of the profile row (migration
   // 20261219210000_profile_cover_follow_lists.sql); environments that
   // have not applied it yet must not serve this page version.
@@ -699,6 +707,13 @@ export default async function PublicProfessionalProfile({
                         ) : (
                           <div className={classes}>{card}</div>
                         )}
+                        <div className="mt-2 px-1">
+                          <ReportButton
+                            targetType="project"
+                            targetId={project.id}
+                            ownerId={profile.id}
+                          />
+                        </div>
                       </li>
                     );
                   })}
@@ -798,6 +813,13 @@ export default async function PublicProfessionalProfile({
                             {row.note}
                           </p>
                         )}
+                        <div className="mt-2">
+                          <ReportButton
+                            targetType="skill_evidence"
+                            targetId={row.id}
+                            ownerId={profile.id}
+                          />
+                        </div>
                       </li>
                     );
                   })}
@@ -849,12 +871,12 @@ export default async function PublicProfessionalProfile({
                       </p>
                       {/* Media stays a per-post client loader on
                           purpose: PostMediaCarousel accepts batched
-                          items, but fetching them here with the
-                          anonymous server client would bypass the
-                          signed-in viewer's block check for media
-                          rows and signed URLs. Batching needs a
-                          client batch loader in PostMediaCarousel
-                          (outside this page's scope). */}
+                          items, but batching media rows and signed
+                          URLs here needs a batch loader in
+                          PostMediaCarousel (outside this page's
+                          scope). The per-post loader already runs
+                          with the viewer's session, so its block
+                          check applies. */}
                       <PostMediaForPost postId={post.id} />
                       <PostSocialBar
                         postId={post.id}
@@ -873,7 +895,11 @@ export default async function PublicProfessionalProfile({
                           {formatDate("ar", post.created_at)}
                         </time>
                         <span className="flex items-center gap-3">
-                          <ReportButton targetType="post" targetId={post.id} />
+                          <ReportButton
+                            targetType="post"
+                            targetId={post.id}
+                            ownerId={post.author_id}
+                          />
                           <DeletePostButton
                             postId={post.id}
                             authorId={post.author_id}
@@ -1021,7 +1047,11 @@ export default async function PublicProfessionalProfile({
               </Link>
             </div>
             <div>
-              <ReportButton targetType="profile" targetId={profile.id} />
+              <ReportButton
+                targetType="profile"
+                targetId={profile.id}
+                ownerId={profile.id}
+              />
             </div>
           </div>
           <aside className="min-w-0">

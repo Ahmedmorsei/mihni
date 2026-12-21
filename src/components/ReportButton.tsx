@@ -34,15 +34,20 @@ const defaultLabels: ReportButtonLabels = {
   reasons: reportReasonLabels,
 };
 
-// Report a profile, post, job, service, or request. Reports are
-// stored for manual review; nothing is auto-hidden in v1.
+// Report any published target in REPORT_TARGET_TYPES. Reports are
+// stored for manual review; nothing is auto-hidden in v1. Pass
+// ownerId wherever the owner is known: the button hides itself for
+// the owner (the database rejects self-reports anyway, so showing it
+// would only offer an action that must fail).
 export default function ReportButton({
   targetType,
   targetId,
+  ownerId,
   labels = defaultLabels,
 }: {
   targetType: ReportTargetType;
   targetId: string;
+  ownerId?: string | null;
   labels?: ReportButtonLabels;
 }) {
   const [me, setMe] = useState<string | null | undefined>(undefined);
@@ -64,10 +69,11 @@ export default function ReportButton({
   }, []);
 
   if (me === undefined || me === null) return null;
+  if (ownerId && me === ownerId) return null;
   if (done) return <p className="text-sm text-ink-2">{labels.done}</p>;
 
   async function submit() {
-    if (!me) return;
+    if (!me || (ownerId && me === ownerId)) return;
     const problem = validateReportInput({ targetType, reason, details });
     if (problem) {
       setError(problem);

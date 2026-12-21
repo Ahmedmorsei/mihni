@@ -32,6 +32,8 @@ export const POST_MEDIA_SIGNED_URL_TTL_SECONDS = 3600;
 export type PostMediaMime = (typeof POST_MEDIA_MIME_TYPES)[number];
 
 export type PostMediaRow = {
+  // Row id: the report target for target_type='post_media'.
+  id: string;
   post_id: string;
   owner_id: string;
   storage_path: string;
@@ -47,6 +49,9 @@ export type PostMediaRow = {
 };
 
 export type PostMediaItem = {
+  /** post_media row id + owner, for reporting this image. */
+  id: string;
+  ownerId: string;
   storagePath: string;
   url: string;
   altText: string;
@@ -157,6 +162,8 @@ export function groupMediaByPost(
     const url = urlByPath.get(row.storage_path);
     if (!url) continue; // unsigned/blocked object: omit, never guess a URL
     const item: PostMediaItem = {
+      id: row.id,
+      ownerId: row.owner_id,
       storagePath: row.storage_path,
       url,
       altText: row.alt_text?.trim() ?? "",
@@ -326,7 +333,7 @@ export type PostMediaClient = {
 };
 
 const MEDIA_SELECT =
-  "post_id,owner_id,storage_path,alt_text,mime_type,byte_size,width,height,duration_seconds,sort_order";
+  "id,post_id,owner_id,storage_path,alt_text,mime_type,byte_size,width,height,duration_seconds,sort_order";
 
 /**
  * Batch-load media for posts and mint signed URLs. Any failure (including

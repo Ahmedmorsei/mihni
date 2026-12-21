@@ -18,6 +18,19 @@ import {
 // is applied on an environment the projects table does not exist, so
 // that state degrades to an honest "not enabled yet" note instead of
 // an error or a silently empty list.
+//
+// Sync contract with EvidenceManager (wired by /profile/work): this
+// manager is the single writer of the project list and reports it via
+// onProjectsChange after the first successful load and after every
+// create/edit/publish/delete, so evidence options and labels update
+// in place without a reload or refetch. In return the page passes
+// linkedEvidenceCountByProjectId (from EvidenceManager's reported
+// rows) so deleting a project that skill evidence points at warns
+// first: the database cascades that delete to the evidence rows.
+// A null/undefined count map means the evidence side has not
+// reliably reported yet (still loading, or its load failed), which
+// is never read as zero: the delete confirmation then shows a
+// generic cascade warning instead of a count.
 
 type Status = "loading" | "ready" | "unavailable" | "error";
 
@@ -48,7 +61,22 @@ function httpsUrl(value: string | null | undefined): string | null {
     : null;
 }
 
-export default function ProjectsManager() {
+export type ProjectsManagerProps = {
+  // Called with the full project list once it has loaded and after
+  // every successful mutation. Not called while loading or when the
+  // load failed, so the parent can tell "unknown yet" from "empty".
+  onProjectsChange?: (projects: ProjectRow[]) => void;
+  // How many skill-evidence rows point at each project id, used only
+  // to warn before a delete that would cascade to those rows. Null
+  // or undefined means "evidence not reliably reported yet", not
+  // zero, and yields the generic unknown-evidence warning.
+  linkedEvidenceCountByProjectId?: ReadonlyMap<string, number> | null;
+};
+
+export default function ProjectsManager({
+  onProjectsChange,
+  linkedEvidenceCountByProjectId,
+}: ProjectsManagerProps = {}) {
   const { user } = useAuth();
   const { t } = useLanguage();
   const [status, setStatus] = useState<Status>("loading");
@@ -96,6 +124,14 @@ export default function ProjectsManager() {
       live = false;
     };
   }, [user]);
+
+  // Report the authoritative list to the parent (see sync contract
+  // above). Only a successfully loaded list is reported; a later
+  // "unavailable" flip keeps the last known list standing instead of
+  // wiping the evidence manager's options.
+  useEffect(() => {
+    if (status === "ready") onProjectsChange?.(projects);
+  }, [onProjectsChange, projects, status]);
 
   if (user === null) return null;
 
@@ -405,6 +441,9 @@ export default function ProjectsManager() {
               {projects.map((project) => {
                 const href = httpsUrl(project.url);
                 const image = httpsUrl(project.image_url);
+                const linkedEvidenceCount =
+                  linkedEvidenceCountByProjectId?.get(project.id) ?? 0;
+                const linkedEvidenceUnknown = !linkedEvidenceCountByProjectId;
                 return (
                   <li
                     key={project.id}
@@ -455,6 +494,20 @@ export default function ProjectsManager() {
                         {href}
                       </a>
                     )}
+                    {confirmDeleteId === project.id &&
+                      (linkedEvidenceUnknown || linkedEvidenceCount > 0) && (
+                        <p
+                          role="alert"
+                          className="mt-3 text-sm font-semibold text-coral-text"
+                        >
+                          {linkedEvidenceUnknown
+                            ? t("portfolio.deleteUnknownLinkedEvidence")
+                            : t("portfolio.deleteLinkedEvidence").replace(
+                                "{count}",
+                                String(linkedEvidenceCount),
+                              )}
+                        </p>
+                      )}
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button
                         type="button"

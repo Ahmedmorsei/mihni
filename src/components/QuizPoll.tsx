@@ -159,7 +159,7 @@ function QuizCard({ data, me }: { data: QuizData; me: string | null }) {
             {t("learn.quizLogin")}
           </Link>
         )}
-        {me && me !== quiz.owner_id && <ReportButton targetType="quiz" targetId={quiz.id} />}
+        {me && me !== quiz.owner_id && <ReportButton targetType="quiz" targetId={quiz.id} ownerId={quiz.owner_id} />}
       </div>
     </section>
   );
@@ -265,7 +265,7 @@ function PollCard({ data, me }: { data: PollData; me: string | null }) {
             {t("learn.pollLogin")}
           </Link>
         )}
-        {me && me !== poll.owner_id && <ReportButton targetType="poll" targetId={poll.id} />}
+        {me && me !== poll.owner_id && <ReportButton targetType="poll" targetId={poll.id} ownerId={poll.owner_id} />}
       </div>
     </section>
   );

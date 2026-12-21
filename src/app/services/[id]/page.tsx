@@ -70,7 +70,7 @@ export default async function ServicesDetailPage({ params }: { params: Promise<{
               <StartConversationButton otherUserId={row.provider_id} />
             </div>
             <div className="mt-4">
-              <ReportButton targetType="service" targetId={row.id} />
+              <ReportButton targetType="service" targetId={row.id} ownerId={row.provider_id} />
             </div>
           </section>
 

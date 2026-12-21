@@ -73,7 +73,7 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
             <StartConversationButton otherUserId={row.poster_id} />
           </div>
           <div className="mt-4">
-            <ReportButton targetType="job" targetId={row.id} />
+            <ReportButton targetType="job" targetId={row.id} ownerId={row.poster_id} />
           </div>
 
           <JobOwnerControls jobId={row.id} posterId={row.poster_id} status={row.status} />

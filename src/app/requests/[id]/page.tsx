@@ -70,7 +70,7 @@ export default async function RequestsDetailPage({ params }: { params: Promise<{
               <StartConversationButton otherUserId={row.requester_id} />
             </div>
             <div className="mt-4">
-              <ReportButton targetType="request" targetId={row.id} />
+              <ReportButton targetType="request" targetId={row.id} ownerId={row.requester_id} />
             </div>
           </section>
 

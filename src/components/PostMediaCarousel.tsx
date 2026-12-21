@@ -4,13 +4,25 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { supabase } from "@/lib/supabaseClient";
 import { fetchPostMedia, type PostMediaItem } from "@/lib/postMedia";
+import ReportButton from "@/components/ReportButton";
 
 // Accessible image carousel for a post. The track is internally LTR so the
 // translate math is identical in Arabic RTL and English LTR; labels and
 // the counter follow the active locale. Every slide carries the author's
 // mandatory alt text (legacy pre-migration rows may have none yet and
 // render alt="" rather than a fabricated description).
-export default function PostMediaCarousel({ items }: { items: PostMediaItem[] }) {
+export default function PostMediaCarousel({
+  items,
+  showReport = false,
+}: {
+  items: PostMediaItem[];
+  /**
+   * Offer reporting the visible image (target_type='post_media').
+   * Opt-in: only the standalone post page enables it, so feed cards
+   * stay uncluttered. ReportButton hides itself for the owner.
+   */
+  showReport?: boolean;
+}) {
   const { t } = useLanguage();
   const [index, setIndex] = useState(0);
 
@@ -98,6 +110,16 @@ export default function PostMediaCarousel({ items }: { items: PostMediaItem[] })
           >
             {t("media.next")}
           </button>
+        </div>
+      )}
+      {showReport && items[index] && (
+        <div className="px-4 py-3">
+          <ReportButton
+            key={items[index].id}
+            targetType="post_media"
+            targetId={items[index].id}
+            ownerId={items[index].ownerId}
+          />
         </div>
       )}
     </div>

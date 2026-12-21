@@ -6,6 +6,8 @@ import type { PostMediaItem } from "@/lib/postMedia";
 vi.mock("@/lib/supabaseClient", () => ({ supabase: {} }));
 
 const item = (n: number): PostMediaItem => ({
+  id: `media-${n}`,
+  ownerId: "owner-1",
   storagePath: `owner/post/${n}.jpg`,
   url: `https://signed.example/${n}.jpg`,
   altText: `وصف الصورة ${n}`,

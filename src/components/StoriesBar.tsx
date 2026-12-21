@@ -667,6 +667,7 @@ function StoryViewer({
               <ReportButton
                 targetType="story"
                 targetId={story.id}
+                ownerId={group.authorId}
                 labels={{
                   report: t("stories.report"),
                   reason: t("stories.reportReason"),
@@ -680,6 +681,7 @@ function StoryViewer({
                     spam: t("stories.reasonSpam"),
                     abuse: t("stories.reasonAbuse"),
                     fake: t("stories.reasonFake"),
+                    copyright: t("stories.reasonCopyright"),
                     other: t("stories.reasonOther"),
                   },
                 }}

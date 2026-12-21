@@ -225,6 +225,7 @@ describe("publishPostWithMedia", () => {
 });
 
 const row = (overrides: Partial<PostMediaRow> = {}): PostMediaRow => ({
+  id: "media-1",
   post_id: "post-1",
   owner_id: "owner-1",
   storage_path: "owner-1/post-1/a.jpg",
@@ -256,6 +257,8 @@ describe("fetchPostMedia / grouping", () => {
       "https://signed/b",
     ]);
     expect(byPost.get("post-1")?.[1].altText).toBe("");
+    // id/owner ride along so the image itself is reportable.
+    expect(byPost.get("post-1")?.[0]).toMatchObject({ id: "media-1", ownerId: "owner-1" });
   });
 
   it("degrades to empty + error when the query fails (pre-migration)", async () => {

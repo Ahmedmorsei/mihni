@@ -216,7 +216,7 @@ export default function PostPage({ params: paramsPromise }: { params: Promise<{ 
           <p dir="auto" className="mt-6 whitespace-pre-wrap text-lg leading-9 text-ink ">
             {state.post.body}
           </p>
-          <PostMediaCarousel items={state.post.media} />
+          <PostMediaCarousel items={state.post.media} showReport />
 
           <PostOwnerControls
             postId={state.post.id}
@@ -240,7 +240,7 @@ export default function PostPage({ params: paramsPromise }: { params: Promise<{ 
           />
 
           <div className="mt-4">
-            <ReportButton targetType="post" targetId={state.post.id} />
+            <ReportButton targetType="post" targetId={state.post.id} ownerId={state.post.authorId} />
           </div>
         </article>
       )}

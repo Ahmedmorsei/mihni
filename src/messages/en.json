@@ -599,6 +599,7 @@
     "reasonSpam": "Spam or advertising",
     "reasonAbuse": "Abuse or harassment",
     "reasonFake": "Fake account or content",
+    "reasonCopyright": "Copyright or ownership violation",
     "reasonOther": "Another reason",
     "block": "Block",
     "unblock": "Unblock",
@@ -713,7 +714,9 @@
     "error": "Could not complete the action.",
     "needUsername": "Complete your username before publishing a project.",
     "publicTitle": "Work and projects",
-    "manage": "Manage my work"
+    "manage": "Manage my work",
+    "deleteLinkedEvidence": "Work links connected to this project ({count}) will be deleted with it.",
+    "deleteUnknownLinkedEvidence": "Could not verify yet whether work links are connected to this project; any connected work links may be deleted with it."
   },
   "evidence": {
     "title": "Work links connected to my skills",

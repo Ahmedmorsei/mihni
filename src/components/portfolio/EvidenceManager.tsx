@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { supabase } from "@/lib/supabaseClient";
@@ -9,6 +9,7 @@ import {
   EVIDENCE_SELECT,
   isMissingTableError,
   validateEvidenceInput,
+  type ProjectRow,
   type SkillEvidenceRow,
 } from "@/lib/learningSpace";
 
@@ -22,6 +23,21 @@ import {
 // 20261221210000_learning_space_portfolio is applied on an
 // environment the tables do not exist, so that state degrades to an
 // honest "not enabled yet" note.
+//
+// Sync contract with ProjectsManager (wired by /profile/work): when
+// the parent passes sharedProjects (ProjectsManager's authoritative
+// list, reported after load and every mutation), project options,
+// row labels, draft badges, and add-availability derive from it
+// immediately — no reload, no refetch. Evidence rows pointing at a
+// project that disappears from that list are dropped locally,
+// mirroring the database's ON DELETE CASCADE, and a form selection
+// pointing at a deleted project is reconciled to a remaining one.
+// The initial load reconciles against the latest shared list when
+// it completes, so a project deleted while evidence was loading
+// cannot leave a ghost row behind from the load's older snapshot.
+// Rows are reported back via onEvidenceChange so the projects side
+// can warn before a cascading delete. Without sharedProjects this
+// manager falls back to its own fetched project list (standalone).
 
 type Status = "loading" | "ready" | "unavailable" | "error";
 
@@ -39,7 +55,21 @@ function postExcerpt(body: string): string {
   return text.length > 120 ? `${text.slice(0, 120)}…` : text;
 }
 
-export default function EvidenceManager() {
+export type EvidenceManagerProps = {
+  // ProjectsManager's authoritative project list, or null/undefined
+  // while it is still unknown (not loaded yet, or standalone use).
+  sharedProjects?: ProjectRow[] | null;
+  // Called with the full evidence list once it has successfully
+  // loaded and after every change, including local cascade drops.
+  // Never called for a delayed or failed load, so the parent can
+  // keep its evidence state null (unknown) until this first report.
+  onEvidenceChange?: (evidence: SkillEvidenceRow[]) => void;
+};
+
+export default function EvidenceManager({
+  sharedProjects,
+  onEvidenceChange,
+}: EvidenceManagerProps = {}) {
   const { user } = useAuth();
   const { t } = useLanguage();
   const [status, setStatus] = useState<Status>("loading");
@@ -61,6 +91,10 @@ export default function EvidenceManager() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  // Latest shared project list, readable from the async initial
+  // load whose closure only sees the list from when it started.
+  const sharedProjectsRef = useRef(sharedProjects);
+  sharedProjectsRef.current = sharedProjects;
 
   useEffect(() => {
     if (!user) return;
@@ -122,7 +156,24 @@ export default function EvidenceManager() {
       }
       const ownProjects = (projectsResult.data ?? []) as OwnProject[];
       const ownPosts = (postsResult.data ?? []) as OwnPost[];
-      setEvidence(rows);
+      // Reconcile the loaded snapshot against the latest shared
+      // project list: a project deleted while this load was in
+      // flight already cascaded in the database, so its rows in
+      // the older snapshot are ghosts and are dropped before the
+      // first render/report. A null shared list is still unknown,
+      // so nothing is filtered against it; the shared-list effect
+      // below reconciles when it arrives.
+      const latestSharedProjects = sharedProjectsRef.current;
+      const latestProjectIds = latestSharedProjects
+        ? new Set(latestSharedProjects.map((project) => project.id))
+        : null;
+      const reconciledRows = latestProjectIds
+        ? rows.filter(
+            (row) => !row.project_id || latestProjectIds.has(row.project_id),
+          )
+        : rows;
+      const loadedProjects: OwnProject[] = latestSharedProjects ?? ownProjects;
+      setEvidence(reconciledRows);
       setSkillNames(names);
       setOwnSkills(
         ownSkillIds
@@ -132,9 +183,15 @@ export default function EvidenceManager() {
       setProjects(ownProjects);
       setPosts(ownPosts);
       setSkillId((current) => current || ownSkillIds[0] || "");
-      setProjectId((current) => current || ownProjects[0]?.id || "");
+      // Keep a selection that still exists in the latest list;
+      // otherwise move it to a remaining project (or none).
+      setProjectId((current) =>
+        loadedProjects.some((project) => project.id === current)
+          ? current
+          : (loadedProjects[0]?.id ?? ""),
+      );
       setPostId((current) => current || ownPosts[0]?.id || "");
-      setTargetKind(ownProjects.length ? "project" : "post");
+      setTargetKind(loadedProjects.length ? "project" : "post");
       setStatus("ready");
     })();
     return () => {
@@ -142,10 +199,56 @@ export default function EvidenceManager() {
     };
   }, [user]);
 
+  // The project list every option/label below derives from: the
+  // shared authoritative list when the parent provides one, else
+  // this manager's own fetched copy.
+  const effectiveProjects: OwnProject[] = sharedProjects ?? projects;
+
+  // React to project-list changes from ProjectsManager: drop
+  // evidence rows whose project was deleted (the database cascades
+  // the delete to them) and move a form selection that pointed at a
+  // deleted project to a remaining one. Deletions that happened
+  // while the initial load was in flight are handled by the load's
+  // own reconciliation against the latest shared list above, since
+  // this effect already ran against the then-empty evidence state.
+  useEffect(() => {
+    if (!sharedProjects) return;
+    const ids = new Set(sharedProjects.map((project) => project.id));
+    setEvidence((current) => {
+      const kept = current.filter(
+        (row) => !row.project_id || ids.has(row.project_id),
+      );
+      return kept.length === current.length ? current : kept;
+    });
+    setProjectId((current) =>
+      ids.has(current) ? current : (sharedProjects[0]?.id ?? ""),
+    );
+  }, [sharedProjects]);
+
+  // Keep the target kind pointing at a kind that actually has
+  // options (e.g. the last project was deleted while posts remain).
+  // A kind the owner chose that still has options is never flipped.
+  const projectCount = effectiveProjects.length;
+  const postCount = posts.length;
+  useEffect(() => {
+    if (targetKind === "project" && projectCount === 0 && postCount > 0) {
+      setTargetKind("post");
+    } else if (targetKind === "post" && postCount === 0 && projectCount > 0) {
+      setTargetKind("project");
+    }
+  }, [postCount, projectCount, targetKind]);
+
+  // Report rows to the parent (see sync contract above) so the
+  // projects side knows which deletes would cascade. Only a
+  // successfully loaded list is reported.
+  useEffect(() => {
+    if (status === "ready") onEvidenceChange?.(evidence);
+  }, [evidence, onEvidenceChange, status]);
+
   if (user === null) return null;
 
   const canAdd =
-    ownSkills.length > 0 && (projects.length > 0 || posts.length > 0);
+    ownSkills.length > 0 && (effectiveProjects.length > 0 || posts.length > 0);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -158,7 +261,7 @@ export default function EvidenceManager() {
     if (
       !ownSkills.some((skill) => skill.id === skillId) ||
       (targetProjectId !== null &&
-        !projects.some((project) => project.id === targetProjectId)) ||
+        !effectiveProjects.some((project) => project.id === targetProjectId)) ||
       (targetPostId !== null && !posts.some((post) => post.id === targetPostId))
     ) {
       setError(t("evidence.error"));
@@ -238,7 +341,9 @@ export default function EvidenceManager() {
 
   function targetLabel(row: SkillEvidenceRow): string {
     if (row.project_id) {
-      const project = projects.find((item) => item.id === row.project_id);
+      const project = effectiveProjects.find(
+        (item) => item.id === row.project_id,
+      );
       return project ? project.title : t("evidence.project");
     }
     const post = posts.find((item) => item.id === row.post_id);
@@ -300,7 +405,7 @@ export default function EvidenceManager() {
             </p>
           )}
           {ownSkills.length > 0 &&
-            projects.length === 0 &&
+            effectiveProjects.length === 0 &&
             posts.length === 0 && (
               <p className="mt-4 text-sm text-ink-2">{t("portfolio.empty")}</p>
             )}
@@ -341,7 +446,7 @@ export default function EvidenceManager() {
                       type="radio"
                       name="evidence-target-kind"
                       checked={targetKind === "project"}
-                      disabled={projects.length === 0}
+                      disabled={effectiveProjects.length === 0}
                       onChange={() => setTargetKind("project")}
                       className="h-5 w-5 accent-brand"
                     />
@@ -366,7 +471,7 @@ export default function EvidenceManager() {
                     onChange={(event) => setProjectId(event.target.value)}
                     className={`${inputClasses} mt-2`}
                   >
-                    {projects.map((project) => (
+                    {effectiveProjects.map((project) => (
                       <option key={project.id} value={project.id}>
                         {project.is_published
                           ? project.title
@@ -457,7 +562,7 @@ export default function EvidenceManager() {
             <ul className="mt-5 space-y-3">
               {evidence.map((row) => {
                 const linkedProject = row.project_id
-                  ? projects.find((item) => item.id === row.project_id)
+                  ? effectiveProjects.find((item) => item.id === row.project_id)
                   : undefined;
                 return (
                   <li
