@@ -489,40 +489,40 @@ export default function HomePage() {
                 />
                 <Link
                   href="/create"
-                  className="flex min-h-12 flex-1 items-center rounded-[12px] bg-canvas px-4 text-sm text-ink-3 ring-1 ring-transparent transition hover:ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="flex min-h-12 min-w-0 flex-1 items-center truncate rounded-[12px] bg-canvas px-3 text-sm text-ink-3 ring-1 ring-transparent transition hover:ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-4"
                 >
                   {t("home.composerPlaceholder")}
                 </Link>
                 <Link
                   href="/create"
-                  className="flex min-h-11 shrink-0 items-center rounded-[9px] bg-ink px-5 text-sm font-extrabold text-on-ink transition hover:bg-brand-solid hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-[9px] bg-ink px-4 text-sm font-extrabold text-on-ink transition hover:bg-brand-solid hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-5"
                 >
                   {t("home.composerButton")}
                 </Link>
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-1 border-t border-line pt-3">
+              <div className="mt-3 grid grid-cols-3 items-center gap-1 border-t border-line pt-3 sm:flex sm:flex-wrap">
                 <Link
                   href="/create"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] px-3 text-[13px] font-bold text-ink-2 transition hover:bg-info-soft hover:text-info-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-[9px] px-1.5 whitespace-nowrap text-center text-[11px] font-bold leading-4 text-ink-2 transition hover:bg-info-soft hover:text-info-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:justify-start sm:px-3 sm:text-[13px]"
                 >
-                  <CarouselIcon className="h-4 w-4" />
+                  <CarouselIcon className="hidden h-4 w-4 shrink-0 min-[430px]:block" />
                   {t("home.carouselTitle")}
                 </Link>
                 <Link
                   href="/learn"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] px-3 text-[13px] font-bold text-ink-2 transition hover:bg-coral-soft hover:text-coral-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-[9px] px-1.5 whitespace-nowrap text-center text-[11px] font-bold leading-4 text-ink-2 transition hover:bg-coral-soft hover:text-coral-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:justify-start sm:px-3 sm:text-[13px]"
                 >
-                  <PollIcon className="h-4 w-4" />
+                  <PollIcon className="hidden h-4 w-4 shrink-0 min-[430px]:block" />
                   {t("home.pollTitle")}
                 </Link>
                 <Link
                   href="/learn"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[9px] px-3 text-[13px] font-bold text-ink-2 transition hover:bg-lavender-soft hover:text-lavender-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-[9px] px-1.5 whitespace-nowrap text-center text-[11px] font-bold leading-4 text-ink-2 transition hover:bg-lavender-soft hover:text-lavender-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:justify-start sm:px-3 sm:text-[13px]"
                 >
-                  <PlaySeriesIcon className="h-4 w-4" />
+                  <PlaySeriesIcon className="hidden h-4 w-4 shrink-0 min-[430px]:block" />
                   {t("home.seriesTitle")}
                 </Link>
-                <span className="ms-auto hidden text-xs font-semibold text-ink-3 sm:inline">
+                <span className="ms-auto hidden text-xs font-semibold text-ink-3 lg:inline">
                   {t("home.composerHint")}
                 </span>
               </div>
@@ -732,7 +732,7 @@ export default function HomePage() {
                     {t("home.jobsEmpty")}
                   </p>
                 ) : (
-                  <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+                  <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     {jobs.map((job, index) => (
                       <li key={job.id}>
                         <Link
@@ -740,9 +740,9 @@ export default function HomePage() {
                           style={{
                             animationDelay: `${Math.min(index, 7) * 70}ms`,
                           }}
-                          className="mihni-rise mihni-card block h-full min-h-36 rounded-[18px] bg-sand-soft p-5 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                          className="mihni-rise mihni-card flex h-full min-h-24 flex-col justify-between rounded-[18px] bg-sand-soft p-4 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:min-h-28 sm:p-5"
                         >
-                          <span className="block font-extrabold leading-7 text-ink">
+                          <span className="line-clamp-2 block font-extrabold leading-7 text-ink">
                             {job.title}
                           </span>
                           <span className="mt-2 block text-sm font-semibold text-ink-2">

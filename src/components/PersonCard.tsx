@@ -26,7 +26,7 @@ export default function PersonCard({
 }) {
   const name = person.fullName || person.username;
   return (
-    <li className="mihni-card flex h-full flex-col rounded-[18px] bg-surface p-5 text-ink shadow-card">
+    <li className="mihni-card relative flex h-full flex-col rounded-[18px] bg-surface p-5 text-ink shadow-card transition hover:-translate-y-0.5">
       <Link
         href={`/pro/${encodeURIComponent(person.username)}`}
         className="flex min-w-0 items-center gap-3 rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
@@ -64,12 +64,13 @@ export default function PersonCard({
         </span>
       </Link>
       {person.headline && (
-        <p
+        <Link
+          href={`/pro/${encodeURIComponent(person.username)}`}
           dir="auto"
-          className="mt-3 line-clamp-2 text-[13px] leading-6 text-ink-2"
+          className="mt-3 line-clamp-2 rounded-[8px] text-[13px] leading-6 text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           {person.headline}
-        </p>
+        </Link>
       )}
       {showFollow && (
         <span className="mt-auto block pt-4">

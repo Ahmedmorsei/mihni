@@ -28,17 +28,17 @@ export default function BottomNav() {
   const { t } = useLanguage();
 
   const shellClasses =
-    "fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur min-[861px]:hidden";
+    "fixed inset-x-3 bottom-3 z-40 rounded-[22px] border border-line bg-surface/95 shadow-panel backdrop-blur sm:inset-x-4 lg:hidden";
 
   if (user === undefined) {
     return (
       <div
         aria-busy="true"
         className={shellClasses}
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        style={{ marginBottom: "env(safe-area-inset-bottom)" }}
       >
         <div
-          className="mx-auto flex h-[68px] max-w-xl items-center justify-around px-2"
+          className="mx-auto flex h-16 max-w-xl items-center justify-around px-2"
           aria-hidden="true"
         >
           {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -126,9 +126,9 @@ export default function BottomNav() {
     <nav
       aria-label={t("navbar.bottomLabel")}
       className={shellClasses}
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      style={{ marginBottom: "env(safe-area-inset-bottom)" }}
     >
-      <ul className="mx-auto flex h-[68px] max-w-xl items-stretch px-1">
+      <ul className="mx-auto flex h-16 max-w-xl items-stretch px-1">
         {items.map((item) => (
           <li key={item.key} className="min-w-0 flex-1">
             <Link

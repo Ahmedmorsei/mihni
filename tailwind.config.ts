@@ -116,8 +116,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          "var(--font-cairo)",
-          "var(--font-noto-arabic)",
+          "var(--font-readex-pro)",
+          "var(--font-manrope)",
           "Arial",
           "sans-serif",
         ],

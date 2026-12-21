@@ -283,11 +283,11 @@ function ExplorePageInner() {
             value={input}
             onChange={(event) => setInput(event.target.value)}
             placeholder={t("explore.searchPlaceholder")}
-            className="min-h-11 min-w-0 flex-1 bg-transparent text-base font-semibold outline-none placeholder:text-ink-3"
+            className="min-h-11 min-w-0 flex-1 bg-transparent pe-1 text-base font-semibold outline-none placeholder:text-ink-3 sm:placeholder:text-[15px]"
           />
           <button
             type="submit"
-            className="min-h-11 shrink-0 rounded-[10px] bg-ink px-5 text-sm font-extrabold text-on-ink hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="min-h-11 shrink-0 rounded-[10px] bg-ink px-3 text-sm font-extrabold text-on-ink hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-5"
           >
             {t("explore.searchLabel")}
           </button>

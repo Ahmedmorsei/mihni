@@ -4,21 +4,22 @@ import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import Providers from "@/components/Providers";
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google";
+import { Manrope, Readex_Pro } from "next/font/google";
 
-// Prototype type system: IBM Plex Sans Arabic for Arabic, Plus Jakarta
-// Sans for Latin, both geometric with heavy display weights.
-const plexArabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plex-arabic",
+// Mihni type system: Readex Pro gives Arabic a contemporary,
+// open, highly legible voice without IBM Plex's formal feel. It is a
+// variable font, so one download covers the UI weights we use.
+// Manrope is the matching geometric Latin companion.
+const readexPro = Readex_Pro({
+  subsets: ["arabic", "latin"],
+  variable: "--font-readex-pro",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const manrope = Manrope({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-jakarta",
+  variable: "--font-manrope",
   display: "swap",
 });
 
@@ -100,7 +101,7 @@ export default function RootLayout({
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`${plexArabic.variable} ${jakarta.variable}`}
+      className={`${readexPro.variable} ${manrope.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
@@ -113,11 +114,12 @@ export default function RootLayout({
           >
             Skip to main content
           </a>
-          {/* Floating white app frame (prototype: max 1460px, radius 20,
-              12px/16px inset) on the gradient backdrop. The frame
-              disappears on small screens, exactly like the prototype. */}
-          <div className="min-[861px]:px-4 min-[861px]:py-3">
-          <div className="mx-auto min-h-screen w-full bg-surface min-[861px]:min-h-[calc(100vh-1.5rem)] min-[861px]:max-w-[1460px] min-[861px]:rounded-[20px] min-[861px]:shadow-[0_28px_72px_rgba(24,32,48,0.12),0_4px_16px_rgba(24,32,48,0.04)] min-[861px]:ring-1 min-[861px]:ring-white/85">
+          {/* Floating white app frame on the gradient backdrop. The
+              inset and radius shrink on phones/tablets instead of
+              disappearing, so the product keeps one recognizable
+              shell at every width without clipping content. */}
+          <div className="px-2 py-2 sm:px-3 sm:py-3 lg:px-4">
+          <div className="mx-auto min-h-[calc(100vh-1rem)] w-full overflow-clip rounded-[22px] bg-surface shadow-[0_24px_64px_rgba(24,32,48,0.13),0_4px_16px_rgba(24,32,48,0.05)] ring-1 ring-white/85 sm:min-h-[calc(100vh-1.5rem)] lg:max-w-[1460px] lg:rounded-[20px]">
             <Navbar>
               <main id="main-content" className="min-h-[70vh]">
                 {children}

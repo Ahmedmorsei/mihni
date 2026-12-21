@@ -371,7 +371,7 @@ export default async function PublicProfessionalProfile({
                   {avatarInitial(profile.full_name || profile.username)}
                 </div>
               )}
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 text-start">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1
                     dir="auto"
@@ -383,11 +383,8 @@ export default async function PublicProfessionalProfile({
                     <LocalizedText k={accountTypeKey} />
                   </span>
                 </div>
-                <p
-                  dir="ltr"
-                  className="mt-1 text-start text-sm font-bold text-ink-3"
-                >
-                  @{profile.username}
+                <p className="mt-1 text-start text-sm font-bold text-ink-3">
+                  <bdi dir="ltr">@{profile.username}</bdi>
                 </p>
                 {profile.headline && (
                   <p
@@ -398,8 +395,8 @@ export default async function PublicProfessionalProfile({
                   </p>
                 )}
                 {profile.location && (
-                  <p className="mt-2 text-sm font-semibold text-ink-2">
-                    <bdi>{profile.location}</bdi>
+                  <p className="mt-2 text-start text-sm font-semibold text-ink-2">
+                    <bdi dir="auto">{profile.location}</bdi>
                   </p>
                 )}
                 {availability.success && (
@@ -437,7 +434,7 @@ export default async function PublicProfessionalProfile({
                 <h2 className="text-[17px] font-extrabold text-ink">
                   <LocalizedText k="profileSocial.about" />
                 </h2>
-                <p className="mt-3 whitespace-pre-wrap text-sm leading-8 text-ink-2">
+                <p dir="auto" className="mt-3 whitespace-pre-wrap text-start text-sm leading-8 text-ink-2">
                   {profile.bio}
                 </p>
               </section>

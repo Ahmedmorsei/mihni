@@ -142,7 +142,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
     }`;
 
   const sheetLinkClasses = (href: string) =>
-    `flex min-h-12 items-center gap-3 rounded-[10px] px-3 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+    `flex min-h-11 w-full min-w-0 items-center gap-2 rounded-[10px] px-2.5 text-[13px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
       isActive(href)
         ? "bg-ink font-extrabold text-on-ink"
         : "font-medium text-ink-2 hover:bg-canvas hover:text-ink"
@@ -161,9 +161,9 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 min-[861px]:top-3 min-[861px]:rounded-t-[20px] border-b border-line bg-surface/95 backdrop-blur ">
+      <header className="relative sticky top-2 z-40 rounded-t-[22px] border-b border-line bg-surface/95 backdrop-blur sm:top-3 lg:rounded-t-[20px]">
         <div
-          className="flex h-16 items-center gap-4 px-4 md:grid md:grid-cols-[1fr_minmax(0,460px)_1fr] lg:px-6"
+          className="flex h-16 items-center gap-3 px-3 sm:px-4 md:grid md:grid-cols-[1fr_minmax(0,460px)_1fr] lg:px-6"
           style={{ paddingTop: "env(safe-area-inset-top)" }}
         >
           <Link
@@ -240,13 +240,13 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
               <>
                 <Link
                   href="/login"
-                  className="hidden min-h-11 items-center rounded-[10px] px-3 text-sm font-bold text-ink-2 transition hover:bg-canvas hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:flex"
+                  className="hidden min-h-11 items-center whitespace-nowrap rounded-[10px] px-3 text-sm font-bold text-ink-2 transition hover:bg-canvas hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:flex"
                 >
                   {t("navbar.login")}
                 </Link>
                 <Link
                   href="/signup"
-                  className="flex min-h-11 items-center rounded-[10px] bg-ink px-4 text-sm font-extrabold text-on-ink shadow-sm transition hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="flex min-h-11 items-center whitespace-nowrap rounded-[10px] bg-ink px-3 text-sm font-extrabold text-on-ink shadow-sm transition hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-4"
                 >
                   {t("navbar.start")}
                 </Link>
@@ -272,7 +272,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
         {/* Mobile menu sheet: grouped destinations and settings */}
         <div
           id="site-navigation"
-          className={`${menuOpen ? "flex" : "hidden"} flex-col gap-1 border-t border-line bg-surface px-3 py-3 lg:hidden`}
+          className={`${menuOpen ? "grid" : "hidden"} absolute inset-x-2 top-[calc(100%+0.5rem)] z-50 max-h-[calc(100dvh-6rem)] grid-cols-2 gap-1 overflow-y-auto rounded-[18px] border border-line bg-surface p-2 shadow-panel sm:inset-x-3 lg:hidden`}
         >
           {[...primaryLinks, ...growthLinks].map((link) => (
             <Link
@@ -289,16 +289,16 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={logout}
-              className="flex min-h-12 items-center rounded-[10px] px-3 text-start text-sm font-medium text-ink-2 transition hover:bg-coral-soft hover:text-coral-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="col-span-2 flex min-h-11 items-center rounded-[10px] px-3 text-start text-sm font-medium text-ink-2 transition hover:bg-coral-soft hover:text-coral-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               {t("navbar.logout")}
             </button>
           ) : user === null ? (
-            <Link href="/login" className={sheetLinkClasses("/login")}>
+            <Link href="/login" className={`${sheetLinkClasses("/login")} col-span-2`}>
               {t("navbar.login")}
             </Link>
           ) : null}
-          <div className="mt-2 flex items-center gap-2 border-t border-line pt-3">
+          <div className="col-span-2 mt-1 flex items-center gap-2 border-t border-line pt-2">
             <LanguageSwitcher />
             <ThemeToggle />
           </div>

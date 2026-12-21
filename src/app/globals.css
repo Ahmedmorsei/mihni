@@ -3,7 +3,7 @@
    Tailwind v3 preflight goes into the tw-preflight layer so Astryx
    theme rules win over it; components/utilities stay unlayered so
    existing Mihni classes keep their current precedence. */
-@import "@astryxdesign/theme-neutral/fonts.css";
+/* Astryx Figtree is intentionally not imported: Mihni owns its Arabic/Latin type system below. */
 @import "@astryxdesign/core/reset.css";
 @import "@astryxdesign/core/astryx.css";
 @import "@astryxdesign/theme-neutral/theme.css";
@@ -28,6 +28,8 @@
    Dark: the same variables flip to a deep ink frame; *-solid tokens
    stay fixed because white text sits on them in both modes. */
 :root {
+  --font-family-body: var(--font-readex-pro), var(--font-manrope), "Readex Pro", Manrope, sans-serif;
+  --font-family-heading: var(--font-readex-pro), var(--font-manrope), "Readex Pro", Manrope, sans-serif;
   color-scheme: light;
   --canvas: 243 245 249; /* #F3F5F9 field / track / inset surface */
   --surface: 255 255 255;
@@ -56,6 +58,8 @@
 }
 
 .dark {
+  --font-family-body: var(--font-readex-pro), var(--font-manrope), "Readex Pro", Manrope, sans-serif;
+  --font-family-heading: var(--font-readex-pro), var(--font-manrope), "Readex Pro", Manrope, sans-serif;
   color-scheme: dark;
   --canvas: 23 27 34; /* #171B22 field / track */
   --surface: 18 21 27; /* #12151B frame */
@@ -95,10 +99,13 @@ body {
   background-attachment: fixed;
   color: rgb(var(--ink));
   font-family:
-    var(--font-plex-arabic), var(--font-jakarta), "IBM Plex Sans Arabic",
-    "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+    var(--font-readex-pro), var(--font-manrope), "Readex Pro", Manrope,
+    "Segoe UI", Arial, sans-serif;
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.65;
+  letter-spacing: 0;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 .dark body {
@@ -296,4 +303,29 @@ button.mihni-card:active {
   .active\:scale-95:active {
     transform: none !important;
   }
+}
+
+/* Arabic typography: Readex Pro needs breathing room, never Latin
+   tracking. Headings stay strong without the cramped, formal feel of
+   the previous face; controls and metadata remain compact. */
+html[dir="rtl"] body {
+  line-height: 1.7;
+}
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3 {
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+html[dir="rtl"] button,
+html[dir="rtl"] input,
+html[dir="rtl"] select,
+html[dir="rtl"] textarea {
+  letter-spacing: 0;
+}
+html[dir="ltr"] body {
+  font-family:
+    var(--font-manrope), var(--font-readex-pro), Manrope, "Readex Pro",
+    "Segoe UI", Arial, sans-serif;
+  line-height: 1.6;
 }

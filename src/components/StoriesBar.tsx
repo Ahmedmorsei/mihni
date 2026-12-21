@@ -156,13 +156,13 @@ export default function StoriesBar() {
   // story image covers the tile, text stories use their chosen
   // background, and the author name sits in a white pill at the base.
   const tileClasses =
-    "relative block h-[144px] w-24 overflow-hidden rounded-[16px] text-start ring-1 ring-line transition hover:ring-2 hover:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:w-[104px]";
+    "relative block h-[144px] w-[104px] overflow-hidden rounded-[16px] text-start ring-1 ring-line transition hover:ring-2 hover:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
   const addTile = (
     <li className="shrink-0">
       {me === undefined ? (
         <span
-          className="flex h-[144px] w-24 items-center justify-center rounded-[16px] bg-canvas px-2 text-center text-xs font-semibold text-ink-3 sm:w-[104px]"
+          className="flex h-[144px] w-[104px] items-center justify-center rounded-[16px] bg-canvas px-2 text-center text-xs font-semibold text-ink-3"
           role="status"
         >
           {t("stories.loading")}
@@ -197,7 +197,7 @@ export default function StoriesBar() {
           >
             <PlusIcon className="h-4 w-4" />
           </span>
-          <span className="absolute inset-x-2 bottom-2 truncate rounded-full bg-surface px-2 py-1 text-center text-xs font-extrabold text-ink shadow-sm">
+          <span className="absolute inset-x-1.5 bottom-1.5 line-clamp-2 rounded-2xl bg-surface px-1.5 py-1 text-center text-[11px] font-extrabold leading-4 text-ink shadow-sm">
             {t("stories.addYours")}
           </span>
         </button>
@@ -214,7 +214,7 @@ export default function StoriesBar() {
               <PlusIcon />
             </span>
           </span>
-          <span className="absolute inset-x-2 bottom-2 rounded-full bg-surface px-2 py-1 text-center text-xs font-extrabold leading-5 text-ink shadow-sm">
+          <span className="absolute inset-x-1.5 bottom-1.5 line-clamp-2 rounded-2xl bg-surface px-1.5 py-1 text-center text-[11px] font-extrabold leading-4 text-ink shadow-sm">
             {me
               ? t("stories.completeProfileToShare")
               : t("stories.signInToShare")}
@@ -273,7 +273,7 @@ export default function StoriesBar() {
 
   return (
     <section aria-labelledby="home-stories-bar-title" className="mt-7">
-      <div className="flex flex-wrap items-end justify-between gap-2">
+      <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-2">
         <h2
           id="home-stories-bar-title"
           className="text-[17px] font-extrabold text-ink"
