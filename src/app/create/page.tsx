@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import Spinner from "@/components/Spinner";
-import { MAX_POST_LENGTH, validatePostBody } from "@/lib/posts";
+import { MAX_POST_LENGTH, postPath, validatePostBody } from "@/lib/posts";
 import {
   POST_MEDIA_ACCEPT,
   POST_MEDIA_ALT_MAX,
@@ -39,7 +39,7 @@ export default function CreatePage() {
   const [body, setBody] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [published, setPublished] = useState(false);
+  const [publishedPostId, setPublishedPostId] = useState<string | null>(null);
   const [images, setImages] = useState<ImageDraft[]>([]);
   const [processingImages, setProcessingImages] = useState(0);
   const imagesRef = useRef<ImageDraft[]>([]);
@@ -106,11 +106,12 @@ export default function CreatePage() {
     }
     if (images.length) {
       try {
-        await publishPostWithMedia(supabase, {
+        const { postId } = await publishPostWithMedia(supabase, {
           authorId: user.id,
           body: validation.value,
           drafts: images,
         });
+        setPublishedPostId(postId);
       } catch (mediaError) {
         setSubmitting(false);
         setError(
@@ -124,18 +125,19 @@ export default function CreatePage() {
         return;
       }
       setSubmitting(false);
-      setPublished(true);
       return;
     }
-    const { error: insertError } = await supabase
+    const { data: inserted, error: insertError } = await supabase
       .from("posts")
-      .insert({ author_id: user.id, body: validation.value });
+      .insert({ author_id: user.id, body: validation.value })
+      .select("id")
+      .single();
     setSubmitting(false);
-    if (insertError) {
+    if (insertError || !inserted?.id) {
       setError(t("create.publishError"));
       return;
     }
-    setPublished(true);
+    setPublishedPostId(inserted.id as string);
   }
 
   async function addImages(fileList: FileList | null) {
@@ -332,7 +334,7 @@ export default function CreatePage() {
         >
           <Spinner className="h-5 w-5 text-brand" /> {t("create.loading")}
         </p>
-      ) : published ? (
+      ) : publishedPostId ? (
         <div
           role="status"
           className="mt-7 max-w-3xl rounded-[18px] border border-line bg-brand-soft p-6 shadow-card"
@@ -344,10 +346,16 @@ export default function CreatePage() {
             {t("create.publishedText")}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              href={postPath(publishedPostId)}
+              className="inline-flex min-h-12 items-center rounded-full bg-true-black px-6 font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              {t("post.viewPost")}
+            </Link>
             {username && (
               <Link
                 href={`/pro/${encodeURIComponent(username)}`}
-                className="inline-flex min-h-12 items-center rounded-full bg-true-black px-6 font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="inline-flex min-h-12 items-center rounded-full bg-canvas px-6 font-extrabold text-true-black ring-1 ring-border-light hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-canvas dark:text-ink"
               >
                 {t("create.viewProfile")}
               </Link>
@@ -355,7 +363,7 @@ export default function CreatePage() {
             <button
               type="button"
               onClick={() => {
-                setPublished(false);
+                setPublishedPostId(null);
                 setBody("");
                 clearImages();
               }}

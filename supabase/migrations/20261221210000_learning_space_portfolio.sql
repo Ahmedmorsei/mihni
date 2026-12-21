@@ -49,6 +49,8 @@ begin
      or to_regclass('public.post_saves') is null
      or to_regprocedure('public.pair_blocked(uuid)') is null
      or to_regprocedure('public.post_is_visible(uuid)') is null
+     or to_regprocedure('public.enforce_rate_limit()') is null
+     or to_regclass('public.reports') is null
      or not exists (
        select 1 from information_schema.columns
        where table_schema = 'public' and table_name = 'content_series'
@@ -97,7 +99,16 @@ alter table public.lesson_progress
 
 -- Readable by the learner; absent from insert/update grants so the
 -- trigger below is the only writer.
-grant select (updated_at) on public.lesson_progress to authenticated;
+revoke all on public.lesson_progress from public, anon, authenticated;
+grant select (lesson_id, user_id, status, progress_percent,
+              last_position_seconds, started_at, completed_at, updated_at)
+  on public.lesson_progress to authenticated;
+grant insert (lesson_id, user_id, status, progress_percent,
+              last_position_seconds)
+  on public.lesson_progress to authenticated;
+grant update (status, progress_percent, last_position_seconds)
+  on public.lesson_progress to authenticated;
+grant delete on public.lesson_progress to authenticated;
 
 drop trigger if exists lesson_progress_updated_at on public.lesson_progress;
 create trigger lesson_progress_updated_at
@@ -287,11 +298,13 @@ create table if not exists public.projects (
     description is null or char_length(description) <= 1000
   ),
   url text check (
-    url is null or (url ~ '^https://' and char_length(url) <= 2048)
+    url is null or (url ~ '^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?([/?#][^[:space:][:cntrl:]<>\"]*)?$'
+      and char_length(url) <= 2048)
   ),
   image_url text check (
     image_url is null
-    or (image_url ~ '^https://' and char_length(image_url) <= 2048)
+    or (image_url ~ '^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?([/?#][^[:space:][:cntrl:]<>\"]*)?$'
+      and char_length(image_url) <= 2048)
   ),
   is_published boolean not null default false,
   created_at timestamptz not null default now(),
@@ -386,24 +399,34 @@ create table if not exists public.skill_evidence (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references public.profiles (id) on delete cascade,
   skill_id uuid not null references public.skills (id) on delete cascade,
-  project_id uuid references public.projects (id) on delete set null,
-  post_id uuid references public.posts (id) on delete set null,
+  project_id uuid references public.projects (id) on delete cascade,
+  post_id uuid references public.posts (id) on delete cascade,
   note text check (note is null or char_length(note) <= 500),
-  created_at timestamptz not null default now()
+  is_published boolean not null default false,
+  created_at timestamptz not null default now(),
+  constraint skill_evidence_has_target
+    check ((project_id is not null) <> (post_id is not null))
 );
 
 create index if not exists skill_evidence_owner_created_idx
   on public.skill_evidence (owner_id, created_at desc);
 create index if not exists skill_evidence_skill_idx
   on public.skill_evidence (skill_id);
+create unique index if not exists skill_evidence_owner_skill_project_uidx
+  on public.skill_evidence (owner_id, skill_id, project_id)
+  where project_id is not null;
+create unique index if not exists skill_evidence_owner_skill_post_uidx
+  on public.skill_evidence (owner_id, skill_id, post_id)
+  where post_id is not null;
 
 alter table public.skill_evidence enable row level security;
 revoke all on public.skill_evidence from public, anon, authenticated;
-grant select (id, owner_id, skill_id, project_id, post_id, note, created_at)
+grant select (id, owner_id, skill_id, project_id, post_id, note,
+              is_published, created_at)
   on public.skill_evidence to anon, authenticated;
-grant insert (owner_id, skill_id, project_id, post_id, note)
+grant insert (owner_id, skill_id, project_id, post_id, note, is_published)
   on public.skill_evidence to authenticated;
-grant update (skill_id, project_id, post_id, note)
+grant update (skill_id, project_id, post_id, note, is_published)
   on public.skill_evidence to authenticated;
 grant delete on public.skill_evidence to authenticated;
 
@@ -419,7 +442,8 @@ create policy "evidence of published profiles is readable"
   using (
     owner_id = (select auth.uid())
     or (
-      not public.pair_blocked(owner_id)
+      is_published
+      and not public.pair_blocked(owner_id)
       and exists (
         select 1 from public.profiles p
         where p.id = owner_id and p.username is not null
@@ -446,6 +470,10 @@ create policy "owners claim evidence from their own work"
   to authenticated
   with check (
     owner_id = (select auth.uid())
+    and exists (
+      select 1 from public.profile_skills ps
+      where ps.profile_id = (select auth.uid()) and ps.skill_id = skill_id
+    )
     and (
       project_id is null
       or exists (
@@ -470,6 +498,10 @@ create policy "owners edit their own evidence"
   using (owner_id = (select auth.uid()))
   with check (
     owner_id = (select auth.uid())
+    and exists (
+      select 1 from public.profile_skills ps
+      where ps.profile_id = (select auth.uid()) and ps.skill_id = skill_id
+    )
     and (
       project_id is null
       or exists (
@@ -521,6 +553,9 @@ declare
   v_uid uuid := (select auth.uid());
   v_ids uuid[];
 begin
+  if coalesce(cardinality(p_post_ids), 0) > 100 then
+    raise exception 'too_many_posts' using errcode = '22023';
+  end if;
   select array_agg(distinct id) into v_ids
   from unnest(coalesce(p_post_ids, '{}'::uuid[])) as id
   where id is not null;
@@ -575,6 +610,153 @@ $$;
 revoke all on function public.post_social_counts_batch(uuid[]) from public;
 grant execute on function public.post_social_counts_batch(uuid[])
   to anon, authenticated;
+
+
+-- ------------------------------------------------------------ hardening
+-- Remove any legacy permissive policies on the new tables (manual
+-- partial application on Test could otherwise leave an OR bypass),
+-- then recreate exactly the policies defined above is unnecessary:
+-- this sweep runs after creation, so instead assert no unexpected
+-- policy names remain.
+do $$
+declare p record;
+begin
+  for p in
+    select policyname, tablename from pg_policies
+    where schemaname = 'public'
+      and tablename in ('user_interests','series_saves','lesson_notes',
+                        'projects','skill_evidence')
+      and policyname not in (
+        'users read only their own interests',
+        'users add only their own interests',
+        'users remove only their own interests',
+        'users read only their own series saves',
+        'users save only visible series',
+        'users remove only their own series saves',
+        'users read only their own lesson notes',
+        'users note only visible lessons',
+        'users edit only their own lesson notes',
+        'users delete only their own lesson notes',
+        'published projects of published profiles are readable',
+        'owners create their own projects',
+        'owners edit their own projects',
+        'owners delete their own projects',
+        'evidence of published profiles is readable',
+        'owners claim evidence from their own work',
+        'owners edit their own evidence',
+        'owners delete their own evidence'
+      )
+  loop
+    execute format('drop policy %I on public.%I', p.policyname, p.tablename);
+  end loop;
+end;
+$$;
+
+drop trigger if exists user_interests_rate_limit on public.user_interests;
+create trigger user_interests_rate_limit before insert on public.user_interests
+  for each row execute function public.enforce_rate_limit('user_id','60','86400');
+drop trigger if exists series_saves_rate_limit on public.series_saves;
+create trigger series_saves_rate_limit before insert on public.series_saves
+  for each row execute function public.enforce_rate_limit('user_id','120','3600');
+drop trigger if exists lesson_notes_rate_limit on public.lesson_notes;
+create trigger lesson_notes_rate_limit before insert on public.lesson_notes
+  for each row execute function public.enforce_rate_limit('user_id','60','86400');
+drop trigger if exists projects_rate_limit on public.projects;
+create trigger projects_rate_limit before insert on public.projects
+  for each row execute function public.enforce_rate_limit('owner_id','10','86400');
+drop trigger if exists skill_evidence_rate_limit on public.skill_evidence;
+create trigger skill_evidence_rate_limit before insert on public.skill_evidence
+  for each row execute function public.enforce_rate_limit('owner_id','30','86400');
+
+-- Reports for the new public surfaces.
+do $$
+declare c record;
+begin
+  for c in
+    select conname from pg_constraint
+    where conrelid = 'public.reports'::regclass and contype = 'c'
+      and pg_get_constraintdef(oid) like '%target_type%'
+  loop
+    execute format('alter table public.reports drop constraint %I', c.conname);
+  end loop;
+end;
+$$;
+alter table public.reports
+  add constraint reports_target_type_check check (
+    target_type in (
+      'profile', 'post', 'job', 'service', 'request',
+      'series', 'lesson', 'post_media', 'comment', 'quiz', 'poll',
+      'story', 'project', 'skill_evidence'
+    )
+  );
+do $$
+declare pol record;
+begin
+  for pol in select policyname from pg_policies
+    where schemaname = 'public' and tablename = 'reports'
+      and cmd in ('INSERT', 'ALL')
+  loop
+    execute format('drop policy %I on public.reports', pol.policyname);
+  end loop;
+end;
+$$;
+create policy "users can report visible targets as themselves"
+  on public.reports for insert
+  to authenticated
+  with check (
+    reporter_id = (select auth.uid())
+    and case target_type
+      when 'profile' then public.profile_is_published(target_id)
+      when 'post' then exists (
+        select 1 from public.posts p
+        join public.profiles author on author.id = p.author_id
+        where p.id = target_id and author.username is not null
+          and not public.pair_blocked(p.author_id)
+      )
+      when 'series' then exists (
+        select 1 from public.content_series s where s.id = target_id
+      )
+      when 'lesson' then exists (
+        select 1 from public.lessons l where l.id = target_id
+      )
+      when 'post_media' then exists (
+        select 1 from public.post_media m
+        join public.posts p on p.id = m.post_id
+        join public.profiles author on author.id = p.author_id
+        where m.id = target_id and p.author_id = m.owner_id
+          and author.username is not null
+          and not public.pair_blocked(m.owner_id)
+      )
+      when 'comment' then exists (
+        select 1 from public.post_comments c
+        where c.id = target_id and c.author_id <> (select auth.uid())
+      )
+      when 'quiz' then exists (
+        select 1 from public.quizzes q
+        where q.id = target_id and q.owner_id <> (select auth.uid())
+      )
+      when 'poll' then exists (
+        select 1 from public.polls p
+        where p.id = target_id and p.owner_id <> (select auth.uid())
+      )
+      when 'story' then exists (
+        select 1 from public.stories s
+        join public.profiles author on author.id = s.author_id
+        where s.id = target_id and s.author_id <> (select auth.uid())
+          and s.expires_at > now() and author.username is not null
+          and not public.pair_blocked(s.author_id)
+      )
+      when 'project' then exists (
+        select 1 from public.projects pr
+        where pr.id = target_id and pr.owner_id <> (select auth.uid())
+      )
+      when 'skill_evidence' then exists (
+        select 1 from public.skill_evidence ev
+        where ev.id = target_id and ev.owner_id <> (select auth.uid())
+      )
+      else true
+    end
+  );
 
 commit;
 

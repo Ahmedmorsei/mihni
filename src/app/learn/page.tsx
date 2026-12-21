@@ -7,6 +7,14 @@ import { supabase } from "@/lib/supabaseClient";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/lib/auth/AuthContext";
 import EmptyState from "@/components/EmptyState";
+import SeriesSaveButton from "@/components/learningSpace/SeriesSaveButton";
+import { useInterests } from "@/components/learningSpace/useInterests";
+import {
+  SERIES_SAVE_SELECT,
+  isMissingTableError,
+  partitionByInterests,
+  type SeriesSaveRow,
+} from "@/lib/learningSpace";
 import {
   SERIES_SELECT,
   LESSON_SELECT,
@@ -71,7 +79,12 @@ function CardSkeletons({ count, label }: { count: number; label: string }) {
  * the published-series catalogue with client-side search + category chips
  * derived from the loaded rows only. No progress, no series, or no match
  * each render an honest empty state -- never fabricated cards or numbers.
- * Saving series is deliberately absent until its own migration lands.
+ * Signed-in learners can save series: every save loads in ONE batch
+ * query and each card's button only toggles. The catalogue is ordered
+ * by the learner's private interests first (matched cards are labelled
+ * as such); guests and learners without interests keep catalogue order.
+ * If the learning-space migration is missing, saving/interests degrade
+ * to an honest "not enabled yet" notice and the catalogue still works.
  */
 export default function LearnPage() {
   const { t } = useLanguage();
@@ -82,6 +95,13 @@ export default function LearnPage() {
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
+  const interests = useInterests();
+  // Own series saves, loaded once for the whole page (never per card).
+  // null = unknown yet (loading/failed): buttons stay disabled rather
+  // than guessing an unsaved state.
+  const [savedIds, setSavedIds] = useState<Set<string> | null>(null);
+  const [savesUnavailable, setSavesUnavailable] = useState(false);
+  const [savesError, setSavesError] = useState(false);
 
   // Published catalogue + real published-lesson counts.
   useEffect(() => {
@@ -197,6 +217,51 @@ export default function LearnPage() {
     };
   }, [user, userId, attempt]);
 
+  // One batch query for every save button on the page (continue rail +
+  // catalogue). Rows are tiny ids; the cap only guards a runaway list.
+  useEffect(() => {
+    if (user === undefined) return;
+    if (!userId) {
+      setSavedIds(null);
+      setSavesUnavailable(false);
+      setSavesError(false);
+      return;
+    }
+    let cancelled = false;
+    setSavedIds(null);
+    setSavesUnavailable(false);
+    setSavesError(false);
+    supabase
+      .from("series_saves")
+      .select(SERIES_SAVE_SELECT)
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(500)
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error || !data) {
+          console.error("learn series saves load failed", error?.code);
+          if (isMissingTableError(error)) setSavesUnavailable(true);
+          else setSavesError(true);
+          return;
+        }
+        setSavedIds(
+          new Set((data as SeriesSaveRow[]).map((row) => row.series_id)),
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, userId, attempt]);
+
+  const onSaveChange = (seriesId: string, saved: boolean) =>
+    setSavedIds((prev) => {
+      const next = new Set(prev ?? []);
+      if (saved) next.add(seriesId);
+      else next.delete(seriesId);
+      return next;
+    });
+
   const categories = useMemo(
     () => (series ? seriesCategories(series) : []),
     [series],
@@ -209,6 +274,29 @@ export default function LearnPage() {
         ? filterSeries(series, { query, category: activeCategory })
         : [],
     [series, query, activeCategory],
+  );
+  // Interest ordering: series matching a private interest topic (title,
+  // description, or category) come first, stable within each group;
+  // search/category filtering above still applies first.
+  const { matched: interestMatched, rest: interestRest } = useMemo(
+    () =>
+      interests.status === "ready"
+        ? partitionByInterests(
+            filtered,
+            interests.topics,
+            (item) =>
+              `${item.title} ${item.description ?? ""} ${item.category ?? ""}`,
+          )
+        : { matched: [] as SeriesCard[], rest: filtered },
+    [filtered, interests.status, interests.topics],
+  );
+  const ordered = useMemo(
+    () => [...interestMatched, ...interestRest],
+    [interestMatched, interestRest],
+  );
+  const interestMatchedIds = useMemo(
+    () => new Set(interestMatched.map((item) => item.id)),
+    [interestMatched],
   );
   const percentBySeries = useMemo(() => {
     const map = new Map<string, number>();
@@ -322,10 +410,19 @@ export default function LearnPage() {
                   >
                     <span style={{ width: `${entry.percent}%` }} />
                   </div>
-                  <div className="mt-4">
+                  <div className="mt-4 flex flex-wrap items-start gap-2">
                     <AstryxResumeButton
                       href={`/learn/${entry.series.id}`}
                       label={entry.next ? t("learn.resume") : t("learn.reviewSeries")}
+                    />
+                    <SeriesSaveButton
+                      seriesId={entry.series.id}
+                      userId={userId ?? null}
+                      saved={savedIds ? savedIds.has(entry.series.id) : null}
+                      unavailable={savesUnavailable}
+                      onChange={(saved) => onSaveChange(entry.series.id, saved)}
+                      onUnavailable={() => setSavesUnavailable(true)}
+                      showUnavailableNote={false}
                     />
                   </div>
                 </li>
@@ -342,6 +439,51 @@ export default function LearnPage() {
         >
           {t("learn.browseTitle")}
         </h2>
+
+        {userId && interests.status === "unavailable" && (
+          <p role="status" className="mt-3 text-sm font-semibold text-ink-2">
+            {t("interests.unavailable")}
+          </p>
+        )}
+        {userId && interests.status === "error" && (
+          <p role="status" className="mt-3 text-sm font-semibold text-ink-2">
+            {t("interests.error")}{" "}
+            <button
+              type="button"
+              onClick={interests.reload}
+              className="font-extrabold text-ink underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              {t("learn.retry")}
+            </button>
+          </p>
+        )}
+        {userId && interestMatched.length > 0 && (
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-2">
+            {t("interests.basedOn")}:
+            {interests.topics.map((topic) => (
+              <span key={topic} dir="auto" className="mihni-chip bg-brand-soft text-brand">
+                {topic}
+              </span>
+            ))}
+          </p>
+        )}
+        {userId && savesUnavailable && (
+          <p role="status" className="mt-3 text-sm font-semibold text-ink-2">
+            {t("learningSpace.saveSeries")}: {t("learningSpace.unavailable")}
+          </p>
+        )}
+        {userId && savesError && (
+          <p role="alert" className="mt-3 text-sm font-semibold text-coral-text">
+            {t("learn.saveError")}{" "}
+            <button
+              type="button"
+              onClick={retry}
+              className="font-extrabold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              {t("learn.retry")}
+            </button>
+          </p>
+        )}
 
         {series !== null && series.length > 0 && (
           <div className="mt-4">
@@ -422,15 +564,18 @@ export default function LearnPage() {
           </>
         ) : (
           <ul className="mt-6 grid gap-[18px] sm:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((item, index) => {
+            {ordered.map((item, index) => {
               const tone = TONE_CLASSES[seriesTone(index)];
               const percent = percentBySeries.get(item.id);
               return (
-                <li key={item.id}>
+                <li
+                  key={item.id}
+                  style={{ animationDelay: `${Math.min(index, 7) * 60}ms` }}
+                  className={`mihni-card mihni-rise flex h-full flex-col rounded-[18px] p-5 text-ink shadow-card ${tone.card}`}
+                >
                   <Link
                     href={`/learn/${item.id}`}
-                    style={{ animationDelay: `${Math.min(index, 7) * 60}ms` }}
-                    className={`mihni-card mihni-rise flex h-full flex-col rounded-[18px] p-5 text-ink shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${tone.card}`}
+                    className="flex flex-1 flex-col rounded-[12px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   >
                     {item.cover_url?.startsWith("https://") && (
                       // eslint-disable-next-line @next/next/no-img-element -- author-supplied https cover; next/image has no remote patterns configured
@@ -452,6 +597,11 @@ export default function LearnPage() {
                         {displayLessonCount(item, item.lessonCount)}{" "}
                         {t("learn.lessonsCount")}
                       </span>
+                      {interestMatchedIds.has(item.id) && (
+                        <span className="mihni-chip bg-surface/80 text-brand">
+                          {t("interests.basedOn")}
+                        </span>
+                      )}
                       {percent !== undefined && (
                         <span className="mihni-chip bg-ink text-on-ink">
                           {t("learn.yourProgress")}{" "}
@@ -487,6 +637,17 @@ export default function LearnPage() {
                       </span>
                     )}
                   </Link>
+                  <div className="mt-4">
+                    <SeriesSaveButton
+                      seriesId={item.id}
+                      userId={user === undefined ? undefined : userId ?? null}
+                      saved={savedIds ? savedIds.has(item.id) : null}
+                      unavailable={savesUnavailable}
+                      onChange={(saved) => onSaveChange(item.id, saved)}
+                      onUnavailable={() => setSavesUnavailable(true)}
+                      showUnavailableNote={false}
+                    />
+                  </div>
                 </li>
               );
             })}

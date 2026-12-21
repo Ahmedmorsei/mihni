@@ -250,6 +250,7 @@ export default function ProfilePage() {
         <nav className="mt-4 flex flex-wrap gap-2">
           {form.username && <Link href={`/pro/${encodeURIComponent(form.username)}`} className="inline-flex min-h-11 items-center rounded-full bg-brand-soft px-4 text-sm font-extrabold text-brand ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{t("profileEdit.viewPublic")}</Link>}
           <Link href="/onboarding" className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{t("profileEdit.onboarding")}</Link>
+          <Link href="/profile/work" className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{t("portfolio.manage")}</Link>
           <Link href="/saved" className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{t("profileEdit.savedPosts")}</Link>
           <Link href="/settings" className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{t("profileEdit.settings")}</Link>
         </nav>

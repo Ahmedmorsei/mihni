@@ -11,6 +11,7 @@ import {
   type OnboardingStep,
   type OnboardingStepKey,
 } from "@/lib/onboarding";
+import InterestsEditor from "@/components/learningSpace/InterestsEditor";
 import Spinner from "@/components/Spinner";
 
 // Simple onboarding checklist. Each step reflects real data (profile
@@ -185,6 +186,9 @@ export default function OnboardingPage() {
               ))}
             </ol>
           )}
+
+          {/* Optional: choosing interests never affects checklist progress. */}
+          <InterestsEditor titleKey="interests.choose" />
 
           <p className="mt-8 text-center">
             <Link

@@ -27,10 +27,11 @@ import {
 } from "@/lib/social";
 
 // Reactions / saves / comments for one post. Counts are server
-// aggregates over real rows; after every write we reload them instead
-// of optimistically inventing a number. If the social migration is not
-// applied yet the counts RPC errors and the bar renders nothing, so
-// post cards keep working exactly as before.
+// aggregates over real rows and are reloaded after every write.
+// Saving flips immediately (optimistic) and rolls back if the write
+// fails, then reconciles with the server aggregate. If the social
+// migration is not applied yet the counts RPC errors and the bar
+// renders nothing, so post cards keep working exactly as before.
 
 type CommentRow = {
   id: string;
@@ -56,11 +57,15 @@ export default function PostSocialBar({
   authorId,
   defaultCommentsOpen = false,
   showOpenPost = true,
+  onSavedChange,
 }: {
   postId: string;
   authorId: string;
   defaultCommentsOpen?: boolean;
   showOpenPost?: boolean;
+  /** Fired optimistically on save/unsave and again with the previous
+   * value if the write fails and the flip is rolled back. */
+  onSavedChange?: (saved: boolean) => void;
 }) {
   const { t, locale } = useLanguage();
   const [counts, setCounts] = useState<PostSocialCounts | null>(null);
@@ -77,7 +82,11 @@ export default function PostSocialBar({
     const { data, error: rpcError } = await supabase.rpc("post_social_counts", {
       p_post_id: postId,
     });
-    setCounts(rpcError ? null : parsePostSocialCounts(data));
+    // Keep the last known counts if a reconcile read fails (e.g.
+    // right after an optimistic save) instead of blanking the bar.
+    setCounts((previous) =>
+      rpcError ? previous : (parsePostSocialCounts(data) ?? previous),
+    );
   }, [postId]);
 
   useEffect(() => {
@@ -189,16 +198,32 @@ export default function PostSocialBar({
   }
 
   async function tapSave() {
-    if (!me || !counts) return;
-    await act(async () =>
-      counts.mySaved
-        ? supabase
-            .from("post_saves")
-            .delete()
-            .eq("post_id", postId)
-            .eq("user_id", me)
-        : supabase.from("post_saves").insert({ post_id: postId, user_id: me }),
-    );
+    if (!me || !counts || busy) return;
+    const previous = counts;
+    const nextSaved = !previous.mySaved;
+    // Optimistic flip (button + any parent list) before the write.
+    setBusy(true);
+    setError(null);
+    setCounts({ ...previous, mySaved: nextSaved });
+    onSavedChange?.(nextSaved);
+    const { error: writeError } = previous.mySaved
+      ? await supabase
+          .from("post_saves")
+          .delete()
+          .eq("post_id", postId)
+          .eq("user_id", me)
+      : await supabase
+          .from("post_saves")
+          .insert({ post_id: postId, user_id: me });
+    setBusy(false);
+    if (writeError) {
+      // Roll back the flip everywhere it was applied.
+      setCounts(previous);
+      onSavedChange?.(previous.mySaved);
+      setError(t("social.actionError"));
+      return;
+    }
+    await loadCounts();
   }
 
   async function submitComment() {

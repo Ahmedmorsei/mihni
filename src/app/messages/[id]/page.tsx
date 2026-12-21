@@ -29,13 +29,18 @@ export default function ConversationPage({ params: paramsPromise }: { params: Pr
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const loadMessages = useCallback(async (conversationId: string) => {
+    // Latest 50 only: order newest-first before limiting (ascending +
+    // limit would pin the thread to its oldest messages forever),
+    // then reverse for chronological display. id breaks created_at
+    // ties deterministically.
     const { data } = await supabase
       .from("messages")
       .select("id,conversation_id,sender_id,body,created_at")
       .eq("conversation_id", conversationId)
-      .order("created_at", { ascending: true })
-      .limit(200);
-    setMessages((data ?? []) as MessageRow[]);
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(50);
+    setMessages(((data ?? []) as MessageRow[]).reverse());
   }, []);
 
   useEffect(() => {

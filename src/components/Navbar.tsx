@@ -142,7 +142,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
     }`;
 
   const sheetLinkClasses = (href: string) =>
-    `flex min-h-11 w-full min-w-0 items-center gap-2 rounded-[10px] px-2.5 text-[13px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+    `flex min-h-11 w-full min-w-0 items-center gap-2 rounded-[10px] px-2.5 text-[13px] transition md:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
       isActive(href)
         ? "bg-ink font-extrabold text-on-ink"
         : "font-medium text-ink-2 hover:bg-canvas hover:text-ink"
@@ -163,7 +163,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
     <>
       <header className="relative sticky top-2 z-40 rounded-t-[22px] border-b border-line bg-surface/95 backdrop-blur sm:top-3 lg:rounded-t-[20px]">
         <div
-          className="flex h-16 items-center gap-3 px-3 sm:px-4 md:grid md:grid-cols-[1fr_minmax(0,460px)_1fr] lg:px-6"
+          className="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-4 md:grid md:grid-cols-[auto_minmax(0,460px)_auto] md:justify-between lg:px-6"
           style={{ paddingTop: "env(safe-area-inset-top)" }}
         >
           <Link
@@ -226,7 +226,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                 <Link
                   href="/messages"
                   aria-label={t("navbar.messages")}
-                  className={`${iconButtonClasses} hidden sm:flex`}
+                  className={`${iconButtonClasses} hidden lg:flex`}
                 >
                   <MessageIcon className="h-5 w-5" />
                 </Link>
@@ -272,7 +272,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
         {/* Mobile menu sheet: grouped destinations and settings */}
         <div
           id="site-navigation"
-          className={`${menuOpen ? "grid" : "hidden"} absolute inset-x-2 top-[calc(100%+0.5rem)] z-50 max-h-[calc(100dvh-6rem)] grid-cols-2 gap-1 overflow-y-auto rounded-[18px] border border-line bg-surface p-2 shadow-panel sm:inset-x-3 lg:hidden`}
+          className={`${menuOpen ? "grid" : "hidden"} absolute inset-x-2 top-[calc(100%+0.5rem)] z-50 max-h-[calc(100dvh-6rem)] grid-cols-2 gap-1 overflow-y-auto rounded-[18px] border border-line bg-surface p-2 shadow-panel sm:inset-x-3 md:inset-x-auto md:end-3 md:w-[min(560px,calc(100%-1.5rem))] md:grid-cols-3 lg:hidden`}
         >
           {[...primaryLinks, ...growthLinks].map((link) => (
             <Link
@@ -289,16 +289,16 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={logout}
-              className="col-span-2 flex min-h-11 items-center rounded-[10px] px-3 text-start text-sm font-medium text-ink-2 transition hover:bg-coral-soft hover:text-coral-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="col-span-full flex min-h-11 items-center rounded-[10px] px-3 text-start text-sm font-medium text-ink-2 transition hover:bg-coral-soft hover:text-coral-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               {t("navbar.logout")}
             </button>
           ) : user === null ? (
-            <Link href="/login" className={`${sheetLinkClasses("/login")} col-span-2`}>
+            <Link href="/login" className={`${sheetLinkClasses("/login")} col-span-full`}>
               {t("navbar.login")}
             </Link>
           ) : null}
-          <div className="col-span-2 mt-1 flex items-center gap-2 border-t border-line pt-2">
+          <div className="col-span-full mt-1 flex items-center gap-2 border-t border-line pt-2">
             <LanguageSwitcher />
             <ThemeToggle />
           </div>

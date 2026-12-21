@@ -8,6 +8,14 @@ import EmptyState from "@/components/EmptyState";
 import LessonEmbed from "@/components/LessonEmbed";
 import LessonProgressControls from "@/components/learning/LessonProgressControls";
 import QuizPollSection from "@/components/QuizPoll";
+import SeriesSaveButton from "@/components/learningSpace/SeriesSaveButton";
+import LessonNoteEditor from "@/components/learningSpace/LessonNoteEditor";
+import {
+  LESSON_NOTE_SELECT,
+  SERIES_SAVE_SELECT,
+  isMissingTableError,
+  type LessonNoteRow,
+} from "@/lib/learningSpace";
 import {
   LESSON_SELECT,
   PROGRESS_SELECT,
@@ -32,6 +40,12 @@ type State =
       lessons: LessonRow[];
       userId: string | null;
       progress: Map<string, LessonProgressRow>;
+      /** null = unknown (load failed); the save button stays disabled. */
+      saved: boolean | null;
+      savesUnavailable: boolean;
+      notes: Map<string, LessonNoteRow>;
+      notesUnavailable: boolean;
+      notesError: boolean;
     };
 
 /**
@@ -102,12 +116,61 @@ export default function SeriesPage({ params: paramsPromise }: { params: Promise<
           }
         }
       }
+      // Own save state for this series + every private lesson note,
+      // each in one query. A missing learning-space migration degrades
+      // to an honest unavailable state; the lessons still render.
+      let saved: boolean | null = null;
+      let savesUnavailable = false;
+      const notes = new Map<string, LessonNoteRow>();
+      let notesUnavailable = false;
+      let notesError = false;
+      if (user) {
+        const [saveResult, notesResult] = await Promise.all([
+          supabase
+            .from("series_saves")
+            .select(SERIES_SAVE_SELECT)
+            .eq("user_id", user.id)
+            .eq("series_id", params.seriesId)
+            .maybeSingle(),
+          lessons.length > 0
+            ? supabase
+                .from("lesson_notes")
+                .select(LESSON_NOTE_SELECT)
+                .eq("user_id", user.id)
+                .in(
+                  "lesson_id",
+                  lessons.map((l) => l.id),
+                )
+            : Promise.resolve({ data: [], error: null }),
+        ]);
+        if (cancelled) return;
+        if (saveResult.error) {
+          console.error("series save load failed", saveResult.error.code);
+          if (isMissingTableError(saveResult.error)) savesUnavailable = true;
+        } else {
+          saved = !!saveResult.data;
+        }
+        if (notesResult.error) {
+          console.error("lesson notes load failed", notesResult.error.code);
+          if (isMissingTableError(notesResult.error)) notesUnavailable = true;
+          else notesError = true;
+        } else {
+          for (const row of (notesResult.data ?? []) as LessonNoteRow[]) {
+            notes.set(row.lesson_id, row);
+          }
+        }
+      }
       setState({
         kind: "ready",
         series: seriesData as SeriesRow,
         lessons,
         userId: user?.id ?? null,
         progress,
+        saved,
+        savesUnavailable,
+        notes,
+        notesUnavailable,
+        notesError,
       });
     })();
     return () => {
@@ -203,6 +266,27 @@ export default function SeriesPage({ params: paramsPromise }: { params: Promise<
               {state.series.description}
             </p>
           )}
+          <div className="mt-4">
+            <SeriesSaveButton
+              seriesId={state.series.id}
+              userId={state.userId}
+              saved={state.saved}
+              unavailable={state.savesUnavailable}
+              loginRedirect={`/learn/${state.series.id}`}
+              onChange={(saved) =>
+                setState((prev) =>
+                  prev.kind === "ready" ? { ...prev, saved } : prev,
+                )
+              }
+              onUnavailable={() =>
+                setState((prev) =>
+                  prev.kind === "ready"
+                    ? { ...prev, savesUnavailable: true }
+                    : prev,
+                )
+              }
+            />
+          </div>
           {state.userId && percent !== null && (
             <section
               aria-label={t("learn.seriesProgress")}
@@ -295,6 +379,32 @@ export default function SeriesPage({ params: paramsPromise }: { params: Promise<
                         progress={progress}
                         busy={busyLessonId === lesson.id}
                         onAction={(action, input) => writeProgress(lesson, action, input)}
+                      />
+                    )}
+                    {state.userId && (
+                      <LessonNoteEditor
+                        key={`${lesson.id}-${state.notes.get(lesson.id)?.id ?? "new"}`}
+                        lessonId={lesson.id}
+                        userId={state.userId}
+                        note={state.notes.get(lesson.id) ?? null}
+                        unavailable={state.notesUnavailable}
+                        loadError={state.notesError}
+                        onChange={(note) =>
+                          setState((prev) => {
+                            if (prev.kind !== "ready") return prev;
+                            const notes = new Map(prev.notes);
+                            if (note) notes.set(lesson.id, note);
+                            else notes.delete(lesson.id);
+                            return { ...prev, notes };
+                          })
+                        }
+                        onUnavailable={() =>
+                          setState((prev) =>
+                            prev.kind === "ready"
+                              ? { ...prev, notesUnavailable: true }
+                              : prev,
+                          )
+                        }
                       />
                     )}
                     <QuizPollSection lessonId={lesson.id} />

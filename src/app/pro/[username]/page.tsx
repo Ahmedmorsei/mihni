@@ -75,6 +75,17 @@ type PortfolioProject = {
   created_at: string;
 };
 
+// Owner-claimed work link for one skill. Self-added by the owner;
+// never rendered as verification, a badge, or a trust signal.
+type PublicEvidence = {
+  id: string;
+  skill_id: string;
+  project_id: string | null;
+  post_id: string | null;
+  note: string | null;
+  created_at: string;
+};
+
 // Restrained tone rotation for series/portfolio cards; tones never
 // encode trust, quality, or ranking.
 const cardTones = [
@@ -128,6 +139,7 @@ export default async function PublicProfessionalProfile({
     reviewRatingsResult,
     seriesResult,
     projectsResult,
+    evidenceResult,
   ] = await Promise.all([
     supabase
       .from("profile_skills")
@@ -177,6 +189,16 @@ export default async function PublicProfessionalProfile({
       .eq("is_published", true)
       .order("created_at", { ascending: false })
       .limit(12),
+    // Same migration tolerance as projects: skill_evidence may not
+    // exist on this environment yet. RLS only returns published
+    // rows whose linked project/post is itself publicly visible.
+    supabase
+      .from("skill_evidence")
+      .select("id,skill_id,project_id,post_id,note,created_at")
+      .eq("owner_id", profile.id)
+      .eq("is_published", true)
+      .order("created_at", { ascending: false })
+      .limit(24),
   ]);
 
   const { data: assignments, error: skillsError } = assignmentsResult;
@@ -252,38 +274,96 @@ export default async function PublicProfessionalProfile({
     projects = (projectRows ?? []) as PortfolioProject[];
   }
 
+  const { data: evidenceRows, error: evidenceError } = evidenceResult;
+  let evidence: PublicEvidence[] = [];
+  if (evidenceError) {
+    // Expected until the portfolio migration lands: hide the
+    // section, keep the profile. Code only, no row data logged.
+    console.error(
+      "profile evidence query failed",
+      evidenceError.code ?? "unknown",
+    );
+  } else {
+    evidence = (evidenceRows ?? []) as PublicEvidence[];
+  }
+
   // Dependent lookups (need ids from above) also run in parallel:
   // skill rows, reviewer names, and real published-lesson counts
   // per series (counted from lesson rows, never a stored counter).
   const reviewerIds = Array.from(
     new Set(reviews.map((review) => review.reviewer_id)),
   );
-  const [skillsResult, reviewersResult, lessonCountsResult] =
-    await Promise.all([
-      skillIds.length
-        ? supabase
-            .from("skills")
-            .select("id,name,slug,category")
-            .in("id", skillIds)
-            .order("name")
-        : Promise.resolve({ data: [], error: null }),
-      reviewerIds.length
-        ? supabase
-            .from("profiles")
-            .select("id,full_name,username")
-            .in("id", reviewerIds)
-        : Promise.resolve({ data: [], error: null }),
-      publishedSeries.length
-        ? supabase
-            .from("lessons")
-            .select("series_id")
-            .eq("status", "published")
-            .in(
-              "series_id",
-              publishedSeries.map((series) => series.id),
-            )
-        : Promise.resolve({ data: [], error: null }),
-    ]);
+  // Evidence rows may reference a skill since removed from
+  // profile_skills, a project outside the latest-12 window, or a
+  // post outside the latest-24 window, so resolve their labels
+  // directly instead of assuming the lists above contain them.
+  const evidenceSkillIds = Array.from(
+    new Set(evidence.map((row) => row.skill_id)),
+  ).filter((id) => !skillIds.includes(id));
+  const evidenceProjectIds = Array.from(
+    new Set(
+      evidence
+        .map((row) => row.project_id)
+        .filter((id): id is string => id !== null),
+    ),
+  );
+  const evidencePostIds = Array.from(
+    new Set(
+      evidence
+        .map((row) => row.post_id)
+        .filter((id): id is string => id !== null),
+    ),
+  );
+  const [
+    skillsResult,
+    reviewersResult,
+    lessonCountsResult,
+    evidenceSkillsResult,
+    evidenceProjectsResult,
+    evidencePostsResult,
+  ] = await Promise.all([
+    skillIds.length
+      ? supabase
+          .from("skills")
+          .select("id,name,slug,category")
+          .in("id", skillIds)
+          .order("name")
+      : Promise.resolve({ data: [], error: null }),
+    reviewerIds.length
+      ? supabase
+          .from("profiles")
+          .select("id,full_name,username")
+          .in("id", reviewerIds)
+      : Promise.resolve({ data: [], error: null }),
+    publishedSeries.length
+      ? supabase
+          .from("lessons")
+          .select("series_id")
+          .eq("status", "published")
+          .in(
+            "series_id",
+            publishedSeries.map((series) => series.id),
+          )
+      : Promise.resolve({ data: [], error: null }),
+    evidenceSkillIds.length
+      ? supabase.from("skills").select("id,name").in("id", evidenceSkillIds)
+      : Promise.resolve({ data: [], error: null }),
+    evidenceProjectIds.length
+      ? supabase
+          .from("projects")
+          .select("id,title,url")
+          .eq("owner_id", profile.id)
+          .eq("is_published", true)
+          .in("id", evidenceProjectIds)
+      : Promise.resolve({ data: [], error: null }),
+    evidencePostIds.length
+      ? supabase
+          .from("posts")
+          .select("id,body")
+          .eq("author_id", profile.id)
+          .in("id", evidencePostIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
 
   if (skillsResult.error) throw skillsResult.error;
   const skills = (skillsResult.data ?? []) as PublicSkill[];
@@ -311,6 +391,55 @@ export default async function PublicProfessionalProfile({
     }
   }
   const lessonCountsAvailable = !lessonCountsResult.error;
+
+  // Evidence labels. A lookup failure omits that label (the row
+  // falls back to the generic project/post wording) rather than
+  // failing the profile; rows whose skill name cannot be resolved
+  // are dropped below so nothing renders as a raw id.
+  const evidenceSkillNames = new Map<string, string>(
+    skills.map((skill) => [skill.id, skill.name]),
+  );
+  if (evidenceSkillsResult.error) {
+    console.error(
+      "profile evidence skills query failed",
+      evidenceSkillsResult.error.code ?? "unknown",
+    );
+  } else {
+    for (const skill of evidenceSkillsResult.data ?? []) {
+      evidenceSkillNames.set(skill.id, skill.name);
+    }
+  }
+  const evidenceProjects = new Map<
+    string,
+    { title: string; url: string | null }
+  >();
+  if (evidenceProjectsResult.error) {
+    console.error(
+      "profile evidence projects query failed",
+      evidenceProjectsResult.error.code ?? "unknown",
+    );
+  } else {
+    for (const project of evidenceProjectsResult.data ?? []) {
+      evidenceProjects.set(project.id, {
+        title: project.title,
+        url: project.url,
+      });
+    }
+  }
+  const evidencePosts = new Map<string, string>();
+  if (evidencePostsResult.error) {
+    console.error(
+      "profile evidence posts query failed",
+      evidencePostsResult.error.code ?? "unknown",
+    );
+  } else {
+    for (const post of evidencePostsResult.data ?? []) {
+      evidencePosts.set(post.id, post.body);
+    }
+  }
+  const visibleEvidence = evidence.filter((row) =>
+    evidenceSkillNames.has(row.skill_id),
+  );
 
   // Only verified availability values render an indicator; missing or
   // unknown values hide it instead of defaulting to "unavailable".
@@ -513,13 +642,8 @@ export default async function PublicProfessionalProfile({
 
             {projects.length > 0 && (
               <section className="rounded-[18px] border border-line bg-surface p-5 shadow-card sm:p-6">
-                {/* No messages key exists for portfolio yet and this
-                    page must not add one, so the heading carries both
-                    languages until a key lands. */}
                 <h2 className="text-[17px] font-extrabold text-ink">
-                  <span lang="ar">أعمال وبورتفوليو</span>
-                  <span aria-hidden="true"> · </span>
-                  <span lang="en">Work &amp; portfolio</span>
+                  <LocalizedText k="portfolio.publicTitle" />
                 </h2>
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                   {projects.map((project, index) => {
@@ -574,6 +698,105 @@ export default async function PublicProfessionalProfile({
                           </a>
                         ) : (
                           <div className={classes}>{card}</div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+
+            {visibleEvidence.length > 0 && (
+              <section className="rounded-[18px] border border-line bg-surface p-5 shadow-card sm:p-6">
+                <h2 className="text-[17px] font-extrabold text-ink">
+                  <LocalizedText k="evidence.title" />
+                </h2>
+                {/* Honest framing, always shown with the rows: these
+                    links are added by the owner and are not
+                    verification by anyone else. No badge, score, or
+                    trust styling is applied to a row. */}
+                <p className="mt-1 text-sm leading-6 text-ink-2">
+                  <LocalizedText k="evidence.subtitle" />
+                </p>
+                <ul className="mt-4 space-y-3">
+                  {visibleEvidence.map((row) => {
+                    const linkedProject = row.project_id
+                      ? evidenceProjects.get(row.project_id)
+                      : undefined;
+                    const linkedPostBody = row.post_id
+                      ? evidencePosts.get(row.post_id)
+                      : undefined;
+                    // The anchor only exists when the post is in
+                    // the rendered latest-posts list; older posts
+                    // render as plain text instead of a dead link.
+                    const postAnchor = row.post_id
+                      ? posts.some((post) => post.id === row.post_id)
+                      : false;
+                    const projectHref = httpsUrl(linkedProject?.url);
+                    return (
+                      <li
+                        key={row.id}
+                        className="rounded-[14px] bg-lavender-soft p-4"
+                      >
+                        <span className="mihni-chip mihni-chip-lavender">
+                          {evidenceSkillNames.get(row.skill_id)}
+                        </span>
+                        {row.project_id ? (
+                          projectHref ? (
+                            <a
+                              href={projectHref}
+                              target="_blank"
+                              rel="noopener noreferrer nofollow"
+                              className="mt-2 block font-bold leading-7 text-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                            >
+                              <span dir="auto">
+                                {linkedProject?.title ?? (
+                                  <LocalizedText k="evidence.project" />
+                                )}
+                              </span>
+                            </a>
+                          ) : (
+                            <p
+                              dir="auto"
+                              className="mt-2 font-bold leading-7 text-ink"
+                            >
+                              {linkedProject?.title ?? (
+                                <LocalizedText k="evidence.project" />
+                              )}
+                            </p>
+                          )
+                        ) : postAnchor ? (
+                          <a
+                            href={`#post-${row.post_id}`}
+                            className="mt-2 block font-bold leading-7 text-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                          >
+                            <span dir="auto" className="line-clamp-2">
+                              {linkedPostBody ? (
+                                linkedPostBody.trim().replace(/\s+/g, " ")
+                              ) : (
+                                <LocalizedText k="evidence.post" />
+                              )}
+                            </span>
+                          </a>
+                        ) : (
+                          <p
+                            dir="auto"
+                            className="mt-2 line-clamp-2 font-bold leading-7 text-ink"
+                          >
+                            {linkedPostBody ? (
+                              linkedPostBody.trim().replace(/\s+/g, " ")
+                            ) : (
+                              <LocalizedText k="evidence.post" />
+                            )}
+                          </p>
+                        )}
+                        {row.note && (
+                          <p
+                            dir="auto"
+                            className="mt-1 whitespace-pre-wrap text-[13px] leading-7 text-ink-2"
+                          >
+                            {row.note}
+                          </p>
                         )}
                       </li>
                     );

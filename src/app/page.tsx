@@ -21,6 +21,8 @@ import PostSocialBar from "@/components/PostSocialBar";
 import StoriesBar from "@/components/StoriesBar";
 import PostOwnerControls from "@/components/PostOwnerControls";
 import { fetchPostMedia, type PostMediaItem } from "@/lib/postMedia";
+import { useInterests } from "@/components/learningSpace/useInterests";
+import { topicMatchesText } from "@/lib/learningSpace";
 
 type AvailableProfile = {
   id: string;
@@ -109,7 +111,8 @@ export default function HomePage() {
   const [jobsError, setJobsError] = useState(false);
   const { user, profile: ownProfile } = useAuth();
   const signedIn = user === undefined ? undefined : Boolean(user);
-  const [feedTab, setFeedTab] = useState<"all" | "following" | "opportunities">(
+  const interests = useInterests();
+  const [feedTab, setFeedTab] = useState<"all" | "following" | "interests" | "opportunities">(
     "all",
   );
   const [hasMorePosts, setHasMorePosts] = useState(false);
@@ -187,8 +190,8 @@ export default function HomePage() {
   }, []);
 
   const loadPosts = useCallback(
-    async (tab: "all" | "following", append: boolean) => {
-      const PAGE = 12;
+    async (tab: "all" | "following" | "interests", append: boolean) => {
+      const PAGE = tab === "interests" ? 50 : 12;
       let query = supabase
         .from("posts")
         .select("id,author_id,body,created_at")
@@ -247,16 +250,29 @@ export default function HomePage() {
           },
         ];
       });
+      let visibleMapped = mapped;
+      if (tab === "interests") {
+        const topics = interests.topics;
+        if (!topics.length) return [] as LatestPost[];
+        const { data: assignments } = await supabase.from("profile_skills").select("profile_id,skill_id").in("profile_id", authorIds);
+        const skillIds = Array.from(new Set((assignments ?? []).map((a) => a.skill_id)));
+        const { data: skillRows } = skillIds.length ? await supabase.from("skills").select("id,name").in("id", skillIds) : { data: [] };
+        const names = new Map((skillRows ?? []).map((x) => [x.id, x.name]));
+        const skillsByAuthor = new Map<string,string[]>();
+        for (const a of assignments ?? []) { const n=names.get(a.skill_id); if(n) skillsByAuthor.set(a.profile_id,[...(skillsByAuthor.get(a.profile_id)??[]),n]); }
+        visibleMapped = mapped.filter((post) => topics.some((topic) => topicMatchesText(topic, post.body) || (skillsByAuthor.get(post.authorId) ?? []).some((name) => topicMatchesText(topic, name) || topicMatchesText(name, topic))));
+        setHasMorePosts(false);
+      }
       const { byPost } = await fetchPostMedia(
         supabase,
-        mapped.map((post) => post.id),
+        visibleMapped.map((post) => post.id),
       );
-      return mapped.map((post) => ({
+      return visibleMapped.map((post) => ({
         ...post,
         media: byPost.get(post.id) ?? [],
       }));
     },
-    [user],
+    [user, interests.topics],
   );
 
   useEffect(() => {
@@ -541,6 +557,7 @@ export default function HomePage() {
                   [
                     ["all", t("home.feedTabAll")],
                     ["following", t("profileSocial.following")],
+                    ...(interests.topics.length ? [["interests", t("interests.basedOn")] as const] : []),
                     ["opportunities", t("home.feedTabOpportunities")],
                   ] as const
                 ).map(([value, label]) => (

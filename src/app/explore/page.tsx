@@ -86,146 +86,169 @@ function ExplorePageInner() {
       setLoading(true);
       setLoadError(false);
       const q = params.q;
+      const tab = params.tab;
       const term = escapeIlikeTerm(q.replace(/^#/, ""));
+      // Only fetch the sections this tab actually renders: a dedicated
+      // tab no longer pays for people + posts + hashtags + 24 skill
+      // count queries it will never show.
+      const needsPeople = tab === "all" || tab === "people";
+      const needsPosts = tab === "all" || tab === "posts";
+      const needsTags = tab === "all" || tab === "tags";
+      const needsSkills = tab === "all" || tab === "skills";
       try {
-        const { data: userData } = await supabase.auth.getUser();
-        const me = userData.user?.id ?? null;
-
-        // People: search match, or published profiles as suggestions.
-        let peopleQuery = supabase
-          .from("profiles")
-          .select("id,full_name,username,avatar_url,headline")
-          .not("username", "is", null);
-        if (q && !isHashtagQuery(q)) {
-          peopleQuery = peopleQuery.or(
-            `full_name.ilike."%${term}%",headline.ilike."%${term}%",username.ilike."%${term}%"`,
-          );
-        }
-        const peopleResult = await peopleQuery
-          .order("full_name", { ascending: true })
-          .order("username", { ascending: true })
-          .limit(q ? 24 : 12);
-        if (peopleResult.error) throw peopleResult.error;
-        const peopleRows = (isHashtagQuery(q) ? [] : (peopleResult.data ?? []))
-          .filter((row) => row.id !== me && row.username)
-          .map((row) => ({
-            id: row.id as string,
-            fullName: row.full_name as string | null,
-            username: row.username as string,
-            avatarUrl: row.avatar_url as string | null,
-            headline: row.headline as string | null,
-          }));
-
-        // Posts: hashtag/body search, or latest. Only published
-        // authors surface (the tightened posts RLS also enforces
-        // this and blocked pairs once applied).
-        let postsQuery = supabase
-          .from("posts")
-          .select("id,author_id,body,created_at")
-          .order("created_at", { ascending: false });
-        if (q) {
-          const needle = isHashtagQuery(q) ? `#${normalizeHashtag(q)}` : q;
-          postsQuery = postsQuery.ilike("body", `%${escapeIlikeTerm(needle)}%`);
-        }
-        const postsResult = await postsQuery.limit(40);
-        if (postsResult.error) throw postsResult.error;
-        const postRows = postsResult.data ?? [];
-        const authorIds = Array.from(
-          new Set(postRows.map((row) => row.author_id)),
-        );
-        const authorsById = new Map<string, PersonSummary>();
-        if (authorIds.length) {
-          const { data: authors, error: authorsError } = await supabase
-            .from("profiles")
-            .select("id,full_name,username,avatar_url,headline")
-            .in("id", authorIds)
-            .not("username", "is", null);
-          if (authorsError) throw authorsError;
-          for (const author of authors ?? []) {
-            if (!author.username) continue;
-            authorsById.set(author.id, {
-              id: author.id,
-              fullName: author.full_name,
-              username: author.username,
-              avatarUrl: author.avatar_url,
-              headline: author.headline,
-            });
-          }
-        }
-        const visiblePosts = postRows
-          .flatMap((row) => {
-            const author = authorsById.get(row.author_id);
-            return author
-              ? [
-                  {
-                    id: row.id,
-                    body: row.body,
-                    created_at: row.created_at,
-                    author,
-                    media: [] as PostMediaItem[],
-                  },
-                ]
-              : [];
-          })
-          .slice(0, q ? 20 : 12);
-        const { byPost } = await fetchPostMedia(
-          supabase,
-          visiblePosts.map((post) => post.id),
-        );
-
-        // Hashtags from the latest 100 real post bodies.
-        const { data: recentBodies, error: bodiesError } = await supabase
-          .from("posts")
-          .select("body")
-          .order("created_at", { ascending: false })
-          .limit(100);
-        if (bodiesError) throw bodiesError;
-        let ranked = rankHashtags(
-          (recentBodies ?? []).map((row) => row.body),
-          24,
-        );
-        if (q) {
-          const needle = (normalizeHashtag(q) ?? q).toLocaleLowerCase();
-          ranked = ranked.filter((entry) => entry.tag.includes(needle));
-        }
-
-        // Skills with real published-profile counts.
-        const { data: skillRows, error: skillsError } = await supabase
-          .from("skills")
-          .select("id,name,slug,category")
-          .order("name");
-        if (skillsError) throw skillsError;
-        const catalog = skillRows ?? [];
-        const matched = q
-          ? catalog.filter((skill) =>
-              `${skill.name} ${skill.category} ${skill.slug}`
-                .toLocaleLowerCase()
-                .includes(q.replace(/^#/, "").toLocaleLowerCase()),
-            )
-          : catalog;
-        const counted: SkillCount[] = await Promise.all(
-          matched.slice(0, 24).map(async (skill) => {
-            const { count } = await supabase
-              .from("profile_skills")
-              .select("profile_id", { count: "exact", head: true })
-              .eq("skill_id", skill.id);
-            return { ...skill, count: count ?? 0 };
-          }),
-        );
-        counted.sort(
-          (a, b) => b.count - a.count || a.name.localeCompare(b.name),
-        );
+        // Independent reads run in parallel instead of waterfalling.
+        const [peopleRows, visiblePosts, ranked, counted] = await Promise.all([
+          (async (): Promise<PersonSummary[]> => {
+            if (!needsPeople || isHashtagQuery(q)) return [];
+            const { data: userData } = await supabase.auth.getUser();
+            const me = userData.user?.id ?? null;
+            let peopleQuery = supabase
+              .from("profiles")
+              .select("id,full_name,username,avatar_url,headline")
+              .not("username", "is", null);
+            if (q) {
+              peopleQuery = peopleQuery.or(
+                `full_name.ilike."%${term}%",headline.ilike."%${term}%",username.ilike."%${term}%"`,
+              );
+            }
+            const { data, error } = await peopleQuery
+              .order("full_name", { ascending: true })
+              .order("username", { ascending: true })
+              .limit(q ? 24 : 12);
+            if (error) throw error;
+            return (data ?? [])
+              .filter((row) => row.id !== me && row.username)
+              .map((row) => ({
+                id: row.id as string,
+                fullName: row.full_name as string | null,
+                username: row.username as string,
+                avatarUrl: row.avatar_url as string | null,
+                headline: row.headline as string | null,
+              }));
+          })(),
+          (async (): Promise<ExplorePost[]> => {
+            if (!needsPosts) return [];
+            // Only published authors surface (the tightened posts RLS
+            // also enforces this and blocked pairs once applied).
+            let postsQuery = supabase
+              .from("posts")
+              .select("id,author_id,body,created_at")
+              .order("created_at", { ascending: false });
+            if (q) {
+              const needle = isHashtagQuery(q) ? `#${normalizeHashtag(q)}` : q;
+              postsQuery = postsQuery.ilike(
+                "body",
+                `%${escapeIlikeTerm(needle)}%`,
+              );
+            }
+            const { data: postRows, error } = await postsQuery.limit(40);
+            if (error) throw error;
+            const rows = postRows ?? [];
+            const authorIds = Array.from(
+              new Set(rows.map((row) => row.author_id)),
+            );
+            const authorsById = new Map<string, PersonSummary>();
+            if (authorIds.length) {
+              const { data: authors, error: authorsError } = await supabase
+                .from("profiles")
+                .select("id,full_name,username,avatar_url,headline")
+                .in("id", authorIds)
+                .not("username", "is", null);
+              if (authorsError) throw authorsError;
+              for (const author of authors ?? []) {
+                if (!author.username) continue;
+                authorsById.set(author.id, {
+                  id: author.id,
+                  fullName: author.full_name,
+                  username: author.username,
+                  avatarUrl: author.avatar_url,
+                  headline: author.headline,
+                });
+              }
+            }
+            const visible = rows
+              .flatMap((row) => {
+                const author = authorsById.get(row.author_id);
+                return author
+                  ? [
+                      {
+                        id: row.id,
+                        body: row.body,
+                        created_at: row.created_at,
+                        author,
+                        media: [] as PostMediaItem[],
+                      },
+                    ]
+                  : [];
+              })
+              .slice(0, q ? 20 : 12);
+            const { byPost } = await fetchPostMedia(
+              supabase,
+              visible.map((post) => post.id),
+            );
+            return visible.map((post) => ({
+              ...post,
+              media: byPost.get(post.id) ?? [],
+            }));
+          })(),
+          (async (): Promise<HashtagCount[]> => {
+            if (!needsTags) return [];
+            // Hashtags from the latest 100 real post bodies.
+            const { data: recentBodies, error } = await supabase
+              .from("posts")
+              .select("body")
+              .order("created_at", { ascending: false })
+              .limit(100);
+            if (error) throw error;
+            let entries = rankHashtags(
+              (recentBodies ?? []).map((row) => row.body),
+              24,
+            );
+            if (q) {
+              const needle = (normalizeHashtag(q) ?? q).toLocaleLowerCase();
+              entries = entries.filter((entry) => entry.tag.includes(needle));
+            }
+            return entries.slice(0, 12);
+          })(),
+          (async (): Promise<SkillCount[]> => {
+            if (!needsSkills) return [];
+            // Skills with real published-profile counts.
+            const { data: skillRows, error } = await supabase
+              .from("skills")
+              .select("id,name,slug,category")
+              .order("name");
+            if (error) throw error;
+            const catalog = skillRows ?? [];
+            const matched = q
+              ? catalog.filter((skill) =>
+                  `${skill.name} ${skill.category} ${skill.slug}`
+                    .toLocaleLowerCase()
+                    .includes(q.replace(/^#/, "").toLocaleLowerCase()),
+                )
+              : catalog;
+            const withCounts: SkillCount[] = await Promise.all(
+              matched.slice(0, 24).map(async (skill) => {
+                const { count } = await supabase
+                  .from("profile_skills")
+                  .select("profile_id", { count: "exact", head: true })
+                  .eq("skill_id", skill.id);
+                return { ...skill, count: count ?? 0 };
+              }),
+            );
+            withCounts.sort(
+              (a, b) => b.count - a.count || a.name.localeCompare(b.name),
+            );
+            return withCounts;
+          })(),
+        ]);
 
         if (!active) return;
         setPeople(peopleRows);
-        setPosts(
-          visiblePosts.map((post) => ({
-            ...post,
-            media: byPost.get(post.id) ?? [],
-          })),
-        );
-        setHashtags(ranked.slice(0, 12));
-        setSkills(q ? counted : counted.slice(0, 8));
+        setPosts(visiblePosts);
+        setHashtags(ranked);
+        // The dedicated skills tab shows the full counted set; only
+        // the mixed "all" overview (without a query) is trimmed to 8.
+        setSkills(tab === "skills" || q ? counted : counted.slice(0, 8));
       } catch {
         if (active) setLoadError(true);
       } finally {
@@ -236,7 +259,7 @@ function ExplorePageInner() {
     return () => {
       active = false;
     };
-  }, [params.q]);
+  }, [params.q, params.tab]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -289,7 +312,7 @@ function ExplorePageInner() {
             type="submit"
             className="min-h-11 shrink-0 rounded-[10px] bg-ink px-3 text-sm font-extrabold text-on-ink hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-5"
           >
-            {t("explore.searchLabel")}
+            {t("explore.searchShort")}
           </button>
         </div>
       </form>
@@ -297,7 +320,7 @@ function ExplorePageInner() {
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <nav
           aria-label={t("explore.title")}
-          className="mihni-segmented w-full max-w-full overflow-x-auto sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none"
+          className="mihni-segmented max-w-full overflow-x-auto [&>*]:shrink-0"
         >
           {EXPLORE_TABS.map((tab) => (
             <Link

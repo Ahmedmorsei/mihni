@@ -21,10 +21,16 @@ export function notificationText(row: NotificationRow, actorName: string): strin
 }
 
 export function notificationHref(row: NotificationRow, ownUsername: string | null, actorUsername?: string | null): string {
-  if (row.type === "message") return `/messages/${row.target_id}`;
-  if (row.type === "comment" || row.type === "reaction") return "/#feed";
-  if (row.type === "follow") return actorUsername ? `/pro/${actorUsername}` : "/discover";
-  return ownUsername ? `/pro/${ownUsername}` : "/dashboard";
+  if (row.type === "message") return `/messages/${encodeURIComponent(row.target_id)}`;
+  // For comment/reaction notifications target_id is the post id, so
+  // land on that exact post instead of the generic home feed.
+  if (row.type === "comment" || row.type === "reaction") {
+    return `/posts/${encodeURIComponent(row.target_id)}`;
+  }
+  if (row.type === "follow") {
+    return actorUsername ? `/pro/${encodeURIComponent(actorUsername)}` : "/explore?tab=people";
+  }
+  return ownUsername ? `/pro/${encodeURIComponent(ownUsername)}` : "/dashboard";
 }
 
 export function unreadCount(rows: NotificationRow[]): number {

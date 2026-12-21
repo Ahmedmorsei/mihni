@@ -8,9 +8,11 @@ import Link from "next/link";
 import { parseFollowCounts, type FollowCounts } from "@/lib/social";
 
 // Follow/unfollow + real follower/following aggregates for one profile.
-// Counts come from profile_follow_counts() over real follow rows and
-// are reloaded after every write. If the social migration is not
-// applied yet, the RPC errors and this renders nothing.
+// Counts come from profile_follow_counts() over real follow rows.
+// Toggling flips immediately (optimistic, follower count adjusted by
+// the one real row being added/removed) and rolls back if the write
+// fails, then reconciles with the server aggregate. If the social
+// migration is not applied yet, the RPC errors and this renders nothing.
 
 export default function FollowButton({
   profileId,
@@ -30,7 +32,11 @@ export default function FollowButton({
     const { data, error: rpcError } = await supabase.rpc("profile_follow_counts", {
       p_profile_id: profileId,
     });
-    setCounts(rpcError ? null : parseFollowCounts(data));
+    // Keep the last known counts if a reconcile read fails (e.g.
+    // right after an optimistic toggle) instead of vanishing.
+    setCounts((previous) =>
+      rpcError ? previous : (parseFollowCounts(data) ?? previous),
+    );
   }, [profileId]);
 
   useEffect(() => {
@@ -47,10 +53,20 @@ export default function FollowButton({
   const isSelf = me !== null && me === profileId;
 
   async function toggle() {
-    if (!me || !counts) return;
+    if (!me || !counts || busy) return;
+    const previous = counts;
+    const nextFollowing = !previous.myFollowing;
     setBusy(true);
     setError(null);
-    const { error: writeError } = counts.myFollowing
+    setCounts({
+      ...previous,
+      myFollowing: nextFollowing,
+      followers: Math.max(
+        0,
+        previous.followers + (nextFollowing ? 1 : -1),
+      ),
+    });
+    const { error: writeError } = previous.myFollowing
       ? await supabase
           .from("follows")
           .delete()
@@ -61,6 +77,7 @@ export default function FollowButton({
           .insert({ follower_id: me, followee_id: profileId });
     setBusy(false);
     if (writeError) {
+      setCounts(previous);
       setError(t("social.followError"));
       return;
     }

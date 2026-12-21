@@ -36,8 +36,11 @@ describe("notifications helpers", () => {
       const row = { ...base, type };
       expect(notificationText(row, "سارة")).toContain("سارة");
     }
-    expect(notificationHref({ ...base, type: "comment" }, "ahmed")).toBe("/#feed");
+    // target_id is the post id for comment/reaction notifications.
+    expect(notificationHref({ ...base, type: "comment", target_id: "p1" }, "ahmed")).toBe("/posts/p1");
+    expect(notificationHref({ ...base, type: "reaction", target_id: "p1" }, "ahmed")).toBe("/posts/p1");
     expect(notificationHref({ ...base, type: "follow" }, "ahmed", "sara")).toBe("/pro/sara");
+    expect(notificationHref({ ...base, type: "follow" }, "ahmed", null)).toBe("/explore?tab=people");
   });
 
   it("counts only unread rows", () => {

@@ -35,7 +35,7 @@ describe("learning space + portfolio migration", () => {
     expect(sql).toContain(
       "add column if not exists updated_at timestamptz",
     );
-    expect(sql).toContain("grant select (updated_at) on public.lesson_progress");
+    expect(sql).toContain("revoke all on public.lesson_progress");
     expect(sql).toContain("create trigger lesson_progress_updated_at");
     expect(sql).not.toMatch(/grant (insert|update) \([^)]*updated_at/);
   });
@@ -58,8 +58,8 @@ describe("learning space + portfolio migration", () => {
 
   it("projects are published-only in public, owner-written, https-only", () => {
     expect(sql).toContain("is_published boolean not null default false");
-    expect(sql).toContain("url ~ '^https://'");
-    expect(sql).toContain("image_url ~ '^https://'");
+    expect(sql).toContain("url ~ '^https://[A-Za-z0-9.-]+");
+    expect(sql).toContain("image_url ~ '^https://[A-Za-z0-9.-]+");
     expect(sql).toContain(
       "published projects of published profiles are readable",
     );
@@ -71,8 +71,8 @@ describe("learning space + portfolio migration", () => {
 
   it("skill evidence is a self-claim with no trust column", () => {
     expect(sql).toContain("skill_id uuid not null references public.skills (id)");
-    expect(sql).toContain("project_id uuid references public.projects (id) on delete set null");
-    expect(sql).toContain("post_id uuid references public.posts (id) on delete set null");
+    expect(sql).toContain("project_id uuid references public.projects (id) on delete cascade");
+    expect(sql).toContain("post_id uuid references public.posts (id) on delete cascade");
     expect(sql).toContain("owners claim evidence from their own work");
     expect(sql).toContain("pr.owner_id = (select auth.uid())");
     expect(sql).toContain("p.author_id = (select auth.uid())");
@@ -80,6 +80,14 @@ describe("learning space + portfolio migration", () => {
     expect(sql).not.toContain("verified_at");
     expect(sql).not.toContain("badge");
     expect(sql).not.toContain("approved_by");
+  });
+
+  it("evidence requires a target, is draft by default, and is rate limited", () => {
+    expect(sql).toContain("constraint skill_evidence_has_target");
+    expect(sql).toContain("is_published boolean not null default false");
+    expect(sql).toContain("skill_evidence_owner_skill_project_uidx");
+    expect(sql).toContain("projects_rate_limit");
+    expect(sql).toContain("'project', 'skill_evidence'");
   });
 
   it("batch counts mirror the single-post RPC rules safely", () => {
@@ -92,7 +100,7 @@ describe("learning space + portfolio migration", () => {
     expect(sql).toContain("not public.pair_blocked(user_id)");
     expect(sql).toContain("not public.pair_blocked(cm.author_id)");
     expect(sql).toContain("cm.status = 'published'");
-    expect(sql).toContain("array_length(v_ids, 1) > 100");
+    expect(sql).toContain("cardinality(p_post_ids), 0) > 100");
     expect(sql).toContain(
       "revoke all on function public.post_social_counts_batch(uuid[]) from public",
     );

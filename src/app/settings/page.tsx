@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { avatarInitial } from "@/lib/avatarInitial";
+import InterestsEditor from "@/components/learningSpace/InterestsEditor";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import ThemeToggle from "@/components/ThemeToggle";
 import Spinner from "@/components/Spinner";
@@ -296,6 +297,8 @@ export default function SettingsPage() {
               </div>
             </div>
           </section>
+
+          <InterestsEditor />
 
           <section aria-labelledby="settings-danger" className={sectionClasses}>
             <h2 id="settings-danger" className="text-lg font-extrabold">

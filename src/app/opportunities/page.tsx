@@ -111,7 +111,7 @@ export default async function OpportunitiesPage({
             const poster = posters.get(job.poster_id)!;
             return (
               <li key={job.id}>
-                <Link href={`/opportunities/${job.id}`} className="mihni-card block h-full rounded-[18px] bg-surface p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                <Link href={`/opportunities/${job.id}`} className="mihni-card flex h-full flex-col rounded-[18px] bg-surface p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                   <span className="flex items-center gap-3">
                     {poster.avatar_url ? (
                       <Image src={poster.avatar_url} alt="" width={40} height={40} unoptimized className="h-10 w-10 rounded-full object-cover" />
@@ -125,11 +125,14 @@ export default async function OpportunitiesPage({
                       </time>
                     </span>
                   </span>
-                  <span className="mt-3 block text-lg font-bold">{job.title}</span>
-                  <span className="mt-2 flex flex-wrap gap-1.5">
+                  <span className="mt-3 block break-words text-lg font-bold leading-8">{job.title}</span>
+                  {job.description && (
+                    <span className="mt-1.5 line-clamp-2 block break-words text-sm leading-7 text-ink-2">{job.description}</span>
+                  )}
+                  <span className="mt-auto flex flex-wrap gap-1.5 pt-3">
                     <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">{jobTypeLabels[job.job_type]}</span>
                     <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-2 ring-1 ring-line">{workModeLabels[job.work_mode]}</span>
-                    {job.location && <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-2">{job.location}</span>}
+                    {job.location && <span className="max-w-full break-words rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-2">{job.location}</span>}
                   </span>
                 </Link>
               </li>

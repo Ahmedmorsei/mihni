@@ -374,7 +374,7 @@
   "explore": {
     "title": "Explore",
     "subtitle": "Search people, posts, hashtags, and skills in one place.",
-    "searchPlaceholder": "Search people, skills, or posts\u2026",
+    "searchPlaceholder": "Search people, skills, or posts…",
     "searchLabel": "Search Mihni",
     "tabAll": "All",
     "tabPeople": "People",
@@ -399,7 +399,9 @@
     "postsWithTag": "recent posts with this hashtag",
     "advancedFilters": "Advanced people filters",
     "viewProfile": "View profile",
-    "searching": "Searching…"
+    "searching": "Searching…",
+    "searchShort": "Search",
+    "searchPlaceholderShort": "Search…"
   },
   "savedPage": {
     "title": "Saved",
@@ -677,5 +679,71 @@
     "loadError": "Something went wrong while loading results",
     "loadErrorHint": "Check your connection and try again.",
     "retry": "Retry"
+  },
+  "interests": {
+    "title": "Learning interests",
+    "subtitle": "Private to you, used to arrange content around what you want to develop.",
+    "placeholder": "Add an interest, e.g. interface design",
+    "add": "Add",
+    "remove": "Remove",
+    "empty": "You have not chosen interests yet.",
+    "unavailable": "Interests are not enabled in this environment yet.",
+    "error": "Could not load interests.",
+    "limit": "You can choose up to 12 interests.",
+    "suggestions": "Suggestions from real skills and categories",
+    "basedOn": "Based on your interests",
+    "choose": "Choose your interests"
+  },
+  "portfolio": {
+    "title": "My work and portfolio",
+    "subtitle": "Real projects you add yourself; their links are your responsibility.",
+    "add": "Add project",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "projectTitle": "Project title",
+    "description": "Description",
+    "url": "Work URL (https)",
+    "imageUrl": "Image URL (https, optional)",
+    "published": "Published on my public profile",
+    "draft": "Draft",
+    "empty": "No projects yet.",
+    "unavailable": "Portfolio is not enabled in this environment yet.",
+    "error": "Could not complete the action.",
+    "needUsername": "Complete your username before publishing a project.",
+    "publicTitle": "Work and projects",
+    "manage": "Manage my work"
+  },
+  "evidence": {
+    "title": "Work links connected to my skills",
+    "subtitle": "Links added by the skill owner, not verification by another party.",
+    "add": "Add work link",
+    "skill": "Skill",
+    "target": "Connected work",
+    "project": "My project",
+    "post": "My post",
+    "note": "Optional public note",
+    "published": "Published on my public profile",
+    "empty": "No work links are connected to your skills yet.",
+    "unavailable": "Skill evidence links are not enabled in this environment yet.",
+    "error": "Could not complete the action.",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "learningSpace": {
+    "saveSeries": "Save series",
+    "savedSeries": "Saved",
+    "savedTitle": "Saved series",
+    "noteTitle": "Your private lesson note",
+    "notePlaceholder": "Write what you want to remember or apply…",
+    "noteSave": "Save note",
+    "noteDelete": "Delete note",
+    "notePrivate": "Private to you",
+    "noteUnavailable": "Notes are not enabled in this environment yet.",
+    "noteError": "Could not save the note.",
+    "continue": "Continue learning",
+    "unavailable": "Not enabled in this environment yet."
   }
 }
