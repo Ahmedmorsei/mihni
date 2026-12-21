@@ -36,12 +36,12 @@ export default function ProfileStats({
   }, [profileId]);
 
   const cell =
-    "flex min-h-11 flex-col items-center justify-center rounded-2xl px-3 py-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+    "flex min-h-11 flex-col items-center justify-center rounded-2xl px-3 py-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
   const number = "text-lg font-extrabold tabular-nums";
-  const label = "text-xs font-semibold text-gray-600 dark:text-gray-300";
+  const label = "text-xs font-semibold text-ink-2";
 
   return (
-    <div className="mt-5 grid grid-cols-3 gap-2 rounded-[1.5rem] bg-pastel-yellow/70 p-2 text-true-black ring-1 ring-border-light dark:bg-night dark:text-soft-white dark:ring-white/10">
+    <div className="mt-5 grid grid-cols-3 gap-2 rounded-[1.25rem] bg-surface p-2 text-true-black ring-1 ring-border-light dark:bg-night dark:text-ink dark:ring-line">
       <a href="#profile-posts" className={cell}>
         <span className={number}>{postCount ?? "—"}</span>
         <span className={label}>{t("profileSocial.posts")}</span>

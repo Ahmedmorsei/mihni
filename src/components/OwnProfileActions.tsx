@@ -25,9 +25,9 @@ export default function OwnProfileActions({ profileId }: { profileId: string }) 
   if (!isSelf) return null;
 
   const primary =
-    "inline-flex min-h-11 items-center rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-ref-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+    "inline-flex min-h-11 items-center rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
   const secondary =
-    "inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-pastel-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-night dark:text-soft-white dark:ring-white/10";
+    "inline-flex min-h-11 items-center rounded-full bg-surface px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-night dark:text-ink dark:ring-line";
 
   return (
     <>

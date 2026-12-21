@@ -44,7 +44,7 @@ export default function BottomNav({ user }: { user: User | null | undefined }) {
   }, [user]);
 
   const shellClasses =
-    "fixed inset-x-0 bottom-0 z-40 border-t border-border-light bg-white shadow-[0_-8px_30px_rgba(80,72,58,0.08)] dark:border-white/10 dark:bg-night-raised lg:hidden";
+    "fixed inset-x-0 bottom-0 z-40 border-t border-border-light bg-surface shadow-[0_-8px_30px_rgba(60,52,35,0.08)] dark:border-line dark:bg-night-raised lg:hidden";
 
   if (user === undefined) {
     return (
@@ -91,14 +91,14 @@ export default function BottomNav({ user }: { user: User | null | undefined }) {
     },
     {
       key: "messages",
-      label: t("navbar.messages"),
+      label: t("navbar.messagesShort"),
       href: protectedHref("/messages"),
       icon: <MessageIcon />,
       active: pathname === "/messages" || pathname.startsWith("/messages/"),
     },
     {
       key: "profile",
-      label: t("navbar.profile"),
+      label: t("navbar.profileShort"),
       href: protectedHref("/profile"),
       icon:
         user && avatarUrl ? (
@@ -124,16 +124,16 @@ export default function BottomNav({ user }: { user: User | null | undefined }) {
               href={item.href}
               aria-current={item.active ? "page" : undefined}
               aria-label={!user && item.key !== "home" && item.key !== "discover" && item.key !== "learn" ? `${item.label} — ${t("navbar.signInFirst")}` : undefined}
-              className={`flex h-full min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-[11px] leading-tight sm:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              className={`flex h-full min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-xs leading-tight sm:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                 item.active
-                  ? "font-extrabold text-true-black dark:text-soft-white"
-                  : "font-semibold text-gray-600 hover:text-true-black dark:text-gray-300 dark:hover:text-soft-white"
+                  ? "font-extrabold text-brand"
+                  : "font-semibold text-ink-2 hover:text-true-black dark:hover:text-ink"
               }`}
             >
               {"central" in item && item.central ? (
                 <span
-                  className={`flex h-12 w-12 items-center justify-center rounded-full shadow-md ring-4 ring-white transition duration-200 active:scale-95 dark:ring-night-raised ${
-                    item.active ? "bg-ref-pink text-true-black" : "bg-true-black text-white dark:bg-soft-white dark:text-true-black"
+                  className={`flex h-12 w-12 items-center justify-center rounded-full shadow-md ring-4 ring-surface transition duration-200 active:scale-95 dark:ring-night-raised ${
+                    item.active ? "bg-brand-solid text-white" : "bg-true-black text-on-ink"
                   }`}
                 >
                   {item.icon}

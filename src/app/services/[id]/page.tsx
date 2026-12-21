@@ -32,23 +32,23 @@ export default async function ServicesDetailPage({ params }: { params: { id: str
 
   return (
     <main dir="rtl" className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <Link href="/services" className="text-sm font-semibold text-primary hover:underline">عودة إلى الخدمات</Link>
-      <article className="mt-5 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-night-raised">
-        <div className="h-2 bg-gradient-to-l from-primary to-violet" />
+      <Link href="/services" className="text-sm font-semibold text-brand hover:underline">عودة إلى الخدمات</Link>
+      <article className="mt-5 overflow-hidden rounded-panel border border-line bg-surface shadow-card">
+        <div aria-hidden="true" className="h-1 bg-brand-solid" />
         <div className="p-6 sm:p-10">
           <h1 className="text-2xl font-bold sm:text-3xl">{row.title}</h1>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">{categoryLabels[row.category]}</span>
-            {row.price_note && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-night dark:text-gray-300">{row.price_note}</span>}
-            {row.status === "closed" && <span className="rounded-full bg-coral/15 px-2.5 py-1 text-xs font-medium text-coral">مغلق</span>}
+            <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">{categoryLabels[row.category]}</span>
+            {row.price_note && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-ink-2 dark:bg-night">{row.price_note}</span>}
+            {row.status === "closed" && <span className="rounded-full bg-coral-soft px-2.5 py-1 text-xs font-medium text-coral-text">مغلق</span>}
           </div>
-          <p className="mt-3 text-sm text-gray-600">
+          <p className="mt-3 text-sm text-ink-2">
             نُشر في <time dateTime={row.created_at}>{formatDate("ar", row.created_at)}</time>
           </p>
 
           <section className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-800">
             <h2 className="text-base font-bold">وصف الخدمة</h2>
-            <p className="mt-3 whitespace-pre-wrap leading-8 text-gray-600 dark:text-gray-300">{row.description}</p>
+            <p className="mt-3 whitespace-pre-wrap leading-8 text-ink-2">{row.description}</p>
           </section>
 
           <section className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-800">
@@ -57,12 +57,12 @@ export default async function ServicesDetailPage({ params }: { params: { id: str
               {owner.avatar_url ? (
                 <Image src={owner.avatar_url} alt="" width={48} height={48} unoptimized className="h-12 w-12 rounded-full object-cover" />
               ) : (
-                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender font-extrabold text-true-black">{avatarInitial(owner.full_name || owner.username)}</span>
+                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-soft font-extrabold text-true-black">{avatarInitial(owner.full_name || owner.username)}</span>
               )}
               <span className="min-w-0">
                 <span className="block truncate font-bold">{owner.full_name || owner.username}</span>
-                {owner.headline && <span className="block truncate text-sm text-gray-600">{owner.headline}</span>}
-                <span className="mt-1 block text-sm font-semibold text-primary">عرض الملف المهني</span>
+                {owner.headline && <span className="block truncate text-sm text-ink-2">{owner.headline}</span>}
+                <span className="mt-1 block text-sm font-semibold text-brand">عرض الملف المهني</span>
               </span>
             </Link>
             <div className="mt-4">

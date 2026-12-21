@@ -126,19 +126,19 @@ export default function SignupPage() {
 
   return (
     <div className="flex items-center justify-center px-4 py-16 min-h-[80vh]">
-      <div className="w-full max-w-sm bg-white dark:bg-gray-900 border border-border-light dark:border-gray-800 rounded-[2rem] shadow-xl shadow-[#E9E2D6]/60 dark:shadow-black/30 p-8 ring-4 ring-ref-pink/60">
+      <div className="w-full max-w-sm bg-surface border border-line rounded-panel shadow-panel p-8">
         <h1 className="text-2xl font-bold mb-1">أنشئ حسابك</h1>
-        <p className="text-sm text-gray-600 mb-6">
+        <p className="text-sm text-ink-2 mb-6">
           انضم إلى مِهني وابدأ ببناء ملفك المهني.
         </p>
         {success ? (
           <p
             role="status"
-            className="text-green-600 text-sm bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-lg px-3 py-3"
+            className="text-brand text-sm bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-lg px-3 py-3"
           >
             تحقق من بريدك الإلكتروني لتأكيد حسابك.
             <span className="mt-3 block">
-              <button type="button" onClick={handleResend} disabled={resending || resendCooldown > 0} className="font-semibold text-primary hover:underline disabled:opacity-60">
+              <button type="button" onClick={handleResend} disabled={resending || resendCooldown > 0} className="font-semibold text-brand hover:underline disabled:opacity-60">
                 {resending ? "جارٍ إعادة الإرسال…" : resendCooldown > 0 ? `إعادة الإرسال بعد ${resendCooldown} ثانية` : "إعادة إرسال رسالة التأكيد"}
               </button>
             </span>
@@ -147,10 +147,10 @@ export default function SignupPage() {
         ) : (
           <form onSubmit={handleSubmit(handleSignup)} className="flex flex-col gap-4">
             {formError && (
-              <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+              <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-coral-text dark:border-red-900 dark:bg-red-950/40">
                 {formError}
                 {resendEmail && (
-                  <button type="button" onClick={handleResend} disabled={resending || resendCooldown > 0} className="mt-2 block font-semibold text-primary hover:underline disabled:opacity-60">
+                  <button type="button" onClick={handleResend} disabled={resending || resendCooldown > 0} className="mt-2 block font-semibold text-brand hover:underline disabled:opacity-60">
                     {resending ? "جارٍ إعادة الإرسال…" : resendCooldown > 0 ? `إعادة إرسال التأكيد بعد ${resendCooldown} ثانية` : "إعادة إرسال رسالة التأكيد"}
                   </button>
                 )}
@@ -158,7 +158,7 @@ export default function SignupPage() {
               </p>
             )}
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1.5">
+              <label className="block text-xs font-medium text-ink-2 mb-1.5">
                 اسم المستخدم
               </label>
               <input
@@ -166,17 +166,17 @@ export default function SignupPage() {
                 placeholder="اختر اسم مستخدم"
                 autoComplete="username"
                 aria-invalid={errors.username ? "true" : "false"}
-                className="w-full border border-gray-300 rounded-lg px-3 min-h-11 py-2.5 text-sm bg-white dark:bg-gray-900 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition"
+                className="min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand/50 focus:border-brand transition"
                 {...register("username")}
               />
               {errors.username && (
-                <p role="alert" className="text-red-500 text-xs mt-1.5">
+                <p role="alert" className="text-coral-text text-xs mt-1.5">
                   {errors.username.message}
                 </p>
               )}
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1.5">
+              <label className="block text-xs font-medium text-ink-2 mb-1.5">
                 البريد الإلكتروني
               </label>
               <input
@@ -184,17 +184,17 @@ export default function SignupPage() {
                 placeholder="you@example.com" dir="ltr"
                 autoComplete="email"
                 aria-invalid={errors.email ? "true" : "false"}
-                className="w-full border border-gray-300 rounded-lg px-3 min-h-11 py-2.5 text-sm bg-white dark:bg-gray-900 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition"
+                className="min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand/50 focus:border-brand transition"
                 {...register("email")}
               />
               {errors.email && (
-                <p role="alert" className="text-red-500 text-xs mt-1.5">
+                <p role="alert" className="text-coral-text text-xs mt-1.5">
                   {errors.email.message}
                 </p>
               )}
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1.5">
+              <label className="block text-xs font-medium text-ink-2 mb-1.5">
                 كلمة المرور
               </label>
               <Controller
@@ -211,7 +211,7 @@ export default function SignupPage() {
               />
               <PasswordStrengthMeter password={passwordValue} />
               {errors.password && (
-                <p role="alert" className="text-red-500 text-xs mt-1.5">
+                <p role="alert" className="text-coral-text text-xs mt-1.5">
                   {errors.password.message}
                 </p>
               )}
@@ -219,7 +219,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center justify-center gap-2 bg-true-black hover:bg-ref-pink text-white hover:text-true-black disabled:opacity-60 disabled:cursor-not-allowed rounded-full px-3 min-h-11 py-2.5 text-sm font-extrabold transition"
+              className="flex items-center justify-center gap-2 bg-true-black hover:bg-brand-solid text-on-ink hover:text-white disabled:opacity-60 disabled:cursor-not-allowed rounded-full px-3 min-h-11 py-2.5 text-sm font-extrabold transition"
             >
               {loading ? (
                 <>
@@ -235,7 +235,7 @@ export default function SignupPage() {
           <>
             <div className="flex items-center gap-3 my-5">
               <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
-              <span className="text-xs text-gray-600 dark:text-gray-400">أو</span>
+              <span className="text-xs text-ink-2">أو</span>
               <div className="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
             </div>
             <button
@@ -278,9 +278,9 @@ export default function SignupPage() {
             </button>
           </>
         )}
-        <p className="text-sm text-gray-600 mt-6 text-center">
+        <p className="text-sm text-ink-2 mt-6 text-center">
           لديك حساب بالفعل؟{" "}
-          <Link href="/login" className="text-primary hover:underline">
+          <Link href="/login" className="text-brand hover:underline">
             تسجيل الدخول
           </Link>
         </p>

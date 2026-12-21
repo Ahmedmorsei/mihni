@@ -17,19 +17,6 @@ export type PersonSummary = {
   headline: string | null;
 };
 
-const pastelTones = [
-  "bg-pastel-sky",
-  "bg-pastel-yellow",
-  "bg-pastel-mint",
-  "bg-pastel-lavender",
-  "bg-pastel-pink",
-] as const;
-
-export function pastelToneFor(id: string): string {
-  let hash = 0;
-  for (const ch of id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  return pastelTones[hash % pastelTones.length];
-}
 
 export default function PersonCard({
   person,
@@ -41,11 +28,11 @@ export default function PersonCard({
   const name = person.fullName || person.username;
   return (
     <li
-      className={`flex items-center gap-3 rounded-[1.5rem] ${pastelToneFor(person.id)} p-4 text-true-black ring-1 ring-border-light dark:text-soft-white dark:ring-white/10 dark:[background:rgba(255,255,255,0.06)]`}
+      className="flex items-center gap-3 rounded-[1.25rem] bg-surface p-4 text-true-black shadow-card ring-1 ring-line"
     >
       <Link
         href={`/pro/${encodeURIComponent(person.username)}`}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         {person.avatarUrl ? (
           <Image
@@ -54,23 +41,23 @@ export default function PersonCard({
             width={52}
             height={52}
             unoptimized
-            className="h-[52px] w-[52px] shrink-0 rounded-full object-cover ring-2 ring-white"
+            className="h-[52px] w-[52px] shrink-0 rounded-full object-cover ring-2 ring-surface"
           />
         ) : (
           <span
             aria-hidden="true"
-            className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-white/80 text-lg font-extrabold text-true-black ring-2 ring-white"
+            className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-brand-soft text-lg font-extrabold text-brand ring-2 ring-surface"
           >
             {avatarInitial(name)}
           </span>
         )}
         <span className="min-w-0">
-          <span className="block truncate font-extrabold">{name}</span>
-          <span dir="ltr" className="block truncate text-start text-sm font-semibold opacity-70">
+          <span dir="auto" className="block truncate font-extrabold">{name}</span>
+          <span dir="ltr" className="block truncate text-start text-sm font-semibold text-ink-3">
             @{person.username}
           </span>
           {person.headline && (
-            <span className="mt-0.5 block truncate text-sm opacity-80">
+            <span dir="auto" className="mt-0.5 block truncate text-sm text-ink-2">
               {person.headline}
             </span>
           )}

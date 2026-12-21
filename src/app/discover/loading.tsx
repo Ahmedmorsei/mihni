@@ -1,6 +1,6 @@
 export default function DiscoverLoading() {
   return (
-    <section dir="rtl" className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+    <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <p className="sr-only" role="status">
         جارٍ تحميل النتائج
       </p>

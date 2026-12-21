@@ -72,7 +72,7 @@ export default function FollowList({
 
   if (error && !entries) {
     return (
-      <p role="alert" className="mt-8 rounded-[1.5rem] bg-pastel-pink p-6 text-center font-semibold text-true-black dark:bg-coral/20 dark:text-soft-white">
+      <p role="alert" className="mt-8 rounded-[1.25rem] bg-surface p-6 text-center font-semibold text-true-black dark:text-ink">
         {t("profileSocial.listUnavailable")}
       </p>
     );
@@ -80,13 +80,13 @@ export default function FollowList({
   if (!entries) {
     return (
       <div className="flex min-h-40 items-center justify-center" aria-busy="true">
-        <Spinner className="h-6 w-6 text-primary" />
+        <Spinner className="h-6 w-6 text-brand" />
       </div>
     );
   }
   if (!entries.length) {
     return (
-      <p className="mt-8 rounded-[1.5rem] bg-pastel-lavender p-6 text-center font-semibold text-true-black dark:bg-night-raised dark:text-soft-white">
+      <p className="mt-8 rounded-[1.25rem] bg-surface p-6 text-center font-semibold text-true-black dark:bg-night-raised dark:text-ink">
         {kind === "followers"
           ? t("profileSocial.noFollowers")
           : t("profileSocial.noFollowing")}
@@ -102,7 +102,7 @@ export default function FollowList({
         ))}
       </ul>
       {error && (
-        <p role="alert" className="mt-4 text-sm font-bold text-coral">
+        <p role="alert" className="mt-4 text-sm font-bold text-coral-text">
           {t("profileSocial.listError")}
         </p>
       )}
@@ -111,7 +111,7 @@ export default function FollowList({
           type="button"
           onClick={loadMore}
           disabled={loadingMore}
-          className="mt-6 inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-6 inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           {t("profileSocial.loadMore")}
         </button>

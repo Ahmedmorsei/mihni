@@ -171,20 +171,20 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
       <div className="flex flex-wrap gap-2">
         <Link
           href="/learn"
-          className="inline-flex min-h-[44px] items-center rounded-full bg-black px-4 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+          className="inline-flex min-h-[44px] items-center rounded-full bg-ink px-4 py-2 text-sm font-semibold text-on-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           {t("learn.backToSeries")}
         </Link>
         <Link
           href="/learn/manage"
-          className="inline-flex min-h-[44px] items-center rounded-full bg-white px-4 py-2 text-sm font-semibold text-black ring-1 ring-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:bg-night-raised dark:text-white dark:ring-gray-700"
+          className="inline-flex min-h-[44px] items-center rounded-full bg-surface px-4 py-2 text-sm font-semibold text-ink ring-1 ring-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-night-raised dark:text-ink dark:ring-gray-700"
         >
           {t("learn.manageCta")}
         </Link>
       </div>
 
       {state.kind === "loading" && (
-        <p className="mt-8 text-sm text-gray-600 dark:text-gray-300" role="status">
+        <p className="mt-8 text-sm text-ink-2" role="status">
           {t("learn.loading")}
         </p>
       )}
@@ -194,32 +194,32 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
         <>
           {state.series.cover_url?.startsWith("https://") && (
             // eslint-disable-next-line @next/next/no-img-element -- author-supplied https cover; next/image has no remote patterns configured
-            <img src={state.series.cover_url} alt="" loading="lazy" referrerPolicy="no-referrer" className="mt-6 aspect-video w-full rounded-3xl object-cover" />
+            <img src={state.series.cover_url} alt="" loading="lazy" referrerPolicy="no-referrer" className="mt-6 aspect-video w-full rounded-panel object-cover" />
           )}
           <h1 className="mt-6 text-3xl font-bold leading-tight">{state.series.title}</h1>
           {state.series.description && (
-            <p className="mt-2 text-sm leading-7 text-gray-600 dark:text-gray-300">
+            <p className="mt-2 text-sm leading-7 text-ink-2">
               {state.series.description}
             </p>
           )}
           {state.userId && percent !== null && (
             <section
               aria-label={t("learn.seriesProgress")}
-              className="mt-6 rounded-3xl bg-ref-mint p-5 text-black dark:bg-night-raised dark:text-white"
+              className="mt-6 rounded-panel bg-surface p-5 text-ink shadow-card ring-1 ring-line"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-extrabold">{t("learn.seriesProgress")}</h2>
                 <span className="text-sm font-extrabold">{percent}%</span>
               </div>
               <div
-                className="mt-3 h-3 overflow-hidden rounded-full bg-white/80"
+                className="mt-3 h-3 overflow-hidden rounded-full bg-canvas"
                 role="progressbar"
                 aria-valuenow={percent}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-label={t("learn.seriesProgress")}
               >
-                <div className="h-full bg-black" style={{ width: `${percent}%` }} />
+                <div className="h-full bg-brand-solid" style={{ width: `${percent}%` }} />
               </div>
               <p className="mt-3 text-xs font-semibold leading-5 text-gray-700 dark:text-gray-200">
                 {t("learn.progressPrivate")}
@@ -227,7 +227,7 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
               {upcoming && (
                 <a
                   href={`#lesson-${upcoming.id}`}
-                  className="mt-3 inline-flex min-h-[44px] items-center rounded-full bg-black px-5 py-2.5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+                  className="mt-3 inline-flex min-h-[44px] items-center rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-on-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   {t("learn.nextLesson")}: {upcoming.title}
                 </a>
@@ -235,7 +235,7 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
             </section>
           )}
           {!state.userId && state.lessons.length > 0 && (
-            <p className="mt-6 text-sm font-semibold text-gray-600 dark:text-gray-300">
+            <p className="mt-6 text-sm font-semibold text-ink-2">
               {t("learn.signInProgress")}{" "}
               <Link
                 href={`/login?redirectTo=${encodeURIComponent(`/learn/${state.series.id}`)}`}
@@ -246,7 +246,7 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
             </p>
           )}
           {progressError && (
-            <p role="alert" className="mt-4 rounded-2xl bg-pastel-pink px-4 py-3 text-sm font-bold text-black">
+            <p role="alert" className="mt-4 rounded-2xl bg-coral-soft px-4 py-3 text-sm font-bold text-coral-text">
               {progressError}
             </p>
           )}
@@ -262,7 +262,7 @@ export default function SeriesPage({ params }: { params: { seriesId: string } })
                       {t("learn.lesson")} {index + 1}: {lesson.title}
                     </h2>
                     {lesson.summary && (
-                      <p className="mb-3 text-sm leading-7 text-gray-600 dark:text-gray-300">
+                      <p className="mb-3 text-sm leading-7 text-ink-2">
                         {lesson.summary}
                       </p>
                     )}

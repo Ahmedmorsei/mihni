@@ -71,7 +71,7 @@ export default function FollowButton({
   return (
     <span className="inline-flex flex-wrap items-center gap-3">
       {showCounts && (
-        <span className="text-sm font-bold text-gray-600 dark:text-gray-300">
+        <span className="text-sm font-bold text-ink-2">
           {counts.followers} {t("social.followers")} · {counts.following}{" "}
           {t("social.followingCount")}
         </span>
@@ -79,7 +79,7 @@ export default function FollowButton({
       {me === null && (
         <Link
           href="/login"
-          className="inline-flex min-h-11 items-center rounded-full bg-black px-5 py-2.5 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:bg-white dark:text-black"
+          className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 py-2.5 text-sm font-extrabold text-on-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           {t("social.follow")}
         </Link>
@@ -90,17 +90,17 @@ export default function FollowButton({
           disabled={busy}
           aria-pressed={counts.myFollowing}
           onClick={toggle}
-          className={`inline-flex min-h-11 items-center rounded-full px-5 py-2.5 text-sm font-extrabold disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+          className={`inline-flex min-h-11 items-center rounded-full px-5 py-2.5 text-sm font-extrabold disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
             counts.myFollowing
-              ? "bg-gray-100 text-true-black ring-2 ring-black dark:bg-night dark:text-soft-white dark:ring-white"
-              : "bg-black text-white dark:bg-white dark:text-black"
+              ? "bg-brand-soft text-brand ring-1 ring-line"
+              : "bg-ink text-on-ink"
           }`}
         >
           {counts.myFollowing ? t("social.following") : t("social.follow")}
         </button>
       )}
       {error && (
-        <span role="alert" className="text-sm font-bold text-coral">
+        <span role="alert" className="text-sm font-bold text-coral-text">
           {error}
         </span>
       )}

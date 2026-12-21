@@ -7,11 +7,15 @@ export default function PasswordInput({
   onChange,
   placeholder = "Enter your password",
   autoComplete = "current-password",
+  showLabel = "Show password",
+  hideLabel = "Hide password",
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   autoComplete?: string;
+  showLabel?: string;
+  hideLabel?: string;
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -23,14 +27,14 @@ export default function PasswordInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
-        className="w-full border border-gray-300 rounded-lg px-3 py-2.5 pr-10 text-sm bg-white dark:bg-gray-900 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition"
+        className="min-h-11 w-full rounded-xl border border-line bg-surface px-3 py-2.5 pe-11 text-sm transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/50"
       />
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
-        aria-label={visible ? "Hide password" : "Show password"}
+        aria-label={visible ? hideLabel : showLabel}
         aria-pressed={visible}
-        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/50 rounded transition"
+        className="absolute end-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full text-ink-2 transition hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand/50 dark:hover:text-gray-200"
       >
         {visible ? (
           <svg

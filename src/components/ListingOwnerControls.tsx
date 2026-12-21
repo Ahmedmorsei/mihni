@@ -52,16 +52,16 @@ export default function ListingOwnerControls({
 
   return (
     <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-gray-200 pt-5 dark:border-gray-800">
-      <button type="button" onClick={toggleStatus} disabled={busy} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary disabled:opacity-60 dark:border-gray-700">
+      <button type="button" onClick={toggleStatus} disabled={busy} className="min-h-11 rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60">
         {status === "open" ? closeLabel : "إعادة الفتح"}
       </button>
       {confirmingDelete ? (
         <>
-          <button type="button" onClick={remove} disabled={busy} className="text-sm font-semibold text-coral hover:underline disabled:opacity-60">تأكيد الحذف</button>
-          <button type="button" onClick={() => setConfirmingDelete(false)} className="text-sm text-gray-600 hover:underline">إلغاء</button>
+          <button type="button" onClick={remove} disabled={busy} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-coral-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60">تأكيد الحذف</button>
+          <button type="button" onClick={() => setConfirmingDelete(false)} className="text-sm text-ink-2 hover:underline">إلغاء</button>
         </>
       ) : (
-        <button type="button" onClick={() => setConfirmingDelete(true)} className="text-sm text-gray-600 hover:text-coral hover:underline">حذف</button>
+        <button type="button" onClick={() => setConfirmingDelete(true)} className="inline-flex min-h-11 items-center px-2 text-sm text-ink-2 hover:text-coral-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">حذف</button>
       )}
     </div>
   );

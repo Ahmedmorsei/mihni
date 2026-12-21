@@ -85,11 +85,11 @@ export default function MessagesPage() {
     return () => { active = false; };
   }, [router]);
 
-  if (items === null) return <div role="status" className="flex min-h-80 flex-col items-center justify-center gap-3 text-sm font-semibold text-gray-600 dark:text-gray-300"><Spinner className="h-6 w-6 text-primary" />جارٍ تحميل محادثاتك…</div>;
+  if (items === null) return <div role="status" className="flex min-h-80 flex-col items-center justify-center gap-3 text-sm font-semibold text-ink-2"><Spinner className="h-6 w-6 text-brand" />جارٍ تحميل محادثاتك…</div>;
 
   return (
     <div dir="rtl" className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="text-sm font-semibold text-primary">الرسائل</p>
+      <p className="text-sm font-semibold text-brand">الرسائل</p>
       <h1 className="mt-2 text-3xl font-bold">محادثاتك</h1>
       {unavailable ? (
         <EmptyState title="تعذر تحميل المحادثات" description="المراسلة غير متاحة حالياً. تحقق من اتصالك ثم حاول مرة أخرى." ctaHref="/messages" ctaLabel="إعادة المحاولة" />
@@ -97,21 +97,21 @@ export default function MessagesPage() {
         <ul className="mt-8 space-y-3">
           {items.map((item) => (
             <li key={item.conversation.id}>
-              <Link href={`/messages/${item.conversation.id}`} className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800 dark:bg-night-raised">
+              <Link href={`/messages/${item.conversation.id}`} className="flex items-center gap-3 rounded-[1.25rem] border border-line bg-surface p-4 shadow-card transition hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                 {item.otherAvatar ? (
                   <Image src={item.otherAvatar} alt="" width={48} height={48} unoptimized className="h-12 w-12 rounded-full object-cover" />
                 ) : (
-                  <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender font-extrabold text-true-black">{avatarInitial(item.otherName)}</span>
+                  <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-soft font-extrabold text-true-black">{avatarInitial(item.otherName)}</span>
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
-                    <span className="truncate font-bold">{item.otherName}</span>
-                    {item.unread && <span className="shrink-0 rounded-full bg-pastel-pink px-2 py-0.5 text-xs font-extrabold text-true-black">جديد<span className="sr-only"> — رسائل غير مقروءة</span></span>}
+                    <span dir="auto" className="truncate font-bold">{item.otherName}</span>
+                    {item.unread && <span className="shrink-0 rounded-full bg-coral-soft px-2 py-0.5 text-xs font-extrabold text-coral-text">جديد<span className="sr-only"> — رسائل غير مقروءة</span></span>}
                   </span>
-                  <span className="block truncate text-sm text-gray-600 dark:text-gray-300">{item.preview ?? "ابدأ المحادثة"}</span>
+                  <span dir="auto" className="block truncate text-sm text-ink-2">{item.preview ?? "ابدأ المحادثة"}</span>
                 </span>
                 {item.conversation.last_message_at && (
-                  <time dateTime={item.conversation.last_message_at} className="shrink-0 text-xs font-semibold text-gray-600 dark:text-gray-300">
+                  <time dateTime={item.conversation.last_message_at} className="shrink-0 text-xs font-semibold text-ink-2">
                     {formatDate("ar", item.conversation.last_message_at)}
                   </time>
                 )}

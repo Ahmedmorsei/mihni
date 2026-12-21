@@ -32,38 +32,38 @@ export default async function JobDetailPage({ params }: { params: { id: string }
 
   return (
     <main dir="rtl" className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <Link href="/opportunities" className="text-sm font-semibold text-primary hover:underline">عودة إلى الفرص</Link>
-      <article className="mt-5 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-night-raised">
-        <div className="h-2 bg-gradient-to-l from-primary to-turquoise" />
+      <Link href="/opportunities" className="text-sm font-semibold text-brand hover:underline">عودة إلى الفرص</Link>
+      <article className="mt-5 overflow-hidden rounded-panel border border-line bg-surface shadow-card">
+        <div aria-hidden="true" className="h-1 bg-brand-solid" />
         <div className="p-6 sm:p-10">
           <h1 className="text-2xl font-bold sm:text-3xl">{row.title}</h1>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">{jobTypeLabels[row.job_type]}</span>
-            <span className="rounded-full bg-turquoise/15 px-2.5 py-1 text-xs font-medium text-teal-700 dark:text-turquoise">{workModeLabels[row.work_mode]}</span>
-            {row.location && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-night dark:text-gray-300">{row.location}</span>}
-            {row.status === "closed" && <span className="rounded-full bg-coral/15 px-2.5 py-1 text-xs font-medium text-coral">مغلقة</span>}
+            <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">{jobTypeLabels[row.job_type]}</span>
+            <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-ink-2 ring-1 ring-line">{workModeLabels[row.work_mode]}</span>
+            {row.location && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-ink-2 dark:bg-night">{row.location}</span>}
+            {row.status === "closed" && <span className="rounded-full bg-coral-soft px-2.5 py-1 text-xs font-medium text-coral-text">مغلقة</span>}
           </div>
-          <p className="mt-3 text-sm text-gray-600">
+          <p className="mt-3 text-sm text-ink-2">
             نُشرت في <time dateTime={row.created_at}>{formatDate("ar", row.created_at)}</time>
           </p>
 
           <section className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-800">
             <h2 className="text-base font-bold">وصف الفرصة</h2>
-            <p className="mt-3 whitespace-pre-wrap leading-8 text-gray-600 dark:text-gray-300">{row.description}</p>
+            <p className="mt-3 whitespace-pre-wrap leading-8 text-ink-2">{row.description}</p>
           </section>
 
           <section className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-800">
             <h2 className="text-base font-bold">صاحب الفرصة</h2>
-            <Link href={`/pro/${poster.username}`} className="mt-3 flex items-center gap-3 rounded-xl bg-gray-50 p-4 transition hover:border-primary dark:bg-night">
+            <Link href={`/pro/${poster.username}`} className="mt-3 flex items-center gap-3 rounded-xl bg-gray-50 p-4 transition hover:border-brand dark:bg-night">
               {poster.avatar_url ? (
                 <Image src={poster.avatar_url} alt="" width={48} height={48} unoptimized className="h-12 w-12 rounded-full object-cover" />
               ) : (
-                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender font-extrabold text-true-black">{avatarInitial(poster.full_name || poster.username)}</span>
+                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-soft font-extrabold text-true-black">{avatarInitial(poster.full_name || poster.username)}</span>
               )}
               <span className="min-w-0">
                 <span className="block truncate font-bold">{poster.full_name || poster.username}</span>
-                {poster.headline && <span className="block truncate text-sm text-gray-600">{poster.headline}</span>}
-                <span className="mt-1 block text-sm font-semibold text-primary">عرض الملف المهني</span>
+                {poster.headline && <span className="block truncate text-sm text-ink-2">{poster.headline}</span>}
+                <span className="mt-1 block text-sm font-semibold text-brand">عرض الملف المهني</span>
               </span>
             </Link>
           </section>

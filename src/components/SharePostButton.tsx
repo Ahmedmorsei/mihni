@@ -60,7 +60,7 @@ export default function SharePostButton({
         onClick={share}
         className={
           className ??
-          "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-sm font-extrabold text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white"
+          "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-canvas px-4 py-2 text-sm font-extrabold text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-canvas dark:text-ink"
         }
       >
         <ShareIcon className="h-5 w-5" />
@@ -68,7 +68,7 @@ export default function SharePostButton({
       </button>
       <span aria-live="polite" className="text-sm font-bold">
         {state === "copied" && t("social.shareCopied")}
-        {state === "error" && <span className="text-coral">{t("social.shareError")}</span>}
+        {state === "error" && <span className="text-coral-text">{t("social.shareError")}</span>}
       </span>
     </span>
   );

@@ -37,14 +37,14 @@ const availabilityDotClasses = {
 // Skill categories come from the catalog data; accents stay restrained and
 // never encode trust or quality.
 const categoryMeta: Record<string, { label: string; chipClasses: string }> = {
-  Technology: { label: "تقنية", chipClasses: "bg-primary/10 text-primary" },
+  Technology: { label: "تقنية", chipClasses: "bg-brand-soft text-brand" },
   "Technical Trades": {
     label: "حرف تقنية",
-    chipClasses: "bg-turquoise/15 text-teal-700 dark:text-turquoise",
+    chipClasses: "bg-brand-soft text-brand",
   },
   Business: {
     label: "أعمال",
-    chipClasses: "bg-violet/10 text-violet dark:text-violet",
+    chipClasses: "bg-lavender-soft text-lavender-text",
   },
 };
 
@@ -69,7 +69,7 @@ export default async function PublicProfessionalProfile({
 
   // Cover lives in its own query: before the cover migration lands on
   // an environment the column does not exist, and that must degrade
-  // to the pastel gradient header instead of breaking the profile.
+  // to the calm brand-soft header instead of breaking the profile.
   let coverUrl: string | null = null;
   const { data: coverRow } = await supabase
     .from("profiles")
@@ -167,23 +167,23 @@ export default async function PublicProfessionalProfile({
   return (
     <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
       <LocaleShell>
-      <article className="overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-[0_24px_80px_rgba(70,85,110,0.16)] dark:border-gray-800 dark:bg-night-raised">
+      <article className="overflow-hidden rounded-panel border border-line bg-surface shadow-panel">
         {coverUrl ? (
           <Image src={coverUrl} alt="" width={1200} height={400} unoptimized className="h-36 w-full object-cover sm:h-48" />
         ) : (
-          <div aria-hidden="true" className="h-36 bg-gradient-to-l from-pastel-sky via-pastel-lavender to-pastel-pink sm:h-48 dark:from-night dark:via-night-raised dark:to-night" />
+          <div aria-hidden="true" className="h-36 bg-brand-soft sm:h-48" />
         )}
         <div className="p-6 pt-0 sm:p-10 sm:pt-0">
           <div className="-mt-12 flex flex-col gap-4 sm:-mt-14">
-            {profile.avatar_url ? <Image src={profile.avatar_url} alt="" width={112} height={112} unoptimized className="h-24 w-24 rounded-full object-cover ring-4 ring-white sm:h-28 sm:w-28 dark:ring-night-raised" /> : <div aria-hidden="true" className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender text-4xl font-extrabold text-true-black ring-4 ring-white sm:h-28 sm:w-28 dark:ring-night-raised">{avatarInitial(profile.full_name || profile.username)}</div>}
+            {profile.avatar_url ? <Image src={profile.avatar_url} alt="" width={112} height={112} unoptimized className="h-24 w-24 rounded-full object-cover ring-4 ring-surface sm:h-28 sm:w-28 dark:ring-night-raised" /> : <div aria-hidden="true" className="flex h-24 w-24 items-center justify-center rounded-full bg-brand-soft text-4xl font-extrabold text-true-black ring-4 ring-surface sm:h-28 sm:w-28 dark:ring-night-raised">{avatarInitial(profile.full_name || profile.username)}</div>}
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold sm:text-3xl">{profile.full_name || profile.username}</h1>
-                <span className="rounded-full bg-pastel-mint px-2.5 py-1 text-xs font-bold text-true-black dark:bg-night dark:text-gray-300"><LocalizedText k={accountTypeKey} /></span>
+                <h1 dir="auto" className="text-2xl font-bold sm:text-3xl">{profile.full_name || profile.username}</h1>
+                <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-bold text-brand"><LocalizedText k={accountTypeKey} /></span>
               </div>
-              <p dir="ltr" className="mt-1 text-start text-sm font-bold text-gray-500 dark:text-gray-400">@{profile.username}</p>
-              {profile.headline && <p className="mt-2 text-lg text-gray-700 dark:text-gray-200">{profile.headline}</p>}
-              {profile.location && <p className="mt-2 text-sm font-semibold text-gray-600 dark:text-gray-300"><bdi>{profile.location}</bdi></p>}
+              <p dir="ltr" className="mt-1 text-start text-sm font-bold text-ink-3">@{profile.username}</p>
+              {profile.headline && <p dir="auto" className="mt-2 text-lg text-gray-700 dark:text-gray-200">{profile.headline}</p>}
+              {profile.location && <p className="mt-2 text-sm font-semibold text-ink-2"><bdi>{profile.location}</bdi></p>}
               {availability.success && (
                 <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 dark:bg-night dark:text-gray-200">
                   <span aria-hidden="true" className={`h-2 w-2 rounded-full ${availabilityDotClasses[availability.data]}`} />
@@ -203,7 +203,7 @@ export default async function PublicProfessionalProfile({
 
           {profile.bio && <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
             <h2 className="text-base font-bold"><LocalizedText k="profileSocial.about" /></h2>
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-8 text-gray-600 dark:text-gray-300">{profile.bio}</p>
+            <p className="mt-3 whitespace-pre-wrap text-sm leading-8 text-ink-2">{profile.bio}</p>
           </section>}
 
           <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
@@ -213,11 +213,11 @@ export default async function PublicProfessionalProfile({
                 {Array.from(skillsByCategory.entries()).map(([category, group]) => {
                   const meta = categoryMeta[category] ?? {
                     label: category,
-                    chipClasses: "bg-primary/10 text-primary",
+                    chipClasses: "bg-brand-soft text-brand",
                   };
                   return (
                     <div key={category}>
-                      <h3 className="text-sm font-semibold text-gray-600">{meta.label}</h3>
+                      <h3 className="text-sm font-semibold text-ink-2">{meta.label}</h3>
                       <ul className="mt-2 flex flex-wrap gap-2">
                         {group.map((skill) => (
                           <li key={skill.id} className={`rounded-full px-3 py-1.5 text-sm font-medium ${meta.chipClasses}`}>{skill.name}</li>
@@ -227,31 +227,31 @@ export default async function PublicProfessionalProfile({
                   );
                 })}
               </div>
-            ) : <p className="mt-3 text-sm text-gray-600"><LocalizedText k="profileSocial.noSkills" /></p>}
+            ) : <p className="mt-3 text-sm text-ink-2"><LocalizedText k="profileSocial.noSkills" /></p>}
           </section>
 
           {(
             <section id="profile-posts" data-testid="profile-posts" className="mt-9 scroll-mt-24 border-t border-gray-200 pt-7 dark:border-gray-800">
               <h2 className="text-base font-bold"><LocalizedText k="profileSocial.posts" /></h2>
               {postsError ? (
-                <p role="alert" className="mt-3 text-sm font-medium text-coral"><LocalizedText k="profileSocial.postsError" /></p>
+                <p role="alert" className="mt-3 text-sm font-medium text-coral-text"><LocalizedText k="profileSocial.postsError" /></p>
               ) : posts.length === 0 ? (
-                <p className="mt-3 text-sm text-gray-600"><LocalizedText k="profileSocial.noPosts" /></p>
+                <p className="mt-3 text-sm text-ink-2"><LocalizedText k="profileSocial.noPosts" /></p>
               ) : null}
               {posts.length > 0 && (
                 <div className="mt-4">
                   <ProfilePostGrid posts={posts} />
-                  <h3 className="mt-8 text-sm font-extrabold text-gray-600 dark:text-gray-300"><LocalizedText k="profileSocial.allPosts" /></h3>
+                  <h3 className="mt-8 text-sm font-extrabold text-ink-2"><LocalizedText k="profileSocial.allPosts" /></h3>
                 </div>
               )}
               <ul className="mt-4 space-y-4">
                 {posts.map((post) => (
-                  <li key={post.id} id={`post-${post.id}`} className="scroll-mt-24 rounded-[1.5rem] bg-pastel-sky/50 p-4 ring-1 ring-border-light dark:bg-night dark:ring-white/10">
-                    <p className="whitespace-pre-wrap text-sm leading-8 text-gray-700 dark:text-gray-200">{post.body}</p>
+                  <li key={post.id} id={`post-${post.id}`} className="scroll-mt-24 rounded-[1.25rem] bg-canvas p-4 ring-1 ring-line">
+                    <p dir="auto" className="whitespace-pre-wrap text-sm leading-8 text-gray-700 dark:text-gray-200">{post.body}</p>
                     <PostMediaForPost postId={post.id} />
                     <PostSocialBar postId={post.id} authorId={post.author_id} />
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                      <time dateTime={post.created_at} className="text-xs text-gray-600">
+                      <time dateTime={post.created_at} className="text-xs text-ink-2">
                         {formatDate("ar", post.created_at)}
                       </time>
                       <span className="flex items-center gap-3">
@@ -266,7 +266,7 @@ export default async function PublicProfessionalProfile({
           )}
 
           {servicesError && (
-            <p role="alert" className="mt-9 border-t border-gray-200 pt-7 text-sm font-medium text-coral dark:border-gray-800"><LocalizedText k="profileSocial.servicesError" /></p>
+            <p role="alert" className="mt-9 border-t border-gray-200 pt-7 text-sm font-medium text-coral-text dark:border-gray-800"><LocalizedText k="profileSocial.servicesError" /></p>
           )}
           {services.length > 0 && (
             <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
@@ -274,11 +274,11 @@ export default async function PublicProfessionalProfile({
               <ul className="mt-4 space-y-3">
                 {services.map((service) => (
                   <li key={service.id}>
-                    <Link href={`/services/${service.id}`} className="block rounded-xl bg-gray-50 p-4 transition hover:border-primary dark:bg-night">
-                      <span className="font-bold">{service.title}</span>
+                    <Link href={`/services/${service.id}`} className="block rounded-xl bg-gray-50 p-4 transition hover:border-brand dark:bg-night">
+                      <span dir="auto" className="block font-bold">{service.title}</span>
                       <span className="mt-2 flex flex-wrap gap-1.5">
-                        <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">{categoryLabels[service.category]}</span>
-                        {service.price_note && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-night-raised dark:text-gray-300">{service.price_note}</span>}
+                        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">{categoryLabels[service.category]}</span>
+                        {service.price_note && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-ink-2 dark:bg-night-raised">{service.price_note}</span>}
                       </span>
                     </Link>
                   </li>
@@ -290,10 +290,10 @@ export default async function PublicProfessionalProfile({
           <section className="mt-9 border-t border-gray-200 pt-7 dark:border-gray-800">
             <h2 className="text-base font-bold"><LocalizedText k="profileSocial.reviews" /></h2>
             {reviewsError ? (
-              <p role="alert" className="mt-3 text-sm font-medium text-coral"><LocalizedText k="profileSocial.reviewsError" /></p>
+              <p role="alert" className="mt-3 text-sm font-medium text-coral-text"><LocalizedText k="profileSocial.reviewsError" /></p>
             ) : reviews.length ? (
               <>
-                <p className="mt-2 text-sm text-gray-600">
+                <p className="mt-2 text-sm text-ink-2">
                   <LocalizedText k="profileSocial.averageRating" /> {ratingAverage?.toFixed(1)} · {reviews.length} <LocalizedText k="profileSocial.ofReviews" />
                 </p>
                 <ul className="mt-4 space-y-3">
@@ -302,23 +302,23 @@ export default async function PublicProfessionalProfile({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-bold">{reviewerNames.get(review.reviewer_id) ?? "مهني"}</span>
                         <span aria-label={`${review.rating} من 5`} className="text-amber-400">{"★".repeat(review.rating)}</span>
-                        <time dateTime={review.created_at} className="text-xs text-gray-600">
+                        <time dateTime={review.created_at} className="text-xs text-ink-2">
                           {formatDate("ar", review.created_at)}
                         </time>
                       </div>
-                      {review.body && <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-gray-600 dark:text-gray-300">{review.body}</p>}
+                      {review.body && <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-ink-2">{review.body}</p>}
                     </li>
                   ))}
                 </ul>
               </>
             ) : (
-              <p className="mt-3 text-sm text-gray-600"><LocalizedText k="profileSocial.noReviews" /></p>
+              <p className="mt-3 text-sm text-ink-2"><LocalizedText k="profileSocial.noReviews" /></p>
             )}
             <ReviewForm revieweeId={profile.id} />
           </section>
 
           <div className="mt-10 flex flex-wrap items-start gap-3 border-t border-gray-200 pt-7 dark:border-gray-800">
-            <Link href="/explore?tab=people" className="inline-flex min-h-11 items-center rounded-full bg-pastel-yellow px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-pastel-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <Link href="/explore?tab=people" className="inline-flex min-h-11 items-center rounded-full bg-surface px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
               <LocalizedText k="profileSocial.discoverMore" />
             </Link>
           </div>

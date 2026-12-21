@@ -2,30 +2,97 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Calm Mihni tokens (RGB triplets; Tailwind wraps them with alpha).
+   Light: warm off-white canvas, white surface, ink text, one brand.
+   Dark: the same variables flip; brand-solid/coral-solid stay fixed
+   because white text sits on them in both modes. */
+:root {
+  color-scheme: light;
+  --canvas: 247 245 240; /* #F7F5F0 */
+  --surface: 255 255 255;
+  --ink: 23 26 24; /* #171A18 */
+  --ink-2: 69 75 71; /* #454B47 */
+  --ink-3: 95 103 97; /* #5F6761 */
+  --line: 227 222 210; /* #E3DED2 */
+  --line-strong: 138 146 140; /* #8A928C */
+  --brand: 11 107 94; /* #0B6B5E */
+  --brand-solid: 11 107 94;
+  --brand-soft: 225 239 234; /* #E1EFEA */
+  --coral-soft: 251 233 228; /* #FBE9E4 */
+  --coral-text: 178 58 46; /* #B23A2E */
+  --coral-solid: 178 58 46;
+  --lavender-soft: 236 232 247; /* #ECE8F7 */
+  --lavender-text: 94 75 158; /* #5E4B9E */
+  --sand-soft: 245 236 215; /* #F5ECD7 */
+  --sand-text: 117 86 26; /* #75561A */
+  --info-soft: 228 237 245; /* #E4EDF5 */
+  --info-text: 47 93 138; /* #2F5D8A */
+  --on-ink: 255 255 255;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: 20 22 18; /* #141612 warm near-black */
+  --surface: 29 32 28; /* #1D201C */
+  --ink: 242 240 233;
+  --ink-2: 201 205 198;
+  --ink-3: 168 174 166;
+  --line: 51 56 48;
+  --line-strong: 124 133 125;
+  --brand: 94 194 176; /* #5EC2B0 text/links on dark */
+  --brand-solid: 11 107 94; /* fixed: white text on top */
+  --brand-soft: 23 51 45;
+  --coral-soft: 58 33 28;
+  --coral-text: 242 169 155;
+  --coral-solid: 178 58 46; /* fixed: white text on top */
+  --lavender-soft: 42 36 64;
+  --lavender-text: 196 184 236;
+  --sand-soft: 51 42 21;
+  --sand-text: 227 200 126;
+  --info-soft: 27 44 61;
+  --info-text: 156 195 229;
+  --on-ink: 23 26 24;
+}
+
 body {
-  @apply text-true-black dark:bg-true-black dark:text-soft-white;
-  background: linear-gradient(135deg, #9298ae 0%, #b9c0d2 48%, #cbd8e4 100%);
-  background-attachment: fixed;
+  background: rgb(var(--canvas));
+  color: rgb(var(--ink));
   font-family: var(--font-noto-arabic), var(--font-manrope), "Noto Sans Arabic", Arial, sans-serif;
 }
 
 html {
   /* Keep anchored sections clear of the sticky header. */
   scroll-padding-top: 5.5rem;
+  scroll-behavior: smooth;
 }
 
-:root {
-  color-scheme: light;
-}
-
-.dark {
-  color-scheme: dark;
+::selection {
+  background: rgb(var(--brand-soft));
+  color: rgb(var(--ink));
 }
 
 *:focus-visible {
-  outline: 3px solid #5568b8;
+  outline: 2px solid rgb(var(--brand));
   outline-offset: 2px;
 }
+
+/* Readable placeholders in both modes (ink-3 flips with the theme). */
+::placeholder { color: rgb(var(--ink-3)); opacity: 1; }
+
+button, a { -webkit-tap-highlight-color: transparent; }
+
+/* Quiet entrance: fade + small rise. */
+@keyframes mihni-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.mihni-rise { animation: mihni-rise 420ms cubic-bezier(.22,.8,.32,1) both; }
+
+/* Content cards: white surface, thin warm line, soft warm shadow.
+   Hover lift only where the card itself is interactive. */
+.mihni-card {
+  box-shadow: inset 0 0 0 1px rgb(var(--line)), 0 10px 30px rgba(60, 52, 35, 0.07);
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+a.mihni-card:hover, button.mihni-card:hover { transform: translateY(-2px); }
+a.mihni-card:active, button.mihni-card:active { transform: translateY(-1px); }
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -35,22 +102,8 @@ html {
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Readable placeholders on cream/white (WCAG AA for small text). */
-::placeholder { color: #5b6472; opacity: 1; }
-.dark ::placeholder { color: #b8bec9; }
-@media (prefers-reduced-motion: reduce) {
-  .hover\:-translate-y-0\.5:hover { transform: none !important; }
-}
-
-@keyframes mihni-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-.mihni-rise { animation: mihni-rise 520ms cubic-bezier(.22,.8,.32,1) both; }
-.mihni-card { transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
-.mihni-card:hover { transform: translateY(-3px); }
-.mihni-card:active { transform: translateY(-1px) scale(.995); }
-button, a { -webkit-tap-highlight-color: transparent; }
-@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .mihni-rise { animation: none !important; }
-  .mihni-card:hover, .mihni-card:active { transform: none !important; }
+  .mihni-card:hover, .mihni-card:active,
+  .hover\:-translate-y-0\.5:hover { transform: none !important; }
 }

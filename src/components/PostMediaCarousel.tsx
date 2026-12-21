@@ -28,7 +28,7 @@ export default function PostMediaCarousel({ items }: { items: PostMediaItem[] })
       role="region"
       aria-roledescription="carousel"
       aria-label={t("media.carouselLabel")}
-      className="mt-5 overflow-hidden rounded-[1.75rem] bg-white/70 ring-1 ring-border-light dark:bg-true-black/30 dark:ring-white/10"
+      className="mt-5 overflow-hidden rounded-[1.75rem] bg-canvas ring-1 ring-border-light dark:bg-canvas dark:ring-line"
     >
       <div dir="ltr" className="overflow-hidden">
         <div
@@ -71,7 +71,7 @@ export default function PostMediaCarousel({ items }: { items: PostMediaItem[] })
             type="button"
             onClick={() => go(index - 1)}
             aria-label={t("media.previous")}
-            className="inline-flex min-h-11 items-center rounded-full bg-white/85 px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white"
+            className="inline-flex min-h-11 items-center rounded-full bg-canvas px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-canvas dark:text-ink"
           >
             {t("media.previous")}
           </button>
@@ -94,7 +94,7 @@ export default function PostMediaCarousel({ items }: { items: PostMediaItem[] })
             type="button"
             onClick={() => go(index + 1)}
             aria-label={t("media.next")}
-            className="inline-flex min-h-11 items-center rounded-full bg-white/85 px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white"
+            className="inline-flex min-h-11 items-center rounded-full bg-canvas px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-canvas dark:text-ink"
           >
             {t("media.next")}
           </button>

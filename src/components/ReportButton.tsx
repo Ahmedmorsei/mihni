@@ -62,7 +62,7 @@ export default function ReportButton({
   }, []);
 
   if (me === undefined || me === null) return null;
-  if (done) return <p className="text-sm text-gray-600">{labels.done}</p>;
+  if (done) return <p className="text-sm text-ink-2">{labels.done}</p>;
 
   async function submit() {
     if (!me) return;
@@ -90,7 +90,7 @@ export default function ReportButton({
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="text-sm font-semibold text-gray-600 hover:text-coral">
+      <button type="button" onClick={() => setOpen(true)} className="text-sm font-semibold text-ink-2 hover:text-coral-text">
         {labels.report}
       </button>
     );
@@ -110,9 +110,9 @@ export default function ReportButton({
         {labels.details}
         <textarea value={details} onChange={(event) => setDetails(event.target.value)} rows={3} maxLength={500} className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm dark:border-gray-700 dark:bg-night" />
       </label>
-      {error && <p role="alert" className="mt-2 text-sm text-coral">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-coral-text">{error}</p>}
       <div className="mt-3 flex gap-2">
-        <button type="button" onClick={submit} disabled={busy} className="rounded-lg bg-coral px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+        <button type="button" onClick={submit} disabled={busy} className="rounded-lg bg-coral-solid px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
           {busy ? labels.sending : labels.send}
         </button>
         <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold dark:border-gray-700">

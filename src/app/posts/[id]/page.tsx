@@ -121,28 +121,28 @@ export default function PostPage({ params }: { params: { id: string } }) {
   }, [load, reloadKey]);
 
   const ctaPrimary =
-    "inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white hover:bg-ref-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+    "inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
   const ctaSecondary =
-    "inline-flex min-h-11 items-center rounded-full bg-white px-6 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-ref-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-night-raised dark:text-soft-white";
+    "inline-flex min-h-11 items-center rounded-full bg-surface px-6 text-sm font-extrabold text-true-black ring-1 ring-border-light hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-night-raised dark:text-ink";
 
   return (
-    <main dir={locale === "ar" ? "rtl" : "ltr"} className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center text-sm font-extrabold text-gray-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-gray-200"
+        className="inline-flex min-h-11 items-center text-sm font-extrabold text-gray-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-gray-200"
       >
         {t("post.backToFeed")}
       </Link>
 
       {state.status === "loading" && (
-        <p role="status" className="mt-6 rounded-[2.75rem] bg-pastel-blue px-7 py-8 text-gray-600 dark:bg-primary/15 dark:text-gray-300">
+        <p role="status" className="mt-6 rounded-[1.25rem] bg-surface px-7 py-8 text-ink-2 ring-1 ring-line">
           {t("post.loading")}
         </p>
       )}
 
       {state.status === "error" && (
-        <div role="alert" className="mt-6 rounded-[2.75rem] bg-pastel-pink px-8 py-10 text-center dark:bg-coral/15">
-          <p className="leading-8 text-gray-700 dark:text-gray-200">{t("post.loadError")}</p>
+        <div role="alert" className="mt-6 rounded-[1.25rem] bg-coral-soft px-8 py-10 text-center">
+          <p className="leading-8 text-coral-text">{t("post.loadError")}</p>
           <button type="button" onClick={() => setReloadKey((key) => key + 1)} className={`mt-4 ${ctaPrimary}`}>
             {t("post.retry")}
           </button>
@@ -150,7 +150,7 @@ export default function PostPage({ params }: { params: { id: string } }) {
       )}
 
       {state.status === "missing" && (
-        <div className="mt-6 rounded-[2.75rem] bg-pastel-yellow px-8 py-10 text-center dark:bg-coral/15">
+        <div className="mt-6 rounded-[1.25rem] bg-surface px-8 py-10 text-center shadow-card ring-1 ring-line">
           <h1 className="text-2xl font-extrabold">{t("post.notFoundTitle")}</h1>
           <p className="mx-auto mt-3 max-w-md leading-8 text-gray-700 dark:text-gray-200">
             {t("post.notFoundText")}
@@ -170,10 +170,10 @@ export default function PostPage({ params }: { params: { id: string } }) {
       )}
 
       {state.status === "ready" && (
-        <article className="mihni-rise mt-6 rounded-[2.75rem] bg-ref-sky p-7 shadow-[0_14px_40px_rgba(80,72,58,0.07)] dark:bg-primary/15 sm:p-9">
+        <article className="mihni-card mihni-rise mt-6 rounded-[1.25rem] bg-surface p-7 sm:p-9">
           <Link
             href={`/pro/${state.post.authorUsername}`}
-            className="flex items-center gap-3 rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="flex items-center gap-3 rounded-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             {state.post.authorAvatar ? (
               <Image
@@ -182,37 +182,37 @@ export default function PostPage({ params }: { params: { id: string } }) {
                 width={56}
                 height={56}
                 unoptimized
-                className="h-14 w-14 shrink-0 rounded-full object-cover ring-4 ring-white dark:ring-night-raised"
+                className="h-14 w-14 shrink-0 rounded-full object-cover ring-4 ring-surface dark:ring-night-raised"
               />
             ) : (
               <span
                 aria-hidden="true"
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender font-extrabold text-true-black ring-4 ring-white dark:ring-night-raised"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-soft font-extrabold text-true-black ring-4 ring-surface dark:ring-night-raised"
               >
                 {avatarInitial(state.post.authorName)}
               </span>
             )}
             <span className="min-w-0">
-              <span className="block truncate font-extrabold">{state.post.authorName}</span>
+              <span dir="auto" className="block truncate font-extrabold">{state.post.authorName}</span>
               {state.post.authorHeadline && (
-                <span className="block truncate text-sm font-semibold text-gray-600 dark:text-gray-300">
+                <span className="block truncate text-sm font-semibold text-ink-2">
                   {state.post.authorHeadline}
                 </span>
               )}
-              <time dateTime={state.post.created_at} className="block text-xs font-semibold text-gray-600 dark:text-gray-300">
+              <time dateTime={state.post.created_at} className="block text-xs font-semibold text-ink-2">
                 {formatDate(locale, state.post.created_at)}
                 {isPostEdited(state.post.created_at, state.post.updated_at) && (
                   <> · {t("post.edited")}</>
                 )}
               </time>
             </span>
-            <span className="ms-auto shrink-0 rounded-full bg-white/80 px-3 py-1 text-xs font-extrabold text-true-black dark:bg-true-black/40 dark:text-soft-white">
+            <span className="ms-auto shrink-0 rounded-full bg-canvas px-3 py-1 text-xs font-extrabold text-true-black dark:bg-canvas dark:text-ink">
               {t("home.postBadge")}
             </span>
           </Link>
 
           <h1 className="sr-only">{state.post.authorName}</h1>
-          <p className="mt-6 whitespace-pre-wrap text-lg leading-9 text-gray-800 dark:text-gray-100">
+          <p dir="auto" className="mt-6 whitespace-pre-wrap text-lg leading-9 text-gray-800 dark:text-gray-100">
             {state.post.body}
           </p>
           <PostMediaCarousel items={state.post.media} />

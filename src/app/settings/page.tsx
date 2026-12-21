@@ -23,9 +23,9 @@ type BlockedEntry = {
 };
 
 const sectionClasses =
-  "mt-6 rounded-[1.75rem] bg-pastel-sky/60 p-5 ring-1 ring-border-light sm:p-6 dark:bg-night dark:ring-white/10";
+  "mt-6 rounded-panel bg-surface p-5 shadow-card ring-1 ring-line sm:p-6";
 const rowLink =
-  "flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-white/80 px-4 py-2.5 text-sm font-extrabold text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-white/5 dark:text-soft-white";
+  "flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-canvas px-4 py-2.5 text-sm font-extrabold text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-canvas dark:text-ink";
 
 export default function SettingsPage() {
   const { t, locale } = useLanguage();
@@ -161,20 +161,19 @@ export default function SettingsPage() {
 
   return (
     <main
-      dir={locale === "ar" ? "rtl" : "ltr"}
-      className="mihni-rise mx-auto my-4 max-w-3xl rounded-[2.5rem] bg-white px-4 py-8 shadow-[0_24px_80px_rgba(70,85,110,0.20)] sm:my-8 sm:px-8 sm:py-12 dark:bg-night-raised"
+      className="mihni-rise mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12"
     >
       <h1 className="text-3xl font-extrabold">{t("settings.title")}</h1>
-      <p className="mt-2 text-sm leading-7 text-gray-600 dark:text-gray-300">
+      <p className="mt-2 text-sm leading-7 text-ink-2">
         {t("settings.subtitle")}
       </p>
 
       {loading ? (
         <div className="flex min-h-60 items-center justify-center" aria-busy="true">
-          <Spinner className="h-6 w-6 text-primary" />
+          <Spinner className="h-6 w-6 text-brand" />
         </div>
       ) : loadError ? (
-        <p role="alert" className="mt-8 rounded-[1.5rem] bg-pastel-pink p-6 text-center font-semibold text-true-black dark:bg-coral/20 dark:text-soft-white">
+        <p role="alert" className="mt-8 rounded-[1.25rem] bg-surface p-6 text-center font-semibold text-true-black dark:text-ink">
           {t("settings.loadError")}
         </p>
       ) : (
@@ -185,11 +184,11 @@ export default function SettingsPage() {
             </h2>
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <dt className="font-bold text-gray-600 dark:text-gray-300">{t("settings.email")}</dt>
+                <dt className="font-bold text-ink-2">{t("settings.email")}</dt>
                 <dd dir="ltr" className="font-semibold">{email ?? "—"}</dd>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <dt className="font-bold text-gray-600 dark:text-gray-300">{t("settings.username")}</dt>
+                <dt className="font-bold text-ink-2">{t("settings.username")}</dt>
                 <dd className="font-semibold">
                   {username ? (
                     <span dir="ltr">@{username}</span>
@@ -200,7 +199,7 @@ export default function SettingsPage() {
               </div>
               {availabilityLabel && (
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <dt className="font-bold text-gray-600 dark:text-gray-300">{t("settings.availability")}</dt>
+                  <dt className="font-bold text-ink-2">{t("settings.availability")}</dt>
                   <dd className="font-semibold">{availabilityLabel}</dd>
                 </div>
               )}
@@ -218,7 +217,7 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          <section aria-labelledby="settings-privacy" className={`${sectionClasses} !bg-pastel-lavender/60 dark:!bg-night`}>
+          <section aria-labelledby="settings-privacy" className={sectionClasses}>
             <h2 id="settings-privacy" className="text-lg font-extrabold">
               {t("settings.privacy")}
             </h2>
@@ -227,7 +226,7 @@ export default function SettingsPage() {
             </p>
 
             <h3 className="mt-6 font-extrabold">{t("settings.blocked")}</h3>
-            <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+            <p className="mt-1 text-sm text-ink-2">
               {t("settings.blockedHint")}
             </p>
             {blocked.length ? (
@@ -235,7 +234,7 @@ export default function SettingsPage() {
                 {blocked.map((entry) => (
                   <li
                     key={entry.id}
-                    className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 dark:bg-white/5"
+                    className="flex items-center gap-3 rounded-2xl bg-canvas p-3 dark:bg-canvas"
                   >
                     {entry.avatarUrl ? (
                       <Image
@@ -249,7 +248,7 @@ export default function SettingsPage() {
                     ) : (
                       <span
                         aria-hidden="true"
-                        className="flex h-10 w-10 items-center justify-center rounded-full bg-pastel-pink font-extrabold text-true-black"
+                        className="flex h-10 w-10 items-center justify-center rounded-full bg-surface font-extrabold text-true-black"
                       >
                         {avatarInitial(entry.fullName || entry.username || "؟")}
                       </span>
@@ -259,7 +258,7 @@ export default function SettingsPage() {
                         {entry.fullName || entry.username || t("settings.blockedAccount")}
                       </span>
                       {entry.username && (
-                        <span dir="ltr" className="block truncate text-start text-sm text-gray-600 dark:text-gray-300">
+                        <span dir="ltr" className="block truncate text-start text-sm text-ink-2">
                           @{entry.username}
                         </span>
                       )}
@@ -268,7 +267,7 @@ export default function SettingsPage() {
                       type="button"
                       onClick={() => void unblock(entry.id)}
                       disabled={unblocking === entry.id}
-                      className="min-h-11 shrink-0 rounded-full bg-true-black px-4 text-sm font-extrabold text-soft-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="min-h-11 shrink-0 rounded-full bg-true-black px-4 text-sm font-extrabold text-soft-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                     >
                       {t("settings.unblock")}
                     </button>
@@ -276,13 +275,13 @@ export default function SettingsPage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-sm font-semibold text-gray-600 dark:text-gray-300">
+              <p className="mt-3 text-sm font-semibold text-ink-2">
                 {t("settings.blockedEmpty")}
               </p>
             )}
           </section>
 
-          <section aria-labelledby="settings-preferences" className={`${sectionClasses} !bg-pastel-mint/60 dark:!bg-night`}>
+          <section aria-labelledby="settings-preferences" className={sectionClasses}>
             <h2 id="settings-preferences" className="text-lg font-extrabold">
               {t("settings.preferences")}
             </h2>
@@ -298,7 +297,7 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          <section aria-labelledby="settings-danger" className={`${sectionClasses} !bg-pastel-pink/60 dark:!bg-night`}>
+          <section aria-labelledby="settings-danger" className={sectionClasses}>
             <h2 id="settings-danger" className="text-lg font-extrabold">
               {t("settings.danger")}
             </h2>
@@ -306,7 +305,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={() => void signOut()}
-                className="min-h-11 rounded-full bg-white px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-white/5 dark:text-soft-white"
+                className="min-h-11 rounded-full bg-surface px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-canvas dark:text-ink"
               >
                 {t("settings.signOut")}
               </button>
@@ -314,7 +313,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="min-h-11 rounded-full bg-coral px-5 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="min-h-11 rounded-full bg-coral-solid px-5 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   {t("settings.deleteAccount")}
                 </button>
@@ -327,7 +326,7 @@ export default function SettingsPage() {
                     type="button"
                     onClick={() => void deleteAccount()}
                     disabled={deleting}
-                    className="min-h-11 rounded-full bg-coral px-5 text-sm font-extrabold text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="min-h-11 rounded-full bg-coral-solid px-5 text-sm font-extrabold text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   >
                     {t("settings.deleteConfirm")}
                   </button>
@@ -335,7 +334,7 @@ export default function SettingsPage() {
                     type="button"
                     onClick={() => setConfirmDelete(false)}
                     disabled={deleting}
-                    className="min-h-11 rounded-full bg-white px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-white/5 dark:text-soft-white"
+                    className="min-h-11 rounded-full bg-surface px-5 text-sm font-extrabold text-true-black ring-1 ring-border-light disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-canvas dark:text-ink"
                   >
                     {t("settings.cancel")}
                   </button>
@@ -345,7 +344,7 @@ export default function SettingsPage() {
           </section>
 
           {actionError && (
-            <p role="alert" className="mt-4 text-sm font-bold text-coral">
+            <p role="alert" className="mt-4 text-sm font-bold text-coral-text">
               {actionError}
             </p>
           )}

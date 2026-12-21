@@ -36,16 +36,16 @@ function AuthCallbackPage() {
 
   return (
     <div className="flex items-center justify-center px-4 py-16 min-h-[80vh]">
-      <div className="w-full max-w-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-black/30 p-8 text-center">
+      <div className="w-full max-w-sm bg-surface dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-black/30 p-8 text-center">
         {error ? (
           <p
             role="alert"
-            className="text-red-500 text-sm bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg px-3 py-2"
+            className="text-coral-text text-sm bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg px-3 py-2"
           >
             {error}
           </p>
         ) : (
-          <p role="status" className="text-sm text-gray-600">
+          <p role="status" className="text-sm text-ink-2">
             جارٍ تسجيل الدخول...
           </p>
         )}

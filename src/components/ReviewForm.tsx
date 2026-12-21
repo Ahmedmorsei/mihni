@@ -29,7 +29,7 @@ export default function ReviewForm({ revieweeId }: { revieweeId: string }) {
   if (me === undefined || me === revieweeId) return null;
   if (me === null) {
     return (
-      <Link href="/login" className="inline-block rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary dark:border-gray-700">
+      <Link href="/login" className="inline-block rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold hover:border-brand hover:text-brand dark:border-gray-700">
         سجّل الدخول لكتابة تقييم
       </Link>
     );
@@ -92,12 +92,12 @@ export default function ReviewForm({ revieweeId }: { revieweeId: string }) {
           onChange={(event) => setBody(event.target.value)}
           rows={2}
           placeholder="كيف كانت تجربتك في العمل معه؟"
-          className="w-full rounded-xl border border-gray-300 bg-white p-3 leading-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700 dark:bg-night-raised"
+          className="w-full rounded-xl border border-gray-300 bg-surface p-3 leading-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-gray-700 dark:bg-night-raised"
         />
       </label>
-      {error && <p role="alert" className="mt-2 text-sm font-medium text-coral">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm font-medium text-coral-text">{error}</p>}
       {saved && <p role="status" className="mt-2 text-sm font-medium text-emerald-600">تم حفظ تقييمك.</p>}
-      <button type="submit" disabled={submitting} className="mt-3 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60">
+      <button type="submit" disabled={submitting} className="mt-3 rounded-lg bg-brand-solid px-4 py-2 text-sm font-semibold text-white hover:bg-brand-solid/90 disabled:opacity-60">
         {submitting ? "جارٍ الحفظ…" : "احفظ التقييم"}
       </button>
     </form>

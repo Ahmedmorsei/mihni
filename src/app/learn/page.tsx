@@ -9,15 +9,6 @@ import { SERIES_SELECT, type SeriesRow } from "@/lib/learning";
 
 type SeriesCard = SeriesRow & { lessonCount: number };
 
-// Pastel rotation from the owner reference; colour is decoration only and
-// never encodes status or quality.
-const CARD_TONES = [
-  "bg-ref-cream",
-  "bg-ref-lavender",
-  "bg-ref-mint",
-  "bg-ref-sky",
-] as const;
-
 /**
  * Published learning series from real rows only. RLS decides visibility;
  * this page additionally filters status='published' so drafts never render
@@ -28,6 +19,7 @@ export default function LearnPage() {
   const { t } = useLanguage();
   const [series, setSeries] = useState<SeriesCard[] | null>(null);
   const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,27 +59,42 @@ export default function LearnPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-3 py-6 sm:px-6 sm:py-10">
-      <div className="rounded-[2.5rem] bg-white p-5 shadow-sm dark:bg-night-raised sm:p-8">
-      <span className="inline-flex rounded-full bg-ref-mint px-4 py-1.5 text-xs font-extrabold text-black">{t("learn.growBadge")}</span>
+      <div>
+      <span className="inline-flex rounded-full bg-lavender-soft px-4 py-1.5 text-xs font-extrabold text-lavender-text">{t("learn.growBadge")}</span>
       <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">{t("learn.title")}</h1>
-      <p className="mt-2 text-sm leading-7 text-gray-600 dark:text-gray-300">
+      <p className="mt-2 text-sm leading-7 text-ink-2">
         {t("learn.subtitle")}
       </p>
       <Link
         href="/learn/manage"
-        className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-black px-6 py-2.5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+        className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-ink px-6 py-2.5 text-sm font-bold text-on-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         {t("learn.manageCta")}
       </Link>
 
       {error ? (
-        <EmptyState title={t("learn.loadError")} />
+        <>
+          <EmptyState tone="error" title={t("learn.loadError")} />
+          <div className="mt-5 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                setError(false);
+                setSeries(null);
+                setAttempt((value) => value + 1);
+              }}
+              className="inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              {t("learn.retry")}
+            </button>
+          </div>
+        </>
       ) : series === null ? (
-        <p className="mt-8 text-sm text-gray-600 dark:text-gray-300" role="status">
+        <p className="mt-8 text-sm text-ink-2" role="status">
           {t("learn.loading")}
         </p>
       ) : series.length === 0 ? (
@@ -98,19 +105,19 @@ export default function LearnPage() {
             <li key={item.id}>
               <Link
                 href={`/learn/${item.id}`}
-                className={`block min-h-[44px] mihni-rise h-full rounded-[2rem] p-6 text-black shadow-sm transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${CARD_TONES[index % CARD_TONES.length]}`}
+                style={{ animationDelay: `${Math.min(index, 7) * 60}ms` }} className="mihni-card mihni-rise block h-full min-h-[44px] rounded-[1.25rem] bg-surface p-6 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 {item.cover_url?.startsWith("https://") && (
                   // eslint-disable-next-line @next/next/no-img-element -- author-supplied https cover; next/image has no remote patterns configured
                   <img src={item.cover_url} alt="" loading="lazy" referrerPolicy="no-referrer" className="mb-3 aspect-video w-full rounded-2xl object-cover" />
                 )}
-                <span className="text-lg font-bold leading-8">{item.title}</span>
+                <span dir="auto" className="block text-lg font-bold leading-8">{item.title}</span>
                 {item.description && (
-                  <span className="mt-1 line-clamp-3 block text-sm leading-6 text-gray-700">
+                  <span dir="auto" className="mt-1 line-clamp-3 block text-sm leading-6 text-gray-700 dark:text-gray-300">
                     {item.description}
                   </span>
                 )}
-                <span className="mt-3 block text-sm font-semibold">
+                <span className="mt-4 inline-flex rounded-full bg-lavender-soft px-3 py-1 text-xs font-extrabold text-lavender-text">
                   {item.lessonCount} {t("learn.lessonsCount")}
                 </span>
               </Link>

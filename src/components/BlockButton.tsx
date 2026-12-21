@@ -74,11 +74,11 @@ export default function BlockButton({
 
   return (
     <span className="inline-flex flex-col gap-1">
-      <button type="button" onClick={toggle} disabled={busy} className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold hover:border-coral hover:text-coral disabled:opacity-60 dark:border-gray-700">
+      <button type="button" onClick={toggle} disabled={busy} className="min-h-11 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-semibold hover:border-coral-text hover:text-coral-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60">
         {busy ? labels.busy : blocked ? labels.unblock : labels.block}
       </button>
-      {blocked && <span className="text-xs text-gray-600">{labels.blockedNote}</span>}
-      {error && <span role="alert" className="text-sm text-coral">{error}</span>}
+      {blocked && <span className="text-xs text-ink-2">{labels.blockedNote}</span>}
+      {error && <span role="alert" className="text-sm text-coral-text">{error}</span>}
     </span>
   );
 }

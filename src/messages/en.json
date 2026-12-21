@@ -18,6 +18,10 @@
     "requests": "Requests",
     "discoverShort": "Discover",
     "bottomLabel": "Bottom navigation",
+    "messagesShort": "Inbox",
+    "profileShort": "Profile",
+    "desktopLabel": "Top navigation",
+    "sidebarLabel": "Sidebar navigation",
     "notifications": "Notifications",
     "unreadNotifications": "unread notifications",
     "signInFirst": "sign in first",
@@ -70,7 +74,7 @@
     "jobsViewAll": "View all opportunities",
     "searchLabel": "Search people, posts or skills on Mihni",
     "quickLinksLabel": "Quick links to opportunities, services and requests",
-    "searchPlaceholder": "Search a person, post, skill or hashtag…",
+    "searchPlaceholder": "Search people or skills…",
     "searchButton": "Search",
     "communityLabel": "A vibrant professional community",
     "nextStepTitle": "Your next step",
@@ -192,6 +196,7 @@
     "subtitle": "Ordered professional lessons, embedded officially from their creators.",
     "loading": "Loading learning series…",
     "loadError": "Learning series could not be loaded right now. Please try again.",
+    "retry": "Retry",
     "emptyTitle": "No published series yet",
     "emptyText": "When professionals publish lesson series on Mihni, they will appear here. Nothing is shown until real lessons exist.",
     "lessonsCount": "lessons",
@@ -629,5 +634,29 @@
     "deleteHint": "The post and its images will be permanently deleted.",
     "editLabel": "Post text",
     "ownerActions": "Post owner actions"
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Log in to continue to your account.",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot your password?",
+    "passwordPlaceholder": "Enter your password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "loginButton": "Log in",
+    "loggingIn": "Logging in...",
+    "redirecting": "Logging you in...",
+    "or": "or",
+    "continueGoogle": "Continue with Google",
+    "continueGithub": "Continue with GitHub",
+    "noAccount": "Don't have an account?",
+    "createAccount": "Create account"
+  },
+  "discover": {
+    "title": "Discover professionals",
+    "loadError": "Something went wrong while loading results",
+    "loadErrorHint": "Check your connection and try again.",
+    "retry": "Retry"
   }
 }

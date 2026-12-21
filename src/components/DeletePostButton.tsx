@@ -35,12 +35,12 @@ export default function DeletePostButton({ postId, authorId }: { postId: string;
 
   return confirming ? (
     <span className="inline-flex items-center gap-2 text-sm">
-      <button type="button" onClick={remove} disabled={deleting} className="font-semibold text-coral hover:underline disabled:opacity-60">
+      <button type="button" onClick={remove} disabled={deleting} className="inline-flex min-h-11 items-center px-2 font-semibold text-coral-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60">
         {deleting ? "جارٍ الحذف…" : "تأكيد الحذف"}
       </button>
-      <button type="button" onClick={() => setConfirming(false)} className="text-gray-600 hover:underline">إلغاء</button>
+      <button type="button" onClick={() => setConfirming(false)} className="text-ink-2 hover:underline">إلغاء</button>
     </span>
   ) : (
-    <button type="button" onClick={() => setConfirming(true)} className="text-sm text-gray-600 hover:text-coral hover:underline">حذف</button>
+    <button type="button" onClick={() => setConfirming(true)} className="inline-flex min-h-11 items-center px-2 text-sm text-ink-2 hover:text-coral-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">حذف</button>
   );
 }

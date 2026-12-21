@@ -141,7 +141,7 @@ export default function ManageSeriesPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8">
       <h1 className="text-3xl font-bold">{t("learn.manageTitle")}</h1>
-      <p className="mt-2 text-sm leading-7 text-gray-600 dark:text-gray-300">
+      <p className="mt-2 text-sm leading-7 text-ink-2">
         {t("learn.manageSubtitle")}
       </p>
 
@@ -166,11 +166,11 @@ export default function ManageSeriesPage() {
       {authState === "ready" && (
         <>
           {error && (
-            <p role="alert" className="mt-6 rounded-2xl bg-pastel-pink px-4 py-3 text-sm font-bold text-black">
+            <p role="alert" className="mt-6 rounded-2xl bg-coral-soft px-4 py-3 text-sm font-bold text-coral-text">
               {error}
             </p>
           )}
-          <section aria-label={t("learn.createSeries")} className="mt-8 rounded-3xl bg-ref-cream p-5 text-black dark:bg-night-raised dark:text-white sm:p-6">
+          <section aria-label={t("learn.createSeries")} className="mt-8 rounded-panel bg-surface p-5 text-ink shadow-card ring-1 ring-line sm:p-6">
             <h2 className="mb-4 text-xl font-extrabold">{t("learn.createSeries")}</h2>
             <SeriesForm busy={busy} onSubmit={createSeries} />
           </section>
@@ -181,14 +181,14 @@ export default function ManageSeriesPage() {
           ) : (
             <ul className="mt-4 grid gap-4">
               {series.map((row) => (
-                <li key={row.id} className="rounded-3xl bg-white p-5 shadow-sm dark:bg-night-raised">
+                <li key={row.id} className="rounded-[1.25rem] bg-surface p-5 shadow-card ring-1 ring-line">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <h3 className="text-lg font-extrabold leading-8">{row.title}</h3>
-                    <span className="rounded-full bg-ref-lavender px-3 py-1 text-xs font-extrabold text-black">
+                    <span className="rounded-full bg-lavender-soft px-3 py-1 text-xs font-extrabold text-lavender-text">
                       {statusLabel(row)}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-semibold text-gray-600 dark:text-gray-300">
+                  <p className="mt-1 text-sm font-semibold text-ink-2">
                     {row.category} · {lessonCounts.get(row.id) ?? 0} {t("learn.lessonsCount")}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">

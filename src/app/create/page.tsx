@@ -186,9 +186,9 @@ export default function CreatePage() {
     authState === "guest" ? `/login?redirectTo=${encodeURIComponent(href)}` : href;
 
   const options = [
-    { key: "job", href: guestHref("/create/job"), title: t("create.jobTitle"), text: t("create.jobText"), icon: <CompassIcon />, style: "bg-ref-cream dark:bg-coral/10" },
-    { key: "service", href: guestHref("/create/service"), title: t("create.serviceTitle"), text: t("create.serviceText"), icon: <CarouselIcon />, style: "bg-ref-mint dark:bg-turquoise/10" },
-    { key: "request", href: guestHref("/create/request"), title: t("create.requestTitle"), text: t("create.requestText"), icon: <MessageIcon />, style: "bg-ref-lavender dark:bg-purple/15" },
+    { key: "job", href: guestHref("/create/job"), title: t("create.jobTitle"), text: t("create.jobText"), icon: <CompassIcon />, style: "bg-sand-soft text-sand-text" },
+    { key: "service", href: guestHref("/create/service"), title: t("create.serviceTitle"), text: t("create.serviceText"), icon: <CarouselIcon />, style: "bg-brand-soft text-brand" },
+    { key: "request", href: guestHref("/create/request"), title: t("create.requestTitle"), text: t("create.requestText"), icon: <MessageIcon />, style: "bg-info-soft text-info-text" },
   ] as const;
 
   const trimmedLength = body.trim().length;
@@ -202,15 +202,15 @@ export default function CreatePage() {
     );
 
   return (
-    <div dir={locale === "ar" ? "rtl" : "ltr"} className="mx-auto my-4 max-w-3xl rounded-[2.5rem] bg-white px-4 py-10 shadow-[0_24px_80px_rgba(70,85,110,0.20)] sm:my-8 sm:px-8 sm:py-12 dark:bg-night-raised">
-      <p className="text-sm font-extrabold text-gray-600 dark:text-gray-300">{t("create.eyebrow")}</p>
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
+      <p className="text-sm font-extrabold text-ink-2">{t("create.eyebrow")}</p>
       <h1 className="mt-2 text-3xl font-extrabold">{t("create.title")}</h1>
-      <p className="mt-2 leading-7 text-gray-600 dark:text-gray-300">{t("create.subtitle")}</p>
+      <p className="mt-2 leading-7 text-ink-2">{t("create.subtitle")}</p>
 
       <ul aria-label={t("create.optionsLabel")} className="mt-7 grid gap-3 sm:grid-cols-2">
         <li>
-          <article aria-current="true" className="h-full rounded-[1.75rem] bg-ref-sky p-5 ring-2 ring-true-black dark:bg-primary/15 dark:ring-soft-white">
-            <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-true-black dark:bg-true-black/40 dark:text-soft-white"><BookIcon /></span>
+          <article aria-current="true" className="h-full rounded-[1.25rem] bg-surface p-5 shadow-card ring-2 ring-brand">
+            <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-soft text-brand"><BookIcon /></span>
             <h2 className="mt-3 font-extrabold">{t("create.postTitle")}</h2>
             <p className="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-200">{t("create.postText")}</p>
             <span className="mt-2 inline-block rounded-full bg-true-black px-2.5 py-0.5 text-xs font-extrabold text-soft-white">{t("create.selected")}</span>
@@ -218,16 +218,16 @@ export default function CreatePage() {
         </li>
         {options.map((option) => (
           <li key={option.key}>
-            <Link href={option.href} className={`mihni-card block h-full rounded-[1.75rem] p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${option.style}`}>
-              <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-true-black dark:bg-true-black/40 dark:text-soft-white">{option.icon}</span>
+            <Link href={option.href} className="mihni-card block h-full rounded-[1.25rem] bg-surface p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+              <span aria-hidden="true" className={`flex h-11 w-11 items-center justify-center rounded-full ${option.style}`}>{option.icon}</span>
               <span className="mt-3 block font-extrabold">{option.title}</span>
               <span className="mt-1 block text-sm leading-6 text-gray-700 dark:text-gray-200">{option.text}</span>
             </Link>
           </li>
         ))}
         <li>
-          <Link href={guestHref("/learn/manage")} className="mihni-card block h-full rounded-[1.75rem] bg-ref-lavender p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-purple/10">
-            <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-white/85 text-true-black dark:bg-true-black/40 dark:text-soft-white"><PlaySeriesIcon /></span>
+          <Link href={guestHref("/learn/manage")} className="mihni-card block h-full rounded-[1.25rem] bg-surface p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+            <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-full bg-lavender-soft text-lavender-text"><PlaySeriesIcon /></span>
             <span className="mt-3 block font-extrabold">{t("create.seriesTitle")}</span>
             <span className="mt-1 block text-sm leading-6 text-gray-700 dark:text-gray-200">{t("create.seriesText")}</span>
           </Link>
@@ -235,42 +235,42 @@ export default function CreatePage() {
       </ul>
 
       {authState === "loading" ? (
-        <p role="status" className="mt-8 flex items-center gap-3 text-sm font-semibold text-gray-600 dark:text-gray-300">
-          <Spinner className="h-5 w-5 text-primary" /> {t("create.loading")}
+        <p role="status" className="mt-8 flex items-center gap-3 text-sm font-semibold text-ink-2">
+          <Spinner className="h-5 w-5 text-brand" /> {t("create.loading")}
         </p>
       ) : published ? (
-        <div role="status" className="mt-8 rounded-[1.75rem] bg-ref-mint p-6 dark:bg-turquoise/10">
-          <h2 className="text-lg font-extrabold">{t("create.publishedTitle")}</h2>
+        <div role="status" className="mt-8 rounded-panel bg-surface p-6 shadow-card ring-1 ring-line">
+          <h2 className="text-lg font-extrabold text-brand">{t("create.publishedTitle")}</h2>
           <p className="mt-1 leading-7 text-gray-700 dark:text-gray-200">{t("create.publishedText")}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {username && (
-              <Link href={`/pro/${encodeURIComponent(username)}`} className="inline-flex min-h-12 items-center rounded-full bg-true-black px-6 font-extrabold text-soft-white hover:bg-ref-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link href={`/pro/${encodeURIComponent(username)}`} className="inline-flex min-h-12 items-center rounded-full bg-true-black px-6 font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                 {t("create.viewProfile")}
               </Link>
             )}
-            <button type="button" onClick={() => { setPublished(false); setBody(""); clearImages(); }} className="inline-flex min-h-12 items-center rounded-full bg-white/85 px-6 font-extrabold text-true-black ring-1 ring-border-light hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white">
+            <button type="button" onClick={() => { setPublished(false); setBody(""); clearImages(); }} className="inline-flex min-h-12 items-center rounded-full bg-canvas px-6 font-extrabold text-true-black ring-1 ring-border-light hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-canvas dark:text-ink">
               {t("create.createAnother")}
             </button>
           </div>
         </div>
       ) : authState === "guest" ? (
-        <div className="mt-8 rounded-[1.75rem] bg-ref-cream p-6 dark:bg-coral/10">
+        <div className="mt-8 rounded-panel bg-surface p-6 shadow-card ring-1 ring-line">
           <h2 className="text-lg font-extrabold">{t("create.guestTitle")}</h2>
           <p className="mt-1 leading-7 text-gray-700 dark:text-gray-200">{t("create.guestText")}</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/login?redirectTo=%2Fcreate" className="inline-flex min-h-12 items-center rounded-full bg-true-black px-6 font-extrabold text-soft-white hover:bg-ref-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <Link href="/login?redirectTo=%2Fcreate" className="inline-flex min-h-12 items-center rounded-full bg-true-black px-6 font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
               {t("create.guestCta")}
             </Link>
-            <Link href="/signup" className="inline-flex min-h-12 items-center rounded-full bg-white/85 px-6 font-extrabold text-true-black ring-1 ring-border-light hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white">
+            <Link href="/signup" className="inline-flex min-h-12 items-center rounded-full bg-canvas px-6 font-extrabold text-true-black ring-1 ring-border-light hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-canvas dark:text-ink">
               {t("create.guestSignup")}
             </Link>
           </div>
         </div>
       ) : authState === "incomplete" ? (
-        <div className="mt-8 rounded-[1.75rem] bg-ref-cream p-6 dark:bg-coral/10">
+        <div className="mt-8 rounded-panel bg-surface p-6 shadow-card ring-1 ring-line">
           <h2 className="text-lg font-extrabold">{t("create.incompleteTitle")}</h2>
           <p className="mt-1 leading-7 text-gray-700 dark:text-gray-200">{t("create.incompleteText")}</p>
-          <Link href="/profile" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-true-black px-6 font-extrabold text-soft-white hover:bg-ref-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <Link href="/profile" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-true-black px-6 font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
             {t("create.incompleteCta")}
           </Link>
         </div>
@@ -285,11 +285,11 @@ export default function CreatePage() {
             maxLength={MAX_POST_LENGTH + 50}
             placeholder={t("create.postPlaceholder")}
             aria-describedby="post-body-hint"
-            className="mt-2 w-full rounded-[1.5rem] border border-gray-300 bg-white p-4 leading-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700 dark:bg-night"
+            className="mt-2 w-full rounded-[1.25rem] border border-gray-300 bg-surface p-4 leading-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-gray-700 dark:bg-night"
           />
           <div className="mt-6">
             <label htmlFor="post-images" className="text-sm font-extrabold">{t("create.imagesLabel")}</label>
-            <p id="post-images-hint" className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
+            <p id="post-images-hint" className="mt-1 text-sm leading-6 text-ink-2">
               {t("create.imagesHint")} <bdi>{images.length} / {POST_MEDIA_MAX_IMAGES}</bdi>
             </p>
             <input
@@ -303,17 +303,17 @@ export default function CreatePage() {
                 void addImages(event.target.files);
                 event.target.value = "";
               }}
-              className="mt-2 block w-full rounded-[1.5rem] border border-dashed border-gray-300 bg-white p-4 text-sm font-semibold file:me-3 file:min-h-11 file:rounded-full file:border-0 file:bg-true-black file:px-5 file:font-extrabold file:text-soft-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 dark:border-gray-700 dark:bg-night"
+              className="mt-2 block w-full rounded-[1.25rem] border border-dashed border-gray-300 bg-surface p-4 text-sm font-semibold file:me-3 file:min-h-11 file:rounded-full file:border-0 file:bg-true-black file:px-5 file:font-extrabold file:text-soft-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 dark:border-gray-700 dark:bg-night"
             />
             {processingImages > 0 && (
-              <p role="status" className="mt-2 flex items-center gap-2 text-sm font-semibold text-gray-600 dark:text-gray-300">
-                <Spinner className="h-4 w-4 text-primary" /> {t("create.imagesProcessing")}
+              <p role="status" className="mt-2 flex items-center gap-2 text-sm font-semibold text-ink-2">
+                <Spinner className="h-4 w-4 text-brand" /> {t("create.imagesProcessing")}
               </p>
             )}
             {images.length > 0 && (
               <ul className="mt-4 space-y-4">
                 {images.map((image, index) => (
-                  <li key={image.id} className="flex flex-col gap-3 rounded-[1.5rem] bg-ref-sky/60 p-4 dark:bg-primary/10 sm:flex-row">
+                  <li key={image.id} className="flex flex-col gap-3 rounded-[1.25rem] bg-surface p-4 ring-1 ring-line sm:flex-row">
                     {/* Local object-URL preview of the re-encoded file. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -342,16 +342,16 @@ export default function CreatePage() {
                             )
                           )
                         }
-                        className="mt-2 w-full rounded-2xl border border-gray-300 bg-white p-3 leading-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700 dark:bg-night"
+                        className="mt-2 w-full rounded-2xl border border-gray-300 bg-surface p-3 leading-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-gray-700 dark:bg-night"
                       />
                       <div className="mt-2 flex flex-wrap gap-2">
-                        <button type="button" onClick={() => moveImage(image.id, -1)} disabled={index === 0} className="inline-flex min-h-11 items-center rounded-full bg-white/85 px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light disabled:opacity-40 dark:bg-true-black/40 dark:text-soft-white">
+                        <button type="button" onClick={() => moveImage(image.id, -1)} disabled={index === 0} className="inline-flex min-h-11 items-center rounded-full bg-canvas px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light disabled:opacity-40 dark:bg-canvas dark:text-ink">
                           {t("create.imageMoveUp")}
                         </button>
-                        <button type="button" onClick={() => moveImage(image.id, 1)} disabled={index === images.length - 1} className="inline-flex min-h-11 items-center rounded-full bg-white/85 px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light disabled:opacity-40 dark:bg-true-black/40 dark:text-soft-white">
+                        <button type="button" onClick={() => moveImage(image.id, 1)} disabled={index === images.length - 1} className="inline-flex min-h-11 items-center rounded-full bg-canvas px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light disabled:opacity-40 dark:bg-canvas dark:text-ink">
                           {t("create.imageMoveDown")}
                         </button>
-                        <button type="button" onClick={() => removeImage(image.id)} className="inline-flex min-h-11 items-center rounded-full bg-pastel-pink px-4 text-sm font-extrabold text-true-black dark:bg-coral/20 dark:text-soft-white">
+                        <button type="button" onClick={() => removeImage(image.id)} className="inline-flex min-h-11 items-center rounded-full bg-coral-soft px-4 text-sm font-extrabold text-coral-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                           {t("create.imageRemove")}
                         </button>
                       </div>
@@ -365,15 +365,15 @@ export default function CreatePage() {
             )}
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <span id="post-body-hint" aria-live="polite" className="text-sm font-semibold text-gray-600 dark:text-gray-300">
+            <span id="post-body-hint" aria-live="polite" className="text-sm font-semibold text-ink-2">
               {trimmedLength} / {MAX_POST_LENGTH} {t("create.chars")}
               {trimmedLength === 0 ? ` — ${t("create.writeFirst")}` : ""}
             </span>
-            <button type="submit" disabled={publishDisabled} className="inline-flex min-h-12 items-center rounded-full bg-true-black px-7 font-extrabold text-soft-white transition hover:bg-ref-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-true-black disabled:hover:text-soft-white">
+            <button type="submit" disabled={publishDisabled} className="inline-flex min-h-12 items-center rounded-full bg-true-black px-7 font-extrabold text-soft-white transition hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-true-black disabled:hover:text-soft-white">
               {submitting ? t("create.publishing") : t("create.publish")}
             </button>
           </div>
-          {error && <p role="alert" className="mt-3 rounded-2xl bg-pastel-pink px-4 py-3 text-sm font-bold text-true-black dark:bg-coral/20 dark:text-soft-white">{error}</p>}
+          {error && <p role="alert" className="mt-3 rounded-2xl bg-coral-soft px-4 py-3 text-sm font-bold text-coral-text">{error}</p>}
         </form>
       )}
     </div>

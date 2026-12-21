@@ -14,7 +14,7 @@ type DraftQuestion = { prompt: string; options: string[]; correct: number };
 
 const labelClasses = "mb-1.5 block text-sm font-extrabold";
 const primary =
-  "inline-flex min-h-[44px] items-center rounded-full bg-black px-5 py-2 text-sm font-extrabold text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black";
+  "inline-flex min-h-[44px] items-center rounded-full bg-ink px-5 py-2 text-sm font-extrabold text-on-ink disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
 /**
  * Owner-only quiz/poll authoring for one lesson. New activities are saved
@@ -146,21 +146,21 @@ export default function QuizPollAuthoring({ lessonId }: { lessonId: string }) {
   }
 
   return (
-    <div className="mt-5 rounded-3xl bg-ref-cream p-4 text-black dark:bg-night dark:text-white">
+    <div className="mt-5 rounded-panel bg-surface p-4 text-ink dark:bg-night dark:text-ink">
       <h4 className="font-extrabold">{t("learn.authoringTitle")}</h4>
       <p className="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300">{t("learn.authoringHint")}</p>
-      {error && <p role="alert" className="mt-3 rounded-2xl bg-ref-pink/40 px-4 py-3 text-sm font-bold">{error}</p>}
+      {error && <p role="alert" className="mt-3 rounded-2xl bg-surface px-4 py-3 text-sm font-bold">{error}</p>}
       {activities === null ? (
         <p role="status" className="mt-3 text-sm">{t("learn.loadingActivities")}</p>
       ) : activities.length === 0 ? (
-        <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">{t("learn.noActivities")}</p>
+        <p className="mt-3 text-sm text-ink-2">{t("learn.noActivities")}</p>
       ) : (
         <ul className="mt-3 grid gap-2">
           {activities.map((activity) => (
-            <li key={`${activity.kind}-${activity.id}`} className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 dark:bg-night-raised">
+            <li key={`${activity.kind}-${activity.id}`} className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface p-3 dark:bg-night-raised">
               <span className="min-w-0 flex-1 font-bold">
                 {activity.kind === "quiz" ? t("learn.quizTitle") : t("learn.pollTitle")}: {activity.title}
-                <span className="ms-2 rounded-full bg-ref-lavender px-2 py-0.5 text-xs text-black">
+                <span className="ms-2 rounded-full bg-surface px-2 py-0.5 text-xs text-ink">
                   {activity.status === "published" ? t("learn.statusPublished") : activity.status === "removed" ? t("learn.statusRemoved") : t("learn.statusDraft")}
                 </span>
               </span>
@@ -189,7 +189,7 @@ export default function QuizPollAuthoring({ lessonId }: { lessonId: string }) {
             <input id={`activity-title-${lessonId}`} className={inputClasses} value={title} maxLength={mode === "quiz" ? 160 : 300} onChange={(e) => setTitle(e.target.value)} />
           </div>
           {mode === "quiz" ? questions.map((q, qi) => (
-            <fieldset key={qi} className="grid gap-3 rounded-2xl bg-white p-4 dark:bg-night-raised">
+            <fieldset key={qi} className="grid gap-3 rounded-2xl bg-surface p-4 dark:bg-night-raised">
               <div>
                 <label className={labelClasses} htmlFor={`q-${lessonId}-${qi}`}>{t("learn.questionLabel")} {qi + 1}</label>
                 <input id={`q-${lessonId}-${qi}`} className={inputClasses} value={q.prompt} maxLength={500}

@@ -239,19 +239,19 @@ export default function ProfilePage() {
     setBusy(false);
   }
 
-  if (loading) return <div className="flex min-h-80 items-center justify-center"><Spinner className="h-6 w-6 text-primary" /></div>;
+  if (loading) return <div className="flex min-h-80 items-center justify-center"><Spinner className="h-6 w-6 text-brand" /></div>;
 
   return (
-    <div dir={locale === "ar" ? "rtl" : "ltr"} className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
+    <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
       <section>
-        <p className="text-sm font-semibold text-primary">{t("profileEdit.eyebrow")}</p>
+        <p className="text-sm font-semibold text-brand">{t("profileEdit.eyebrow")}</p>
         <h1 className="mt-2 text-3xl font-bold">{t("profileEdit.title")}</h1>
-        <p className="mt-2 text-sm leading-6 text-gray-600">{t("profileEdit.subtitle")}</p>
+        <p className="mt-2 text-sm leading-6 text-ink-2">{t("profileEdit.subtitle")}</p>
         <nav className="mt-4 flex flex-wrap gap-2">
-          {form.username && <Link href={`/pro/${encodeURIComponent(form.username)}`} className="inline-flex min-h-11 items-center rounded-full bg-pastel-mint px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("profileEdit.viewPublic")}</Link>}
-          <Link href="/onboarding" className="inline-flex min-h-11 items-center rounded-full bg-pastel-yellow px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("profileEdit.onboarding")}</Link>
-          <Link href="/saved" className="inline-flex min-h-11 items-center rounded-full bg-pastel-lavender px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("profileEdit.savedPosts")}</Link>
-          <Link href="/settings" className="inline-flex min-h-11 items-center rounded-full bg-pastel-pink px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("profileEdit.settings")}</Link>
+          {form.username && <Link href={`/pro/${encodeURIComponent(form.username)}`} className="inline-flex min-h-11 items-center rounded-full bg-brand-soft px-4 text-sm font-extrabold text-brand ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{t("profileEdit.viewPublic")}</Link>}
+          <Link href="/onboarding" className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{t("profileEdit.onboarding")}</Link>
+          <Link href="/saved" className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{t("profileEdit.savedPosts")}</Link>
+          <Link href="/settings" className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{t("profileEdit.settings")}</Link>
         </nav>
 
         <form onSubmit={saveProfile} className="mt-7 space-y-7">
@@ -260,10 +260,10 @@ export default function ProfilePage() {
             <div>
               <label className="mb-2 block text-sm font-semibold">{t("profileEdit.avatar")}</label>
               <div className="flex items-center gap-4">
-                {form.avatar_url ? <Image src={form.avatar_url} alt="" width={64} height={64} unoptimized className="h-16 w-16 rounded-full object-cover" /> : <div aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender text-xl font-extrabold text-true-black">{avatarInitial(form.full_name || form.username || "م")}</div>}
+                {form.avatar_url ? <Image src={form.avatar_url} alt="" width={64} height={64} unoptimized className="h-16 w-16 rounded-full object-cover" /> : <div aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-xl font-extrabold text-true-black">{avatarInitial(form.full_name || form.username || "م")}</div>}
                 <div>
-                  <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:border-primary dark:border-gray-700">{uploading ? t("profileEdit.uploading") : t("profileEdit.choosePhoto")}</button>
-                  <p className="mt-1 text-xs text-gray-600">{t("profileEdit.photoHint")}</p>
+                  <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="min-h-11 rounded-full border border-gray-300 bg-surface px-4 py-2 text-sm font-extrabold hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-gray-700">{uploading ? t("profileEdit.uploading") : t("profileEdit.choosePhoto")}</button>
+                  <p className="mt-1 text-xs text-ink-2">{t("profileEdit.photoHint")}</p>
                 </div>
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(event) => { void uploadImage(event.target.files?.[0], "avatar"); event.target.value = ""; }} />
               </div>
@@ -271,20 +271,20 @@ export default function ProfilePage() {
             <div>
               <label className="mb-2 block text-sm font-semibold">{t("profileEdit.cover")}</label>
               {coverUrl ? (
-                <Image src={coverUrl} alt="" width={800} height={220} unoptimized className="h-32 w-full rounded-[1.5rem] object-cover ring-1 ring-border-light" />
+                <Image src={coverUrl} alt="" width={800} height={220} unoptimized className="h-32 w-full rounded-[1.25rem] object-cover ring-1 ring-border-light" />
               ) : (
-                <div aria-hidden="true" className="h-32 w-full rounded-[1.5rem] bg-gradient-to-l from-pastel-sky via-pastel-lavender to-pastel-pink ring-1 ring-border-light" />
+                <div aria-hidden="true" className="h-32 w-full rounded-[1.25rem] bg-brand-soft ring-1 ring-border-light" />
               )}
               <div className="mt-3 flex items-center gap-3">
-                <button type="button" onClick={() => coverFileRef.current?.click()} disabled={uploadingCover} className="min-h-11 rounded-full border border-gray-300 px-4 text-sm font-extrabold hover:border-primary dark:border-gray-700">{uploadingCover ? t("profileEdit.uploading") : t("profileEdit.chooseCover")}</button>
-                <p className="text-xs text-gray-600">{t("profileEdit.coverHint")}</p>
+                <button type="button" onClick={() => coverFileRef.current?.click()} disabled={uploadingCover} className="min-h-11 rounded-full border border-gray-300 px-4 text-sm font-extrabold hover:border-brand dark:border-gray-700">{uploadingCover ? t("profileEdit.uploading") : t("profileEdit.chooseCover")}</button>
+                <p className="text-xs text-ink-2">{t("profileEdit.coverHint")}</p>
               </div>
               <input ref={coverFileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(event) => { void uploadImage(event.target.files?.[0], "cover"); event.target.value = ""; }} />
             </div>
             {textFields.slice(0, 2).map(({ key, labelKey, placeholderKey, maxLength }) => <div key={key}>
               <label htmlFor={key} className="mb-1.5 block text-sm font-semibold">{t(labelKey)}</label>
-              <input id={key} value={form[key]} onChange={(event) => update(key, event.target.value)} placeholder={placeholderKey.startsWith("profileEdit.") ? t(placeholderKey) : placeholderKey} required maxLength={maxLength} minLength={key === "username" ? 3 : undefined} pattern={key === "username" ? "[A-Za-z0-9_]{3,30}" : undefined} autoComplete={key === "username" ? "username" : "name"} className="w-full rounded-lg border border-gray-300 bg-white px-3 min-h-11 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950" />
-              {key === "username" && <p className="mt-1 text-xs text-gray-600">{t("profileEdit.publicLink")} <span dir="ltr">/pro/{form.username || "username"}</span></p>}
+              <input id={key} value={form[key]} onChange={(event) => update(key, event.target.value)} placeholder={placeholderKey.startsWith("profileEdit.") ? t(placeholderKey) : placeholderKey} required maxLength={maxLength} minLength={key === "username" ? 3 : undefined} pattern={key === "username" ? "[A-Za-z0-9_]{3,30}" : undefined} autoComplete={key === "username" ? "username" : "name"} className="w-full rounded-lg border border-gray-300 bg-surface px-3 min-h-11 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/50 dark:border-gray-700 dark:bg-gray-950" />
+              {key === "username" && <p className="mt-1 text-xs text-ink-2">{t("profileEdit.publicLink")} <span dir="ltr">/pro/{form.username || "username"}</span></p>}
             </div>)}
           </section>
 
@@ -292,15 +292,15 @@ export default function ProfilePage() {
             <h2 id="professional-info-heading" className="text-lg font-bold">{t("profileEdit.professional")}</h2>
             {textFields.slice(2).map(({ key, labelKey, placeholderKey, maxLength }) => <div key={key}>
               <label htmlFor={key} className="mb-1.5 block text-sm font-semibold">{t(labelKey)}</label>
-              <input id={key} value={form[key]} onChange={(event) => update(key, event.target.value)} placeholder={placeholderKey.startsWith("profileEdit.") ? t(placeholderKey) : placeholderKey} maxLength={maxLength} className="w-full rounded-lg border border-gray-300 bg-white px-3 min-h-11 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950" />
+              <input id={key} value={form[key]} onChange={(event) => update(key, event.target.value)} placeholder={placeholderKey.startsWith("profileEdit.") ? t(placeholderKey) : placeholderKey} maxLength={maxLength} className="w-full rounded-lg border border-gray-300 bg-surface px-3 min-h-11 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/50 dark:border-gray-700 dark:bg-gray-950" />
             </div>)}
             <div>
               <label htmlFor="bio" className="mb-1.5 block text-sm font-semibold">{t("profileEdit.bio")}</label>
-              <textarea id="bio" value={form.bio} onChange={(event) => update("bio", event.target.value)} rows={5} maxLength={1000} placeholder={t("profileEdit.bioPlaceholder")} className="w-full resize-y rounded-lg border border-gray-300 bg-white px-3 min-h-11 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950" />
+              <textarea id="bio" value={form.bio} onChange={(event) => update("bio", event.target.value)} rows={5} maxLength={1000} placeholder={t("profileEdit.bioPlaceholder")} className="w-full resize-y rounded-lg border border-gray-300 bg-surface px-3 min-h-11 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/50 dark:border-gray-700 dark:bg-gray-950" />
             </div>
             <div>
               <label htmlFor="availability_status" className="mb-1.5 block text-sm font-semibold">{t("profileEdit.availability")}</label>
-              <select id="availability_status" value={form.availability_status} onChange={(event) => update("availability_status", event.target.value)} className="w-full rounded-lg border border-gray-300 bg-white px-3 min-h-11 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950">
+              <select id="availability_status" value={form.availability_status} onChange={(event) => update("availability_status", event.target.value)} className="w-full rounded-lg border border-gray-300 bg-surface px-3 min-h-11 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/50 dark:border-gray-700 dark:bg-gray-950">
                 {availabilityStatuses.map((status) => <option key={status} value={status}>{t(availabilityLabelKeys[status])}</option>)}
               </select>
             </div>
@@ -312,35 +312,35 @@ export default function ProfilePage() {
               {selectedSkillIds.map((id) => {
                 const skill = skills.find((item) => item.id === id);
                 if (!skill) return null;
-                return <button key={id} type="button" onClick={() => setSelectedSkillIds((current) => current.filter((item) => item !== id))} aria-label={`${t("profileEdit.removeSkill")} ${skill.name}`} className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/30">{skill.name} <span aria-hidden="true">×</span></button>;
+                return <button key={id} type="button" onClick={() => setSelectedSkillIds((current) => current.filter((item) => item !== id))} aria-label={`${t("profileEdit.removeSkill")} ${skill.name}`} className="inline-flex min-h-11 items-center rounded-full bg-brand-soft px-3 py-1.5 text-sm font-medium text-brand hover:bg-coral-soft hover:text-coral-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{skill.name} <span aria-hidden="true">×</span></button>;
               })}
-              {!selectedSkillIds.length && <p className="text-sm text-gray-600">{t("profileEdit.addOneSkill")}</p>}
+              {!selectedSkillIds.length && <p className="text-sm text-ink-2">{t("profileEdit.addOneSkill")}</p>}
             </div>
             <div>
               <label htmlFor="skill-search" className="mb-1.5 block text-sm font-semibold">{t("profileEdit.addSkill")}</label>
-              <input id="skill-search" type="search" value={skillSearch} onChange={(event) => setSkillSearch(event.target.value)} placeholder={t("profileEdit.skillSearch")} className="w-full rounded-lg border border-gray-300 bg-white px-3 min-h-11 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-950" />
+              <input id="skill-search" type="search" value={skillSearch} onChange={(event) => setSkillSearch(event.target.value)} placeholder={t("profileEdit.skillSearch")} className="w-full rounded-lg border border-gray-300 bg-surface px-3 min-h-11 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/50 dark:border-gray-700 dark:bg-gray-950" />
               <div className="mt-2 max-h-52 overflow-y-auto rounded-lg border border-gray-200 dark:border-gray-800">
-                {filteredSkills.length ? filteredSkills.map((skill) => <button key={skill.id} type="button" onClick={() => setSelectedSkillIds((current) => [...current, skill.id])} className="flex w-full items-center justify-between gap-3 border-b border-gray-100 px-3 min-h-11 py-2.5 text-start last:border-0 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900"><span className="text-sm font-medium">{skill.name}</span><span className="text-xs text-gray-600">{skill.category}</span></button>) : <p className="px-3 py-3 text-sm text-gray-600">{t("profileEdit.noSkillMatch")}</p>}
+                {filteredSkills.length ? filteredSkills.map((skill) => <button key={skill.id} type="button" onClick={() => setSelectedSkillIds((current) => [...current, skill.id])} className="flex w-full items-center justify-between gap-3 border-b border-gray-100 px-3 min-h-11 py-2.5 text-start last:border-0 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900"><span className="text-sm font-medium">{skill.name}</span><span className="text-xs text-ink-2">{skill.category}</span></button>) : <p className="px-3 py-3 text-sm text-ink-2">{t("profileEdit.noSkillMatch")}</p>}
               </div>
             </div>
           </section>
 
-          {message && <p role="status" className="text-sm text-emerald-700">{message}</p>}
-          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-          <button type="submit" disabled={saving || uploading || uploadingCover} className="rounded-lg bg-primary px-5 min-h-11 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60">{saving ? t("profileEdit.saving") : t("profileEdit.save")}</button>
+          {message && <p role="status" className="text-sm text-brand">{message}</p>}
+          {error && <p role="alert" className="text-sm text-coral-text">{error}</p>}
+          <button type="submit" disabled={saving || uploading || uploadingCover} className="min-h-12 rounded-full bg-ink px-7 py-2.5 text-sm font-extrabold text-on-ink hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60">{saving ? t("profileEdit.saving") : t("profileEdit.save")}</button>
         </form>
       </section>
 
-      <aside aria-label={t("profileEdit.preview")} className="h-fit rounded-xl border border-gray-200 p-5 dark:border-gray-800 sm:p-6">
-        <p className="text-xs font-semibold text-gray-600">{t("profileEdit.preview")}</p>
+      <aside aria-label={t("profileEdit.preview")} className="h-fit rounded-[1.25rem] border border-line bg-surface p-5 shadow-card sm:p-6">
+        <p className="text-xs font-semibold text-ink-2">{t("profileEdit.preview")}</p>
         <div className="mt-5 flex items-center gap-3">
-          {form.avatar_url ? <Image src={form.avatar_url} alt="" width={56} height={56} unoptimized className="h-14 w-14 rounded-full object-cover" /> : <div aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender font-extrabold text-true-black">{avatarInitial(form.full_name || form.username || "م")}</div>}
-          <div><h2 className="font-bold">{form.full_name || t("profileEdit.yourName")}</h2><p dir="ltr" className="mt-1 text-start text-sm font-semibold text-gray-600 dark:text-gray-300">@{form.username || "username"}</p></div>
+          {form.avatar_url ? <Image src={form.avatar_url} alt="" width={56} height={56} unoptimized className="h-14 w-14 rounded-full object-cover" /> : <div aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-soft font-extrabold text-true-black">{avatarInitial(form.full_name || form.username || "م")}</div>}
+          <div><h2 className="font-bold">{form.full_name || t("profileEdit.yourName")}</h2><p dir="ltr" className="mt-1 text-start text-sm font-semibold text-ink-2">@{form.username || "username"}</p></div>
         </div>
         <p className="mt-5 font-medium">{form.headline || t("profileEdit.yourHeadline")}</p>
-        {form.location && <p className="mt-2 text-sm text-gray-600">{form.location}</p>}
-        <p className="mt-2 text-sm text-primary">{t(availabilityLabelKeys[form.availability_status])}</p>
-        <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-gray-600 dark:text-gray-300">{form.bio || t("profileEdit.yourBio")}</p>
+        {form.location && <p className="mt-2 text-sm text-ink-2">{form.location}</p>}
+        <p className="mt-2 text-sm text-brand">{t(availabilityLabelKeys[form.availability_status])}</p>
+        <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-ink-2">{form.bio || t("profileEdit.yourBio")}</p>
       </aside>
     </div>
   );

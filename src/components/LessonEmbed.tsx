@@ -36,8 +36,8 @@ export default function LessonEmbed({
     : null;
 
   return (
-    <figure className="overflow-hidden rounded-3xl bg-white shadow-sm dark:bg-night-raised">
-      <div className="relative aspect-video w-full bg-ref-lavender dark:bg-night">
+    <figure className="overflow-hidden rounded-[1.25rem] bg-surface shadow-card ring-1 ring-line">
+      <div className="relative aspect-video w-full bg-lavender-soft">
         {embedUrl && playing ? (
           <iframe
             src={autoplayUrl ?? undefined}
@@ -53,10 +53,10 @@ export default function LessonEmbed({
           <button
             type="button"
             onClick={() => { setPlaying(true); onPlay?.(); }}
-            className="absolute inset-0 flex min-h-[44px] w-full flex-col items-center justify-center gap-3 p-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            className="absolute inset-0 flex min-h-[44px] w-full flex-col items-center justify-center gap-3 p-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             aria-label={`${t("learn.watch")}: ${lesson.title}`}
           >
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black text-white">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-ink text-on-ink">
               <svg viewBox="0 0 24 24" className="h-7 w-7 fill-current" aria-hidden="true">
                 <path d="M8 5v14l11-7z" />
               </svg>
@@ -71,13 +71,13 @@ export default function LessonEmbed({
           </p>
         )}
       </div>
-      <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-4 text-sm text-gray-600 dark:text-gray-300">
+      <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-4 text-sm text-ink-2">
         {parsed?.ok && (
           <a
             href={parsed.value.sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-black underline-offset-4 hover:underline dark:text-white"
+          className="font-semibold text-ink underline-offset-4 hover:underline dark:text-ink"
         >
             {t("learn.source")}
           </a>

@@ -51,14 +51,14 @@ export default async function RequestsPage({
   }
   const visible = rows.filter((row) => owners.has(row.requester_id));
 
-  const inputClasses = "min-h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700 dark:bg-night-raised";
+  const inputClasses = "min-h-11 rounded-lg border border-gray-300 bg-surface px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-gray-700 dark:bg-night-raised";
 
   return (
     <main dir="rtl" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <ListPageHeader eyebrow="طلبات العمل" title="طلبات تحتاج محترفين" subtitle="انشر طلبك ليصل إلى المحترفين المناسبين، أو تصفح طلبات تحتاج مهاراتك." />
       <nav aria-label="روابط سريعة" className="mt-4 flex flex-wrap gap-2">
-        <Link href="/create/request" className="inline-flex min-h-11 items-center rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-ref-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">انشر طلبك</Link>
-        <Link href="/discover" className="inline-flex min-h-11 items-center rounded-full bg-ref-sky px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">اكتشف المحترفين</Link>
+        <Link href="/create/request" className="inline-flex min-h-11 items-center rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">انشر طلبك</Link>
+        <Link href="/discover" className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">اكتشف المحترفين</Link>
       </nav>
 
       <form method="get" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-12" role="search">
@@ -78,12 +78,12 @@ export default async function RequestsPage({
           <input name="location" defaultValue={params.location} placeholder="القاهرة" className={inputClasses} />
         </label>
         <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-2">
-          <button type="submit" className="inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white hover:bg-ref-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">بحث</button>
-          {hasFilters && <Link href="/requests" className="inline-flex min-h-11 items-center px-2 text-sm font-extrabold text-gray-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-gray-200">مسح الفلاتر</Link>}
+          <button type="submit" className="inline-flex min-h-11 items-center rounded-full bg-true-black px-6 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">بحث</button>
+          {hasFilters && <Link href="/requests" className="inline-flex min-h-11 items-center px-2 text-sm font-extrabold text-gray-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-gray-200">مسح الفلاتر</Link>}
         </div>
       </form>
 
-      <p aria-live="polite" className="mt-6 text-sm font-semibold text-gray-600 dark:text-gray-300">
+      <p aria-live="polite" className="mt-6 text-sm font-semibold text-ink-2">
         {visible.length ? `${visible.length} طلب مفتوح` : ""}
       </p>
 
@@ -95,24 +95,24 @@ export default async function RequestsPage({
             const owner = owners.get(row.requester_id)!;
             return (
               <li key={row.id}>
-                <Link href={`/requests/${row.id}`} className="block h-full rounded-2xl border border-gray-200 bg-white p-5 transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-800 dark:bg-night-raised">
+                <Link href={`/requests/${row.id}`} className="mihni-card block h-full rounded-[1.25rem] bg-surface p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
                   <span className="flex items-center gap-3">
                     {owner.avatar_url ? (
                       <Image src={owner.avatar_url} alt="" width={40} height={40} unoptimized className="h-10 w-10 rounded-full object-cover" />
                     ) : (
-                      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender font-extrabold text-true-black">{avatarInitial(owner.full_name || owner.username)}</span>
+                      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft font-extrabold text-true-black">{avatarInitial(owner.full_name || owner.username)}</span>
                     )}
                     <span className="min-w-0">
                       <span className="block truncate font-bold">{owner.full_name || owner.username}</span>
-                      <time dateTime={row.created_at} className="block text-xs font-semibold text-gray-600 dark:text-gray-300">
+                      <time dateTime={row.created_at} className="block text-xs font-semibold text-ink-2">
                         {formatDate("ar", row.created_at)}
                       </time>
                     </span>
                   </span>
                   <span className="mt-3 block text-lg font-bold">{row.title}</span>
                   <span className="mt-2 flex flex-wrap gap-1.5">
-                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">{categoryLabels[row.category]}</span>
-                    {row.location && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-night dark:text-gray-300">{row.location}</span>}
+                    <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand">{categoryLabels[row.category]}</span>
+                    {row.location && <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-ink-2 dark:bg-night">{row.location}</span>}
                   </span>
                 </Link>
               </li>

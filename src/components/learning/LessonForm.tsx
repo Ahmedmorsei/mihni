@@ -103,7 +103,7 @@ export default function LessonForm({
           aria-describedby="lesson-media-hint"
           className={inputClasses}
         />
-        <span id="lesson-media-hint" className="text-xs font-semibold leading-5 text-gray-600 dark:text-gray-300">
+        <span id="lesson-media-hint" className="text-xs font-semibold leading-5 text-ink-2">
           {t("learn.mediaUrlHint")}
         </span>
       </label>
@@ -129,7 +129,7 @@ export default function LessonForm({
         </select>
       </label>
       {error && (
-        <p role="alert" className="rounded-2xl bg-pastel-pink px-4 py-3 text-sm font-bold text-black">
+        <p role="alert" className="rounded-2xl bg-surface px-4 py-3 text-sm font-bold text-ink">
           {error}
         </p>
       )}

@@ -18,6 +18,10 @@
     "requests": "الطلبات",
     "discoverShort": "اكتشف",
     "bottomLabel": "التنقل السفلي",
+    "messagesShort": "الرسائل",
+    "profileShort": "ملفي",
+    "desktopLabel": "شريط التنقل العلوي",
+    "sidebarLabel": "تنقل الشريط الجانبي",
     "notifications": "الإشعارات",
     "unreadNotifications": "إشعار غير مقروء",
     "signInFirst": "سجّل الدخول أولًا",
@@ -70,7 +74,7 @@
     "jobsViewAll": "عرض كل الفرص",
     "searchLabel": "ابحث عن أشخاص أو منشورات أو مهارات في مهني",
     "quickLinksLabel": "روابط سريعة للفرص والخدمات والطلبات",
-    "searchPlaceholder": "ابحث عن شخص أو منشور أو مهارة أو هاشتاج…",
+    "searchPlaceholder": "ابحث عن شخص أو مهارة…",
     "searchButton": "ابحث",
     "communityLabel": "مجتمع مهني حيوي",
     "nextStepTitle": "خطوتك التالية",
@@ -192,6 +196,7 @@
     "subtitle": "دروس مهنية مرتبة، مضمّنة رسميًا من مصادر أصحابها.",
     "loading": "جارٍ تحميل السلاسل التعليمية…",
     "loadError": "تعذر تحميل السلاسل التعليمية الآن. حاول مرة أخرى.",
+    "retry": "إعادة المحاولة",
     "emptyTitle": "لا توجد سلاسل منشورة بعد",
     "emptyText": "عندما ينشر المهنيون سلاسل دروس على مِهني ستظهر هنا. لا يُعرض شيء قبل وجود دروس حقيقية.",
     "lessonsCount": "دروس",
@@ -629,5 +634,29 @@
     "deleteHint": "سيُحذف المنشور وصوره نهائيًا.",
     "editLabel": "نص المنشور",
     "ownerActions": "إجراءات صاحب المنشور"
+  },
+  "auth": {
+    "loginTitle": "أهلاً بعودتك",
+    "loginSubtitle": "سجّل الدخول للمتابعة إلى حسابك.",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "passwordPlaceholder": "أدخل كلمة المرور",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
+    "loginButton": "تسجيل الدخول",
+    "loggingIn": "جارٍ تسجيل الدخول...",
+    "redirecting": "جارٍ تسجيل دخولك...",
+    "or": "أو",
+    "continueGoogle": "المتابعة باستخدام Google",
+    "continueGithub": "المتابعة باستخدام GitHub",
+    "noAccount": "ليس لديك حساب؟",
+    "createAccount": "إنشاء حساب"
+  },
+  "discover": {
+    "title": "اكتشف المحترفين",
+    "loadError": "حدث خطأ أثناء تحميل النتائج",
+    "loadErrorHint": "تحقق من اتصالك ثم حاول مرة أخرى.",
+    "retry": "إعادة المحاولة"
   }
 }

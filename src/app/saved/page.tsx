@@ -9,7 +9,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { avatarInitial } from "@/lib/avatarInitial";
 import { formatDate } from "@/lib/format";
 import { fetchPostMedia, type PostMediaItem } from "@/lib/postMedia";
-import { pastelToneFor, type PersonSummary } from "@/components/PersonCard";
+import type { PersonSummary } from "@/components/PersonCard";
 import PostMediaCarousel from "@/components/PostMediaCarousel";
 import PostSocialBar from "@/components/PostSocialBar";
 import EmptyState from "@/components/EmptyState";
@@ -125,17 +125,16 @@ export default function SavedPage() {
 
   return (
     <main
-      dir={locale === "ar" ? "rtl" : "ltr"}
-      className="mihni-rise mx-auto my-4 max-w-3xl rounded-[2.5rem] bg-white px-4 py-8 shadow-[0_24px_80px_rgba(70,85,110,0.20)] sm:my-8 sm:px-8 sm:py-12 dark:bg-night-raised"
+      className="mihni-rise mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12"
     >
       <h1 className="text-3xl font-extrabold">{t("savedPage.title")}</h1>
-      <p className="mt-2 text-sm leading-7 text-gray-600 dark:text-gray-300">
+      <p className="mt-2 text-sm leading-7 text-ink-2">
         {t("savedPage.subtitle")}
       </p>
 
       {loading ? (
         <div className="flex min-h-60 items-center justify-center" aria-busy="true">
-          <Spinner className="h-6 w-6 text-primary" />
+          <Spinner className="h-6 w-6 text-brand" />
         </div>
       ) : loadError ? (
         <EmptyState tone="error" title={t("savedPage.loadError")} />
@@ -149,7 +148,7 @@ export default function SavedPage() {
       ) : (
         <>
           {unavailable > 0 && (
-            <p role="status" className="mt-6 rounded-[1.5rem] bg-pastel-yellow p-4 text-sm font-bold text-true-black dark:bg-night dark:text-soft-white">
+            <p role="status" className="mt-6 rounded-[1.25rem] bg-sand-soft p-4 text-sm font-bold text-sand-text">
               {unavailable} {t("savedPage.unavailableNote")}
             </p>
           )}
@@ -157,11 +156,11 @@ export default function SavedPage() {
             {posts.map((post) => (
               <li
                 key={post.id}
-                className={`rounded-[1.75rem] ${pastelToneFor(post.id)} p-5 text-true-black ring-1 ring-border-light dark:text-soft-white dark:ring-white/10 dark:[background:rgba(255,255,255,0.06)]`}
+                className="rounded-[1.25rem] bg-surface p-5 text-true-black shadow-card ring-1 ring-line"
               >
                 <Link
                   href={`/pro/${encodeURIComponent(post.author.username)}`}
-                  className="flex items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="flex items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   {post.author.avatarUrl ? (
                     <Image
@@ -170,12 +169,12 @@ export default function SavedPage() {
                       width={44}
                       height={44}
                       unoptimized
-                      className="h-11 w-11 rounded-full object-cover ring-2 ring-white"
+                      className="h-11 w-11 rounded-full object-cover ring-2 ring-surface"
                     />
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="flex h-11 w-11 items-center justify-center rounded-full bg-white/80 font-extrabold text-true-black ring-2 ring-white"
+                      className="flex h-11 w-11 items-center justify-center rounded-full bg-canvas font-extrabold text-true-black ring-2 ring-surface"
                     >
                       {avatarInitial(post.author.fullName || post.author.username)}
                     </span>
@@ -184,7 +183,7 @@ export default function SavedPage() {
                     <span className="block truncate font-extrabold">
                       {post.author.fullName || post.author.username}
                     </span>
-                    <span dir="ltr" className="block truncate text-start text-sm font-semibold opacity-70">
+                    <span dir="ltr" className="block truncate text-start text-sm font-semibold text-ink-3">
                       @{post.author.username}
                     </span>
                   </span>
@@ -192,7 +191,7 @@ export default function SavedPage() {
                 <p className="mt-4 whitespace-pre-wrap text-[15px] leading-8">{post.body}</p>
                 <PostMediaCarousel items={post.media} />
                 <PostSocialBar postId={post.id} authorId={post.author.id} />
-                <p className="mt-3 text-xs font-bold opacity-60">
+                <p className="mt-3 text-xs font-bold text-ink-3">
                   {t("savedPage.savedOn")} {formatDate(locale, post.saved_at)}
                 </p>
               </li>

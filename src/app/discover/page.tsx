@@ -13,6 +13,7 @@ import {
 import { avatarInitial } from "@/lib/avatarInitial";
 import EmptyState from "@/components/EmptyState";
 import ListPageHeader from "@/components/ListPageHeader";
+import { LocalizedText } from "@/components/Localized";
 
 export const metadata = { title: "اكتشف المحترفين" };
 export const dynamic = "force-dynamic";
@@ -47,8 +48,8 @@ type Profile = {
 };
 
 const focusClasses =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
-const inputClasses = `min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-950 ${focusClasses}`;
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
+const inputClasses = `min-h-11 w-full rounded-lg border border-gray-300 bg-surface px-3 py-2.5 text-sm dark:border-gray-700 dark:bg-gray-950 ${focusClasses}`;
 
 async function loadDiscover(params: DiscoverParams, skills: Skill[]) {
   const { count: publishedCount, error: publishedError } = await supabase
@@ -166,7 +167,7 @@ function FilterChip({ label, href }: { label: string; href: string }) {
   return (
     <Link
       href={href}
-      className={`inline-flex min-h-11 items-center gap-1.5 rounded-full bg-pastel-yellow px-3 py-1.5 text-sm font-bold text-gray-800 ${focusClasses}`}
+      className={`inline-flex min-h-11 items-center gap-1.5 rounded-full bg-sand-soft px-3 py-1.5 text-sm font-bold text-sand-text ring-1 ring-line ${focusClasses}`}
     >
       {label}
       <span aria-hidden="true">×</span>
@@ -202,16 +203,16 @@ export default async function DiscoverPage({
     );
 
     return (
-      <section dir="rtl" className="mihni-rise mx-auto my-4 max-w-6xl rounded-[2.5rem] bg-white px-4 py-10 shadow-[0_24px_80px_rgba(70,85,110,0.20)] sm:my-8 sm:px-8 sm:py-14 dark:bg-night-raised">
-        <ListPageHeader eyebrow="اكتشف" title="اكتشف المحترفين" subtitle="ابحث عن أصحاب المهارات والشركات وتصفح ملفاتهم المهنية." />
+      <section dir="rtl" className="mihni-rise mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+        <ListPageHeader eyebrow="اكتشف" title={<LocalizedText k="discover.title" />} subtitle="ابحث عن أصحاب المهارات والشركات وتصفح ملفاتهم المهنية." />
         <nav aria-label="روابط سريعة" className="mt-4 flex flex-wrap gap-2">
-          <Link href="/opportunities" className={`inline-flex min-h-11 items-center rounded-full bg-pastel-yellow px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light ${focusClasses}`}>فرص العمل</Link>
-          <Link href="/services" className={`inline-flex min-h-11 items-center rounded-full bg-pastel-mint px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light ${focusClasses}`}>الخدمات</Link>
-          <Link href="/requests" className={`inline-flex min-h-11 items-center rounded-full bg-pastel-pink px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light ${focusClasses}`}>الطلبات</Link>
+          <Link href="/opportunities" className={`inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light ${focusClasses}`}>فرص العمل</Link>
+          <Link href="/services" className={`inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light ${focusClasses}`}>الخدمات</Link>
+          <Link href="/requests" className={`inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light ${focusClasses}`}>الطلبات</Link>
         </nav>
 
-        <details className="mt-6 rounded-2xl border border-border-light bg-white p-3 dark:border-gray-800 dark:bg-gray-950 lg:hidden" open={hasActiveFilters}>
-          <summary className="flex min-h-11 cursor-pointer items-center justify-between px-2 font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">البحث والفلاتر<span aria-hidden="true" className="text-gray-600">▾</span></summary>
+        <details className="mt-6 rounded-2xl border border-border-light bg-surface p-3 dark:border-gray-800 dark:bg-gray-950 lg:hidden" open={hasActiveFilters}>
+          <summary className="flex min-h-11 cursor-pointer items-center justify-between px-2 font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">البحث والفلاتر<span aria-hidden="true" className="text-ink-2">▾</span></summary>
           <form method="get" action="/discover" className="mt-3 grid gap-3">
             <div>
               <label htmlFor="discover-q-m" className="mb-1 block text-sm font-medium">البحث</label>
@@ -243,7 +244,7 @@ export default async function DiscoverPage({
               </div>
             </div>
             <div className="flex gap-2">
-              <button type="submit" className={`min-h-11 flex-1 rounded-full bg-true-black px-5 text-sm font-extrabold text-white ${focusClasses}`}>بحث</button>
+              <button type="submit" className={`min-h-11 flex-1 rounded-full bg-true-black px-5 text-sm font-extrabold text-on-ink ${focusClasses}`}>بحث</button>
               {hasActiveFilters && (<Link href="/discover" className={`inline-flex min-h-11 items-center rounded-full border border-gray-300 px-4 text-sm font-semibold dark:border-gray-700 ${focusClasses}`}>مسح</Link>)}
             </div>
           </form>
@@ -322,7 +323,7 @@ export default async function DiscoverPage({
           <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-1 lg:flex-col lg:items-stretch lg:justify-end">
             <button
               type="submit"
-              className={`min-h-11 rounded-full bg-true-black px-5 py-2.5 text-sm font-extrabold text-white ${focusClasses}`}
+              className={`min-h-11 rounded-full bg-true-black px-5 py-2.5 text-sm font-extrabold text-on-ink ${focusClasses}`}
             >
               بحث
             </button>
@@ -372,7 +373,7 @@ export default async function DiscoverPage({
           </div>
         )}
 
-        <p aria-live="polite" className="mt-5 text-sm font-semibold text-gray-600 dark:text-gray-300">
+        <p aria-live="polite" className="mt-5 text-sm font-semibold text-ink-2">
           {profiles.length ? `عدد النتائج: ${total}` : ""}
         </p>
 
@@ -393,7 +394,7 @@ export default async function DiscoverPage({
                   <li key={profile.id} data-testid="discover-profile-card">
                     <Link
                       href={`/pro/${profile.username}`}
-                      style={{ animationDelay: `${Math.min(index, 7) * 70}ms` }} className={`mihni-rise mihni-card flex h-full gap-4 rounded-[2rem] p-5 ${["bg-ref-sky","bg-ref-cream","bg-ref-lavender","bg-ref-mint"][index % 4]} dark:bg-gray-950 ${focusClasses}`}
+                      style={{ animationDelay: `${Math.min(index, 7) * 70}ms` }} className={`mihni-rise mihni-card flex h-full gap-4 rounded-[1.25rem] bg-surface p-5 ${focusClasses}`}
                     >
                       {profile.avatar_url ? (
                         <Image
@@ -407,7 +408,7 @@ export default async function DiscoverPage({
                       ) : (
                         <div
                           aria-hidden="true"
-                          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pastel-sage via-pastel-sky to-pastel-lavender text-2xl font-extrabold text-true-black ring-4 ring-white dark:ring-night-raised"
+                          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-soft text-2xl font-extrabold text-true-black ring-4 ring-surface dark:ring-night-raised"
                         >
                           {avatarInitial(profile.full_name || profile.username)}
                         </div>
@@ -415,7 +416,7 @@ export default async function DiscoverPage({
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-bold">{profile.full_name || profile.username}</span>
-                          <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                          <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-ink-2 dark:bg-gray-800">
                             {profile.account_type === "company" ? "شركة" : "مهني"}
                           </span>
                         </div>
@@ -423,10 +424,10 @@ export default async function DiscoverPage({
                           <p className="mt-1 text-sm text-gray-700 dark:text-gray-200">{profile.headline}</p>
                         )}
                         {profile.location && (
-                          <p className="mt-1 text-sm font-semibold text-gray-600 dark:text-gray-300"><bdi>{profile.location}</bdi></p>
+                          <p className="mt-1 text-sm font-semibold text-ink-2"><bdi>{profile.location}</bdi></p>
                         )}
                         {availability.success && (
-                          <p className={`mt-2 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-sm font-bold ${availability.data === "available" ? "bg-pastel-mint text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200" : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200"}`}>
+                          <p className={`mt-2 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-sm font-bold ${availability.data === "available" ? "bg-brand-soft text-brand" : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200"}`}>
                             <span
                               aria-hidden="true"
                               className={`h-2 w-2 rounded-full ${availabilityDotClasses[availability.data]}`}
@@ -439,13 +440,13 @@ export default async function DiscoverPage({
                             {visible.map((skill) => (
                               <li
                                 key={skill.id}
-                                className="rounded-full bg-pastel-blue px-2.5 py-1 text-xs font-bold text-gray-800 dark:bg-primary/20 dark:text-gray-100"
+                                className="rounded-full bg-canvas px-2.5 py-1 text-xs font-bold text-gray-800 ring-1 ring-line dark:text-gray-100"
                               >
                                 {skill.name}
                               </li>
                             ))}
                             {remaining > 0 && (
-                              <li className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                              <li className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-ink-2 dark:bg-gray-800">
                                 +{remaining}
                               </li>
                             )}
@@ -462,7 +463,7 @@ export default async function DiscoverPage({
               <div className="mt-8 text-center">
                 <Link
                   href={buildDiscoverHref(params, { batches: params.batches + 1 })}
-                  className={`inline-flex min-h-11 items-center rounded-full border border-gray-300 bg-white px-6 text-sm font-extrabold text-true-black dark:border-gray-700 dark:bg-night dark:text-soft-white ${focusClasses}`}
+                  className={`inline-flex min-h-11 items-center rounded-full border border-gray-300 bg-surface px-6 text-sm font-extrabold text-true-black dark:border-gray-700 dark:bg-night dark:text-ink ${focusClasses}`}
                 >
                   عرض المزيد
                 </Link>
@@ -479,8 +480,8 @@ export default async function DiscoverPage({
     );
     return (
       <section dir="rtl" className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <h1 className="text-3xl font-bold">اكتشف المحترفين</h1>
-        <EmptyState tone="error" title="حدث خطأ أثناء تحميل النتائج" description="تحقق من اتصالك ثم حاول مرة أخرى." ctaHref={buildDiscoverHref(params)} ctaLabel="إعادة المحاولة" />
+        <h1 className="text-3xl font-bold"><LocalizedText k="discover.title" /></h1>
+        <EmptyState tone="error" title={<LocalizedText k="discover.loadError" />} description={<LocalizedText k="discover.loadErrorHint" />} ctaHref={buildDiscoverHref(params)} ctaLabel={<LocalizedText k="discover.retry" />} />
       </section>
     );
   }

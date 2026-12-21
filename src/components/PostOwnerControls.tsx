@@ -94,11 +94,11 @@ export default function PostOwnerControls({
   }
 
   const textBtn =
-    "inline-flex min-h-11 items-center rounded-full px-3 text-sm font-extrabold text-gray-700 hover:bg-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 dark:text-gray-200 dark:hover:bg-true-black/40";
+    "inline-flex min-h-11 items-center rounded-full px-3 text-sm font-extrabold text-gray-700 hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 dark:text-gray-200 dark:hover:bg-canvas/40";
 
   if (editing) {
     return (
-      <div className="mt-4 rounded-3xl bg-white/70 p-4 dark:bg-night/60">
+      <div className="mt-4 rounded-panel bg-canvas p-4 dark:bg-night/60">
         <label htmlFor={`edit-post-${postId}`} className="text-sm font-extrabold">
           {t("post.editLabel")}
         </label>
@@ -110,11 +110,11 @@ export default function PostOwnerControls({
           maxLength={MAX_POST_LENGTH}
           className="mt-2 w-full rounded-2xl border border-gray-200 px-4 py-3 leading-7 dark:border-gray-700 dark:bg-night"
         />
-        <p className="mt-1 text-end text-xs font-semibold text-gray-500">
+        <p className="mt-1 text-end text-xs font-semibold text-ink-3">
           {draft.trim().length}/{MAX_POST_LENGTH}
         </p>
         {error && (
-          <p role="alert" className="mt-2 text-sm font-bold text-coral">
+          <p role="alert" className="mt-2 text-sm font-bold text-coral-text">
             {error}
           </p>
         )}
@@ -123,7 +123,7 @@ export default function PostOwnerControls({
             type="button"
             disabled={busy}
             onClick={saveEdit}
-            className="inline-flex min-h-11 items-center rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-soft-white dark:text-true-black"
+            className="inline-flex min-h-11 items-center rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             {busy ? t("post.saving") : t("post.saveEdit")}
           </button>
@@ -165,7 +165,7 @@ export default function PostOwnerControls({
               type="button"
               disabled={busy}
               onClick={remove}
-              className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-extrabold text-coral hover:bg-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 dark:hover:bg-true-black/40"
+              className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-extrabold text-coral-text hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 dark:hover:bg-canvas/40"
             >
               {busy ? t("post.deleting") : t("post.confirmDelete")}
             </button>
@@ -177,7 +177,7 @@ export default function PostOwnerControls({
             >
               {t("post.cancel")}
             </button>
-            <span className="text-sm font-semibold text-gray-600 dark:text-gray-300">
+            <span className="text-sm font-semibold text-ink-2">
               {t("post.deleteHint")}
             </span>
           </>
@@ -186,14 +186,14 @@ export default function PostOwnerControls({
             type="button"
             disabled={busy}
             onClick={() => setConfirmingDelete(true)}
-            className={`${textBtn} hover:text-coral`}
+            className={`${textBtn} hover:text-coral-text`}
           >
             {t("post.delete")}
           </button>
         )}
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-sm font-bold text-coral">
+        <p role="alert" className="mt-2 text-sm font-bold text-coral-text">
           {error}
         </p>
       )}

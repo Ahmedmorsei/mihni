@@ -25,18 +25,18 @@ export default async function Page({
   if (!profile?.username) notFound();
 
   return (
-    <main className="mx-auto my-4 max-w-4xl rounded-[2.5rem] bg-white px-4 py-8 shadow-[0_24px_80px_rgba(70,85,110,0.20)] sm:my-8 sm:px-8 sm:py-12 dark:bg-night-raised">
+    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
       <LocaleShell>
         <Link
           href={`/pro/${encodeURIComponent(profile.username)}`}
-          className="inline-flex min-h-11 items-center text-sm font-extrabold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex min-h-11 items-center text-sm font-extrabold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           ← <LocalizedText k="profileSocial.backToProfile" />
         </Link>
         <h1 className="mt-2 text-3xl font-extrabold">
           <LocalizedText k="profileSocial.followingTitle" />
         </h1>
-        <p className="mt-1 font-semibold text-gray-600 dark:text-gray-300">
+        <p className="mt-1 font-semibold text-ink-2">
           {profile.full_name || profile.username}{" "}
           <span dir="ltr">@{profile.username}</span>
         </p>

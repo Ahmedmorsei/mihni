@@ -272,12 +272,12 @@ export default function ManageSeriesDetailPage({
       </div>
 
       <h1 className="mt-6 text-3xl font-bold leading-tight">{series.title}</h1>
-      <p className="mt-2 text-sm font-semibold text-gray-600 dark:text-gray-300">
+      <p className="mt-2 text-sm font-semibold text-ink-2">
         {statusLabel(series.status)} · {series.category} · {lessons.length}{" "}
         {t("learn.lessonsCount")}
       </p>
       {error && (
-        <p role="alert" className="mt-4 rounded-2xl bg-pastel-pink px-4 py-3 text-sm font-bold text-black">
+        <p role="alert" className="mt-4 rounded-2xl bg-coral-soft px-4 py-3 text-sm font-bold text-coral-text">
           {error}
         </p>
       )}
@@ -286,7 +286,7 @@ export default function ManageSeriesDetailPage({
         <EmptyState title={t("learn.removedNotice")} />
       ) : (
         <>
-          <section aria-label={t("learn.editSeries")} className="mt-8 rounded-3xl bg-ref-sky p-5 text-black dark:bg-night-raised dark:text-white sm:p-6">
+          <section aria-label={t("learn.editSeries")} className="mt-8 rounded-panel bg-surface p-5 text-ink shadow-card ring-1 ring-line sm:p-6">
             <h2 className="mb-4 text-xl font-extrabold">{t("learn.editSeries")}</h2>
             <SeriesForm key={`${series.id}-${series.status}-${series.updated_at}`} initial={series} busy={busy} onSubmit={saveSeries} />
             <div className="mt-4 flex flex-wrap gap-2">
@@ -312,17 +312,17 @@ export default function ManageSeriesDetailPage({
             ) : (
               <ol className="mt-4 grid gap-4">
                 {lessons.map((lesson, index) => (
-                  <li key={lesson.id} className="rounded-3xl bg-white p-5 shadow-sm dark:bg-night-raised">
+                  <li key={lesson.id} className="rounded-[1.25rem] bg-surface p-5 shadow-card ring-1 ring-line">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <h3 className="font-extrabold leading-7">
                         {t("learn.lesson")} {index + 1}: {lesson.title}
                       </h3>
-                      <span className="rounded-full bg-ref-lavender px-3 py-1 text-xs font-extrabold text-black">
+                      <span className="rounded-full bg-lavender-soft px-3 py-1 text-xs font-extrabold text-lavender-text">
                         {statusLabel(lesson.status)}
                       </span>
                     </div>
                     {lesson.summary && (
-                      <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                      <p className="mt-1 text-sm leading-6 text-ink-2">
                         {lesson.summary}
                       </p>
                     )}
@@ -369,7 +369,7 @@ export default function ManageSeriesDetailPage({
             )}
           </section>
 
-          <section aria-label={t("learn.addLesson")} className="mt-10 rounded-3xl bg-ref-cream p-5 text-black dark:bg-night-raised dark:text-white sm:p-6">
+          <section aria-label={t("learn.addLesson")} className="mt-10 rounded-panel bg-surface p-5 text-ink shadow-card ring-1 ring-line sm:p-6">
             <h2 className="mb-4 text-xl font-extrabold">{t("learn.addLesson")}</h2>
             <LessonForm
               sortOrder={nextSortOrder(lessons)}

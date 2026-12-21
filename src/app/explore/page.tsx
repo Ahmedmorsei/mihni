@@ -21,7 +21,7 @@ import {
   type HashtagCount,
 } from "@/lib/explore";
 import { fetchPostMedia, type PostMediaItem } from "@/lib/postMedia";
-import PersonCard, { pastelToneFor, type PersonSummary } from "@/components/PersonCard";
+import PersonCard, { type PersonSummary } from "@/components/PersonCard";
 import PostMediaCarousel from "@/components/PostMediaCarousel";
 import PostSocialBar from "@/components/PostSocialBar";
 import EmptyState from "@/components/EmptyState";
@@ -240,11 +240,10 @@ function ExplorePageInner() {
 
   return (
     <main
-      dir={locale === "ar" ? "rtl" : "ltr"}
-      className="mihni-rise mx-auto my-4 max-w-5xl rounded-[2.5rem] bg-white px-4 py-8 shadow-[0_24px_80px_rgba(70,85,110,0.20)] sm:my-8 sm:px-8 sm:py-12 dark:bg-night-raised"
+      className="mihni-rise mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12"
     >
       <h1 className="text-3xl font-extrabold">{t("explore.title")}</h1>
-      <p className="mt-2 text-sm leading-7 text-gray-600 dark:text-gray-300">
+      <p className="mt-2 text-sm leading-7 text-ink-2">
         {t("explore.subtitle")}
       </p>
 
@@ -252,8 +251,8 @@ function ExplorePageInner() {
         <label htmlFor="explore-q" className="sr-only">
           {t("explore.searchLabel")}
         </label>
-        <div className="flex items-center gap-2 rounded-full bg-pastel-sky/70 p-2 ring-1 ring-border-light dark:bg-night dark:ring-white/10">
-          <span className="ps-3 text-gray-600 dark:text-gray-300" aria-hidden="true">
+        <div className="flex items-center gap-2 rounded-full bg-surface p-2 shadow-card ring-1 ring-line focus-within:ring-2 focus-within:ring-brand">
+          <span className="ps-3 text-ink-2" aria-hidden="true">
             <SearchIcon />
           </span>
           <input
@@ -262,11 +261,11 @@ function ExplorePageInner() {
             value={input}
             onChange={(event) => setInput(event.target.value)}
             placeholder={t("explore.searchPlaceholder")}
-            className="min-h-11 min-w-0 flex-1 bg-transparent text-base font-semibold outline-none placeholder:text-gray-500"
+            className="min-h-11 min-w-0 flex-1 bg-transparent text-base font-semibold outline-none placeholder:text-ink-3"
           />
           <button
             type="submit"
-            className="min-h-11 shrink-0 rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-ref-pink hover:text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-11 shrink-0 rounded-full bg-true-black px-5 text-sm font-extrabold text-soft-white hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             {t("explore.searchLabel")}
           </button>
@@ -279,10 +278,10 @@ function ExplorePageInner() {
             key={tab}
             href={buildExploreHref({ q: params.q, tab })}
             aria-current={params.tab === tab ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-extrabold ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-extrabold ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               params.tab === tab
                 ? "bg-true-black text-soft-white"
-                : "bg-white text-true-black hover:bg-pastel-yellow dark:bg-night dark:text-soft-white"
+                : "bg-surface text-true-black hover:bg-canvas dark:text-ink"
             }`}
           >
             {t(tabLabelKeys[tab])}
@@ -290,7 +289,7 @@ function ExplorePageInner() {
         ))}
         <Link
           href="/discover"
-          className="inline-flex min-h-11 items-center rounded-full bg-pastel-mint px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex min-h-11 items-center rounded-full bg-brand-soft px-4 text-sm font-extrabold text-brand ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           {t("explore.advancedFilters")}
         </Link>
@@ -298,7 +297,7 @@ function ExplorePageInner() {
 
       {loading ? (
         <div className="flex min-h-60 items-center justify-center" aria-busy="true">
-          <Spinner className="h-6 w-6 text-primary" />
+          <Spinner className="h-6 w-6 text-brand" />
           <span className="sr-only">{t("explore.searching")}</span>
         </div>
       ) : loadError ? (
@@ -313,7 +312,7 @@ function ExplorePageInner() {
                 {params.q ? t("explore.people") : t("explore.suggestedPeople")}
               </h2>
               {!params.q && (
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                <p className="mt-1 text-sm text-ink-2">
                   {t("explore.suggestedNote")}
                 </p>
               )}
@@ -324,7 +323,7 @@ function ExplorePageInner() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+                <p className="mt-3 text-sm text-ink-2">
                   {t("explore.emptyPeople")}
                 </p>
               )}
@@ -342,17 +341,17 @@ function ExplorePageInner() {
                     <li key={tag}>
                       <Link
                         href={buildExploreHref({ q: `#${tag}`, tab: "posts" })}
-                        className={`inline-flex min-h-11 items-center gap-2 rounded-full ${pastelToneFor(tag)} px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-soft-white dark:[background:rgba(255,255,255,0.08)]`}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-line hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                         aria-label={`#${tag} — ${count} ${t("explore.postsWithTag")}`}
                       >
                         <bdi>#{tag}</bdi>
-                        <span className="tabular-nums opacity-60">{count}</span>
+                        <span className="tabular-nums text-ink-3">{count}</span>
                       </Link>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+                <p className="mt-3 text-sm text-ink-2">
                   {t("explore.emptyTags")}
                 </p>
               )}
@@ -370,10 +369,10 @@ function ExplorePageInner() {
                     <li key={skill.id}>
                       <Link
                         href={`/discover?skill=${encodeURIComponent(skill.slug)}`}
-                        className={`inline-flex min-h-11 items-center gap-2 rounded-full ${pastelToneFor(skill.id)} px-4 text-sm font-extrabold text-true-black ring-1 ring-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-soft-white dark:[background:rgba(255,255,255,0.08)]`}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-extrabold text-true-black ring-1 ring-line hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                       >
                         {skill.name}
-                        <span className="tabular-nums opacity-60">
+                        <span className="tabular-nums text-ink-3">
                           {skill.count} {t("explore.profilesCount")}
                         </span>
                       </Link>
@@ -381,7 +380,7 @@ function ExplorePageInner() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+                <p className="mt-3 text-sm text-ink-2">
                   {t("explore.emptySkills")}
                 </p>
               )}
@@ -398,11 +397,11 @@ function ExplorePageInner() {
                   {posts.map((post) => (
                     <li
                       key={post.id}
-                      className={`rounded-[1.75rem] ${pastelToneFor(post.id)} p-5 text-true-black ring-1 ring-border-light dark:text-soft-white dark:ring-white/10 dark:[background:rgba(255,255,255,0.06)]`}
+                      className="rounded-[1.25rem] bg-surface p-5 text-true-black shadow-card ring-1 ring-line"
                     >
                       <Link
                         href={`/pro/${encodeURIComponent(post.author.username)}`}
-                        className="flex items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="flex items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                       >
                         {post.author.avatarUrl ? (
                           <Image
@@ -411,12 +410,12 @@ function ExplorePageInner() {
                             width={44}
                             height={44}
                             unoptimized
-                            className="h-11 w-11 rounded-full object-cover ring-2 ring-white"
+                            className="h-11 w-11 rounded-full object-cover ring-2 ring-surface"
                           />
                         ) : (
                           <span
                             aria-hidden="true"
-                            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/80 font-extrabold text-true-black ring-2 ring-white"
+                            className="flex h-11 w-11 items-center justify-center rounded-full bg-canvas font-extrabold text-true-black ring-2 ring-surface"
                           >
                             {avatarInitial(post.author.fullName || post.author.username)}
                           </span>
@@ -425,11 +424,11 @@ function ExplorePageInner() {
                           <span className="block truncate font-extrabold">
                             {post.author.fullName || post.author.username}
                           </span>
-                          <span dir="ltr" className="block truncate text-start text-sm font-semibold opacity-70">
+                          <span dir="ltr" className="block truncate text-start text-sm font-semibold text-ink-3">
                             @{post.author.username}
                           </span>
                         </span>
-                        <time dateTime={post.created_at} className="ms-auto shrink-0 text-xs font-bold opacity-60">
+                        <time dateTime={post.created_at} className="ms-auto shrink-0 text-xs font-bold text-ink-3">
                           {formatDate(locale, post.created_at)}
                         </time>
                       </Link>
@@ -440,7 +439,7 @@ function ExplorePageInner() {
                             <Link
                               key={tag}
                               href={buildExploreHref({ q: `#${tag}`, tab: "posts" })}
-                              className="inline-flex min-h-8 items-center rounded-full bg-white/70 px-3 text-xs font-extrabold text-true-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-white/10 dark:text-soft-white"
+                              className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3 text-xs font-extrabold text-true-black ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                             >
                               <bdi>#{tag}</bdi>
                             </Link>
@@ -453,7 +452,7 @@ function ExplorePageInner() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+                <p className="mt-3 text-sm text-ink-2">
                   {t("explore.emptyPosts")}
                 </p>
               )}
@@ -470,7 +469,7 @@ export default function ExplorePage() {
     <Suspense
       fallback={
         <div className="flex min-h-60 items-center justify-center" aria-busy="true">
-          <Spinner className="h-6 w-6 text-primary" />
+          <Spinner className="h-6 w-6 text-brand" />
         </div>
       }
     >

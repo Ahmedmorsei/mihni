@@ -26,12 +26,9 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 const TOAST_DURATION_MS = 4000;
 
 const TYPE_STYLES: Record<ToastType, string> = {
-  success:
-    "bg-green-50 dark:bg-green-950/40 border-green-200 dark:border-green-900 text-green-600 dark:text-green-400",
-  error:
-    "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900 text-red-500",
-  info:
-    "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300",
+  success: "bg-brand-soft border-line text-brand",
+  error: "bg-coral-soft border-line text-coral-text",
+  info: "bg-info-soft border-line text-info-text",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -56,20 +53,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="fixed top-4 right-4 z-50 flex flex-col gap-2 w-full max-w-sm px-4 sm:px-0 pointer-events-none"
+        className="pointer-events-none fixed end-4 top-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2"
       >
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role="alert"
-            className={`pointer-events-auto flex items-start justify-between gap-3 border rounded-lg px-4 py-3 text-sm shadow-lg ${TYPE_STYLES[toast.type]}`}
+            className={`pointer-events-auto flex items-start justify-between gap-3 rounded-[1.25rem] border px-4 py-3 text-sm shadow-panel ${TYPE_STYLES[toast.type]}`}
           >
             <span>{toast.message}</span>
             <button
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="shrink-0 opacity-70 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary/50 rounded transition"
+              className="-me-2 -mt-2 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full opacity-70 transition hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-brand/50"
             >
               ✕
             </button>

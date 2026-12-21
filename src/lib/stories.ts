@@ -25,7 +25,7 @@ export const STORY_SIGNED_URL_MAX_TTL_SECONDS = 3600;
 export const STORY_KINDS = ["image", "text"] as const;
 export type StoryKind = (typeof STORY_KINDS)[number];
 
-/** Fixed pastel palette keys; the DB rejects anything else, so no
+/** Fixed background palette keys; the DB rejects anything else, so no
  *  client-supplied colors/CSS can reach the viewer. */
 export const STORY_BACKGROUNDS = ["sky", "cream", "mint", "lavender", "pink"] as const;
 export type StoryBackground = (typeof STORY_BACKGROUNDS)[number];

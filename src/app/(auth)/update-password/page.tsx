@@ -23,22 +23,22 @@ export default function UpdatePasswordPage() {
 
   return (
     <div className="flex items-center justify-center px-4 py-16 min-h-[80vh]">
-      <div className="w-full max-w-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-black/30 p-8">
+      <div className="w-full max-w-sm bg-surface dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-black/30 p-8">
         <h1 className="text-2xl font-bold mb-1">تعيين كلمة مرور جديدة</h1>
-        <p className="text-sm text-gray-600 mb-6">
+        <p className="text-sm text-ink-2 mb-6">
           أدخل كلمة مرور جديدة لحسابك.
         </p>
         {success ? (
           <p
             role="status"
-            className="text-green-600 text-sm bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-lg px-3 py-3"
+            className="text-brand text-sm bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-lg px-3 py-3"
           >
             تم تحديث كلمة المرور. يمكنك الآن تسجيل الدخول.
           </p>
         ) : (
           <form onSubmit={handleUpdate} className="flex flex-col gap-4">
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1.5">
+              <label className="block text-xs font-medium text-ink-2 mb-1.5">
                 كلمة المرور الجديدة
               </label>
               <PasswordInput
@@ -51,7 +51,7 @@ export default function UpdatePasswordPage() {
             {error && (
               <p
                 role="alert"
-                className="text-red-500 text-sm bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg px-3 py-2"
+                className="text-coral-text text-sm bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg px-3 py-2"
               >
                 {error}
               </p>
@@ -59,7 +59,7 @@ export default function UpdatePasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg px-3 min-h-11 py-2.5 text-sm font-medium transition shadow-sm shadow-primary/30"
+              className="flex items-center justify-center gap-2 bg-brand-solid hover:bg-brand-solid/90 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg px-3 min-h-11 py-2.5 text-sm font-medium transition shadow-sm"
             >
               {loading ? (
                 <>

@@ -35,8 +35,8 @@ type CommentRow = {
 };
 
 const chipBtn =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-sm font-extrabold text-true-black disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-true-black/40 dark:text-soft-white";
-const chipActive = "ring-2 ring-black dark:ring-white";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-canvas px-4 py-2 text-sm font-extrabold text-true-black disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-canvas dark:text-ink";
+const chipActive = "ring-2 ring-brand";
 
 const REACTION_ICONS = {
   like: <HeartIcon className="h-5 w-5" />,
@@ -284,23 +284,23 @@ export default function PostSocialBar({
       </div>
 
       {error && (
-        <p role="alert" className="mt-2 text-sm font-bold text-coral">
+        <p role="alert" className="mt-2 text-sm font-bold text-coral-text">
           {error}
         </p>
       )}
 
       {commentsOpen && (
-        <div className="mt-4 rounded-3xl bg-white/70 p-4 dark:bg-night/60">
+        <div className="mt-4 rounded-panel bg-canvas p-4 dark:bg-night/60">
           {commentsError ? (
-            <p role="alert" className="text-sm font-bold text-coral">
+            <p role="alert" className="text-sm font-bold text-coral-text">
               {t("social.commentsError")}
             </p>
           ) : comments === null ? (
-            <p className="text-sm text-gray-500" role="status">
+            <p className="text-sm text-ink-3" role="status">
               …
             </p>
           ) : comments.length === 0 ? (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-ink-3">
               {t("social.commentEmpty")}{" "}
               {me ? t("social.commentPlaceholder") : t("social.loginToInteract")}
             </p>
@@ -309,7 +309,7 @@ export default function PostSocialBar({
               {comments.map((comment) => (
                 <li key={comment.id} className="text-sm leading-7">
                   <span className="font-extrabold">{comment.authorName}</span>{" "}
-                  <time dateTime={comment.created_at} className="text-xs text-gray-500">
+                  <time dateTime={comment.created_at} className="text-xs text-ink-3">
                     {formatDate(locale, comment.created_at)}
                   </time>
                   <p className="whitespace-pre-wrap">{comment.body}</p>
@@ -322,7 +322,7 @@ export default function PostSocialBar({
                         type="button"
                         disabled={busy}
                         onClick={() => deleteComment(comment.id)}
-                        className="text-sm font-semibold text-gray-500 hover:text-coral disabled:opacity-50"
+                        className="text-sm font-semibold text-ink-3 hover:text-coral-text disabled:opacity-50"
                       >
                         {t("social.commentDelete")}
                       </button>
@@ -350,7 +350,7 @@ export default function PostSocialBar({
                 type="button"
                 disabled={busy || draft.trim().length === 0}
                 onClick={submitComment}
-                className="mt-2 inline-flex min-h-11 items-center rounded-full bg-black px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:bg-white dark:text-black"
+                className="mt-2 inline-flex min-h-11 items-center rounded-full bg-ink px-5 py-2.5 text-sm font-extrabold text-on-ink disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 {busy ? t("social.commentPosting") : t("social.commentSubmit")}
               </button>

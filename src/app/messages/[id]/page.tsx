@@ -94,7 +94,8 @@ export default function ConversationPage({ params }: { params: { id: string } })
   }, [conversation, loadMessages]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bottomRef.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   }, [messages.length]);
 
   async function send(event: React.FormEvent) {
@@ -122,14 +123,14 @@ export default function ConversationPage({ params }: { params: { id: string } })
     await supabase.rpc("mark_conversation_read", { p_conversation_id: conversation.id });
   }
 
-  if (loading) return <div className="flex min-h-80 items-center justify-center"><Spinner className="h-6 w-6 text-primary" /></div>;
+  if (loading) return <div className="flex min-h-80 items-center justify-center"><Spinner className="h-6 w-6 text-brand" /></div>;
 
   return (
     <div dir="rtl" className="mx-auto flex max-w-3xl flex-col px-4 py-8 sm:px-6">
-      <Link href="/messages" className="text-sm font-semibold text-primary hover:underline">عودة إلى الرسائل</Link>
+      <Link href="/messages" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">عودة إلى الرسائل</Link>
       <h1 className="mt-3 text-2xl font-bold">
         {otherUsername ? (
-          <Link href={`/pro/${otherUsername}`} className="hover:text-primary">{otherName}</Link>
+          <Link href={`/pro/${otherUsername}`} className="inline-flex min-h-11 items-center hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{otherName}</Link>
         ) : otherName}
       </h1>
 
@@ -138,9 +139,9 @@ export default function ConversationPage({ params }: { params: { id: string } })
           const mine = message.sender_id === me;
           return (
             <li key={message.id} className={`flex ${mine ? "justify-start" : "justify-end"}`}>
-              <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${mine ? "bg-primary text-white" : "bg-gray-100 text-gray-800 dark:bg-night-raised dark:text-gray-100"}`}>
-                <p className="whitespace-pre-wrap leading-7">{message.body}</p>
-                <time dateTime={message.created_at} className={`mt-1 block text-xs ${mine ? "text-white/70" : "text-gray-600"}`}>
+              <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${mine ? "bg-brand-solid text-white" : "bg-surface text-gray-800 ring-1 ring-line dark:text-gray-100"}`}>
+                <p dir="auto" className="whitespace-pre-wrap leading-7">{message.body}</p>
+                <time dateTime={message.created_at} className={`mt-1 block text-xs ${mine ? "text-white/85" : "text-ink-2"}`}>
                   {formatTime("ar", message.created_at)}
                 </time>
               </div>
@@ -148,7 +149,7 @@ export default function ConversationPage({ params }: { params: { id: string } })
           );
         })}
       </ul>
-      {!messages.length && <p className="mt-6 text-gray-600">لا رسائل بعد. ابدأ المحادثة.</p>}
+      {!messages.length && <p className="mt-6 text-ink-2">لا رسائل بعد. ابدأ المحادثة.</p>}
       <div ref={bottomRef} />
 
       <form onSubmit={send} className="mt-6">
@@ -160,13 +161,13 @@ export default function ConversationPage({ params }: { params: { id: string } })
             onChange={(event) => setBody(event.target.value)}
             rows={2}
             placeholder="اكتب رسالتك…"
-            className="flex-1 rounded-xl border border-gray-300 bg-white p-3 leading-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-gray-700 dark:bg-night-raised"
+            className="flex-1 rounded-[1.25rem] border border-line bg-surface p-3 leading-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           />
-          <button type="submit" disabled={sending} className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60">
+          <button type="submit" disabled={sending} className="min-h-11 self-end rounded-full bg-ink px-6 py-3 text-sm font-extrabold text-on-ink hover:bg-brand-solid hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60">
             {sending ? "جارٍ الإرسال…" : "إرسال"}
           </button>
         </div>
-        {error && <p role="alert" className="mt-2 text-sm font-medium text-coral">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-sm font-medium text-coral-text">{error}</p>}
       </form>
     </div>
   );

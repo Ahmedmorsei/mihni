@@ -42,11 +42,11 @@ export default function LessonProgressControls({
   return (
     <section
       aria-label={t("learn.progressTitle")}
-      className="mt-4 rounded-3xl bg-ref-mint p-5 text-black dark:bg-night-raised dark:text-white"
+      className="mt-4 rounded-panel bg-surface p-5 text-ink dark:bg-night-raised dark:text-ink"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-extrabold">{t("learn.progressTitle")}</h3>
-        <span className="rounded-full bg-white/85 px-3 py-1 text-xs font-extrabold text-black">
+        <span className="rounded-full bg-canvas px-3 py-1 text-xs font-extrabold text-ink">
           {statusLabel}
           {progress ? ` · ${progress.progress_percent}%` : ""}
         </span>

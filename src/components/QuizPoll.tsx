@@ -38,11 +38,11 @@ type QuizData = {
 type PollData = { poll: PollRow; options: PollOptionRow[]; results: PollResults | null };
 
 const cardClass =
-  "mt-6 rounded-[2rem] border border-black/5 bg-white/80 p-5 shadow-[0_14px_40px_rgba(80,72,58,0.07)] dark:border-white/10 dark:bg-night-raised sm:p-6";
+  "mt-6 rounded-[1.25rem] border border-ink/5 bg-canvas p-5 shadow-card dark:border-line dark:bg-night-raised sm:p-6";
 const optionClass =
-  "flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border border-gray-200 px-4 py-2.5 text-sm font-semibold has-[:checked]:border-black has-[:checked]:bg-ref-cream dark:border-gray-700 dark:has-[:checked]:border-white dark:has-[:checked]:bg-night";
+  "flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl border border-gray-200 px-4 py-2.5 text-sm font-semibold has-[:checked]:border-ink has-[:checked]:bg-surface dark:border-gray-700 dark:has-[:checked]:border-brand dark:has-[:checked]:bg-night";
 const primaryBtn =
-  "inline-flex min-h-11 items-center rounded-full bg-black px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:bg-white dark:text-black";
+  "inline-flex min-h-11 items-center rounded-full bg-ink px-5 py-2.5 text-sm font-extrabold text-on-ink disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
 function QuizCard({ data, me }: { data: QuizData; me: string | null }) {
   const { t } = useLanguage();
@@ -80,7 +80,7 @@ function QuizCard({ data, me }: { data: QuizData; me: string | null }) {
 
   return (
     <section className={cardClass} aria-label={quiz.title}>
-      <p className="text-xs font-extrabold uppercase tracking-wide text-gray-500">
+      <p className="text-xs font-extrabold uppercase tracking-wide text-ink-3">
         {t("learn.quizTitle")}
       </p>
       <h3 className="mt-1 text-lg font-extrabold">{quiz.title}</h3>
@@ -112,12 +112,12 @@ function QuizCard({ data, me }: { data: QuizData; me: string | null }) {
               </div>
               {graded && (
                 <p
-                  className={`mt-2 text-sm font-bold ${graded.isCorrect ? "text-emerald-700 dark:text-emerald-400" : "text-coral"}`}
+                  className={`mt-2 text-sm font-bold ${graded.isCorrect ? "text-emerald-700 dark:text-emerald-400" : "text-coral-text"}`}
                   role="status"
                 >
                   {graded.isCorrect ? t("learn.quizCorrect") : t("learn.quizWrong")}
                   {graded.explanation ? (
-                    <span className="block font-semibold text-gray-600 dark:text-gray-300">
+                    <span className="block font-semibold text-ink-2">
                       {graded.explanation}
                     </span>
                   ) : null}
@@ -128,7 +128,7 @@ function QuizCard({ data, me }: { data: QuizData; me: string | null }) {
         })}
       </ol>
       {error && (
-        <p role="alert" className="mt-3 text-sm font-bold text-coral">
+        <p role="alert" className="mt-3 text-sm font-bold text-coral-text">
           {error}
         </p>
       )}
@@ -199,7 +199,7 @@ function PollCard({ data, me }: { data: PollData; me: string | null }) {
 
   return (
     <section className={cardClass} aria-label={poll.question}>
-      <p className="text-xs font-extrabold uppercase tracking-wide text-gray-500">
+      <p className="text-xs font-extrabold uppercase tracking-wide text-ink-3">
         {t("learn.pollTitle")}
       </p>
       <h3 className="mt-1 text-lg font-extrabold">{poll.question}</h3>
@@ -220,7 +220,7 @@ function PollCard({ data, me }: { data: PollData; me: string | null }) {
               />
               <span className="flex-1">{option.label}</span>
               {showResults && percent !== null && (
-                <span className="text-xs font-extrabold text-gray-500">
+                <span className="text-xs font-extrabold text-ink-3">
                   {percent}% · {votes} {t("learn.pollVotes")}
                 </span>
               )}
@@ -229,13 +229,13 @@ function PollCard({ data, me }: { data: PollData; me: string | null }) {
         })}
       </div>
       {error && (
-        <p role="alert" className="mt-3 text-sm font-bold text-coral">
+        <p role="alert" className="mt-3 text-sm font-bold text-coral-text">
           {error}
         </p>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {!open ? (
-          <p className="text-sm font-bold text-gray-500" role="status">
+          <p className="text-sm font-bold text-ink-3" role="status">
             {t("learn.pollClosed")}
             {results && results.total > 0 ? ` · ${results.total} ${t("learn.pollVotes")}` : ""}
           </p>
@@ -252,7 +252,7 @@ function PollCard({ data, me }: { data: PollData; me: string | null }) {
             {results?.myOptionId && (
               <button
                 type="button"
-                className="text-sm font-bold text-gray-500 hover:text-coral disabled:opacity-50"
+                className="text-sm font-bold text-ink-3 hover:text-coral-text disabled:opacity-50"
                 disabled={busy}
                 onClick={() => vote(null)}
               >
