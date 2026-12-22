@@ -9,6 +9,7 @@ import EmptyState from "@/components/EmptyState";
 import SeriesForm from "@/components/learning/SeriesForm";
 import { dangerButtonClasses, secondaryButtonClasses } from "@/components/learning/formStyles";
 import {
+  learningWriteErrorKey,
   SERIES_SELECT,
   type SeriesInput,
   type SeriesRow,
@@ -107,7 +108,7 @@ export default function ManageSeriesPage() {
     setBusy(false);
     if (insertError || !data) {
       console.error("series create failed", insertError?.code);
-      setError(t("learn.saveError"));
+      setError(t(learningWriteErrorKey(insertError?.code)));
       return;
     }
     router.push(`/learn/manage/${data.id}`);
@@ -125,7 +126,7 @@ export default function ManageSeriesPage() {
     setBusy(false);
     if (deleteError) {
       console.error("series delete failed", deleteError.code);
-      setError(t("learn.saveError"));
+      setError(t(learningWriteErrorKey(deleteError.code)));
       return;
     }
     setSeries((rows) => rows.filter((r) => r.id !== row.id));

@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
+  COVER_URL_MAX,
+  SERIES_CATEGORY_MAX,
+  SERIES_DESCRIPTION_MAX,
+  SERIES_TITLE_MAX,
   validateSeriesInput,
   type EditableStatus,
   type SeriesInput,
@@ -65,7 +69,7 @@ export default function SeriesForm({
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          maxLength={140}
+          maxLength={SERIES_TITLE_MAX}
           required
           className={inputClasses}
         />
@@ -76,7 +80,7 @@ export default function SeriesForm({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={3}
-          maxLength={1100}
+          maxLength={SERIES_DESCRIPTION_MAX}
           className={inputClasses}
         />
       </label>
@@ -86,7 +90,7 @@ export default function SeriesForm({
           <input
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            maxLength={80}
+            maxLength={SERIES_CATEGORY_MAX}
             placeholder={t("learn.categoryPlaceholder")}
             className={inputClasses}
           />
@@ -108,6 +112,7 @@ export default function SeriesForm({
         <input
           value={coverUrl}
           onChange={(e) => setCoverUrl(e.target.value)}
+          maxLength={COVER_URL_MAX}
           inputMode="url"
           dir="ltr"
           placeholder="https://…"

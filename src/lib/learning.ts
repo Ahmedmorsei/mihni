@@ -79,6 +79,28 @@ export const LESSON_SORT_ORDER_MAX = 20000;
 
 export type EditableStatus = "draft" | "published";
 
+/** Translation key for a learning write rejection, by database error code. */
+export function learningWriteErrorKey(code?: string | null): string {
+  switch (code) {
+    case "42501":
+      return "learn.savePermissionError";
+    case "23502":
+    case "23514":
+    case "22P02":
+      return "learn.saveInvalidError";
+    case "23503":
+      return "learn.saveProfileError";
+    case "54000":
+      return "learn.saveRateLimitError";
+    case "PGRST204":
+    case "42703":
+    case "42P01":
+      return "learn.saveSchemaError";
+    default:
+      return "learn.saveError";
+  }
+}
+
 export type SeriesInput = {
   title: string;
   description: string | null;

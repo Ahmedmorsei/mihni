@@ -14,6 +14,7 @@ import {
   secondaryButtonClasses,
 } from "@/components/learning/formStyles";
 import {
+  learningWriteErrorKey,
   LESSON_SELECT,
   SERIES_SELECT,
   movedLessonOrder,
@@ -115,7 +116,7 @@ export default function ManageSeriesDetailPage({
     setBusy(false);
     if (writeError) {
       console.error("learning write failed", writeError.code);
-      setError(t("learn.saveError"));
+      setError(t(learningWriteErrorKey(writeError.code)));
       return false;
     }
     await load();

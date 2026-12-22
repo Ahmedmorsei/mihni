@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  learningWriteErrorKey,
   validateSeriesInput,
   validateLessonInput,
   validatePostMediaInput,
@@ -391,5 +392,19 @@ describe("catalogue tones, counts, search and category filter", () => {
     expect(filterSeries(rows, { category: "حرف" }).map((r) => r.id)).toEqual(["1"]);
     expect(filterSeries(rows, { query: "react", category: "حرف" })).toEqual([]);
     expect(normalizeSearchText("الإتقان")).toBe("الاتقان");
+  });
+});
+
+
+describe("learningWriteErrorKey", () => {
+  it("distinguishes permission, invalid, profile, rate-limit, and schema failures", () => {
+    expect(learningWriteErrorKey("42501")).toBe("learn.savePermissionError");
+    expect(learningWriteErrorKey("23502")).toBe("learn.saveInvalidError");
+    expect(learningWriteErrorKey("23514")).toBe("learn.saveInvalidError");
+    expect(learningWriteErrorKey("23503")).toBe("learn.saveProfileError");
+    expect(learningWriteErrorKey("54000")).toBe("learn.saveRateLimitError");
+    expect(learningWriteErrorKey("PGRST204")).toBe("learn.saveSchemaError");
+    expect(learningWriteErrorKey("XX000")).toBe("learn.saveError");
+    expect(learningWriteErrorKey(null)).toBe("learn.saveError");
   });
 });
