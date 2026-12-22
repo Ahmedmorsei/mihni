@@ -116,12 +116,12 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          "var(--font-readex-pro)",
-          "var(--font-manrope)",
+          "var(--font-plex-arabic)",
+          "var(--font-jakarta)",
           "Arial",
           "sans-serif",
         ],
-        latin: ["var(--font-manrope)", "Arial", "sans-serif"],
+        latin: ["var(--font-jakarta)", "Arial", "sans-serif"],
       },
     },
   },

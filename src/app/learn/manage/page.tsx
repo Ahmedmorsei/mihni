@@ -10,6 +10,7 @@ import SeriesForm from "@/components/learning/SeriesForm";
 import { dangerButtonClasses, secondaryButtonClasses } from "@/components/learning/formStyles";
 import {
   learningWriteErrorKey,
+  seriesWritePayload,
   SERIES_SELECT,
   type SeriesInput,
   type SeriesRow,
@@ -102,7 +103,7 @@ export default function ManageSeriesPage() {
     setError(null);
     const { data, error: insertError } = await supabase
       .from("content_series")
-      .insert({ author_id: userId, ...input })
+      .insert({ author_id: userId, ...seriesWritePayload(input) })
       .select("id")
       .single();
     setBusy(false);

@@ -15,6 +15,8 @@ import {
 } from "@/components/learning/formStyles";
 import {
   learningWriteErrorKey,
+  lessonWritePayload,
+  seriesWritePayload,
   LESSON_SELECT,
   SERIES_SELECT,
   movedLessonOrder,
@@ -160,7 +162,7 @@ export default function ManageSeriesDetailPage({
     run(async () =>
       supabase
         .from("content_series")
-        .update(input)
+        .update(seriesWritePayload(input))
         .eq("id", series.id)
         .eq("author_id", userId)
     ).then(() => undefined);
@@ -187,7 +189,7 @@ export default function ManageSeriesDetailPage({
       supabase.from("lessons").insert({
         series_id: series.id,
         author_id: userId,
-        ...input,
+        ...lessonWritePayload(input),
       })
     ).then(() => undefined);
 
@@ -195,7 +197,7 @@ export default function ManageSeriesDetailPage({
     run(async () =>
       supabase
         .from("lessons")
-        .update(input)
+        .update(lessonWritePayload(input))
         .eq("id", lesson.id)
         .eq("author_id", userId)
     ).then((ok) => {

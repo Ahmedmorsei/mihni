@@ -8,6 +8,15 @@
 @import "@astryxdesign/core/astryx.css";
 @import "@astryxdesign/theme-neutral/theme.css";
 
+/* Astryx scopes its theme variables to [data-astryx-theme], which
+   shadows :root inheritance inside the provider; re-point its body
+   and heading families at the reference fonts there too, so Astryx
+   components never render in Figtree. */
+[data-astryx-theme] {
+  --font-family-body: var(--font-plex-arabic), var(--font-jakarta), "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif;
+  --font-family-heading: var(--font-plex-arabic), var(--font-jakarta), "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif;
+}
+
 :where(html:not([data-theme])) {
   color-scheme: light;
 }
@@ -28,8 +37,8 @@
    Dark: the same variables flip to a deep ink frame; *-solid tokens
    stay fixed because white text sits on them in both modes. */
 :root {
-  --font-family-body: var(--font-readex-pro), var(--font-manrope), "Readex Pro", Manrope, sans-serif;
-  --font-family-heading: var(--font-readex-pro), var(--font-manrope), "Readex Pro", Manrope, sans-serif;
+  --font-family-body: var(--font-plex-arabic), var(--font-jakarta), "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif;
+  --font-family-heading: var(--font-plex-arabic), var(--font-jakarta), "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif;
   color-scheme: light;
   --canvas: 243 245 249; /* #F3F5F9 field / track / inset surface */
   --surface: 255 255 255;
@@ -58,8 +67,8 @@
 }
 
 .dark {
-  --font-family-body: var(--font-readex-pro), var(--font-manrope), "Readex Pro", Manrope, sans-serif;
-  --font-family-heading: var(--font-readex-pro), var(--font-manrope), "Readex Pro", Manrope, sans-serif;
+  --font-family-body: var(--font-plex-arabic), var(--font-jakarta), "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif;
+  --font-family-heading: var(--font-plex-arabic), var(--font-jakarta), "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif;
   color-scheme: dark;
   --canvas: 23 27 34; /* #171B22 field / track */
   --surface: 18 21 27; /* #12151B frame */
@@ -99,7 +108,7 @@ body {
   background-attachment: fixed;
   color: rgb(var(--ink));
   font-family:
-    var(--font-readex-pro), var(--font-manrope), "Readex Pro", Manrope,
+    var(--font-plex-arabic), var(--font-jakarta), "IBM Plex Sans Arabic", "Plus Jakarta Sans",
     "Segoe UI", Arial, sans-serif;
   font-size: 15px;
   line-height: 1.65;
@@ -305,9 +314,11 @@ button.mihni-card:active {
   }
 }
 
-/* Arabic typography: Readex Pro needs breathing room, never Latin
-   tracking. Headings stay strong without the cramped, formal feel of
-   the previous face; controls and metadata remain compact. */
+/* Reference typography: IBM Plex Sans Arabic tops out at 700, so
+   Arabic extrabold/black utilities resolve to real 700 instead of
+   synthetic bolding; Plus Jakarta Sans keeps true 800 in Latin.
+   Arabic never takes Latin tracking (it breaks letter joining);
+   large Latin headings get the reference's slight tightening. */
 html[dir="rtl"] body {
   line-height: 1.7;
 }
@@ -317,6 +328,14 @@ html[dir="rtl"] h3 {
   letter-spacing: 0;
   line-height: 1.45;
 }
+html[dir="rtl"] .font-extrabold,
+html[dir="rtl"] .font-black {
+  font-weight: 700;
+}
+html[dir="ltr"] h1,
+html[dir="ltr"] h2 {
+  letter-spacing: -0.01em;
+}
 html[dir="rtl"] button,
 html[dir="rtl"] input,
 html[dir="rtl"] select,
@@ -325,7 +344,7 @@ html[dir="rtl"] textarea {
 }
 html[dir="ltr"] body {
   font-family:
-    var(--font-manrope), var(--font-readex-pro), Manrope, "Readex Pro",
+    var(--font-jakarta), var(--font-plex-arabic), "Plus Jakarta Sans", "IBM Plex Sans Arabic",
     "Segoe UI", Arial, sans-serif;
   line-height: 1.6;
 }

@@ -20,6 +20,21 @@ describe("SeriesForm", () => {
     );
   });
 
+  it("submits blank optional fields normalised, never as ''", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<SeriesForm busy={false} onSubmit={onSubmit} />);
+    await userEvent.type(screen.getByLabelText("عنوان السلسلة"), "  أساسيات تطوير الويب  ");
+    await userEvent.type(screen.getByLabelText("التصنيف"), "   ");
+    await userEvent.click(screen.getByRole("button", { name: "حفظ كمسودة" }));
+    expect(onSubmit).toHaveBeenCalledWith({
+      title: "أساسيات تطوير الويب",
+      description: null,
+      cover_url: null,
+      category: "general",
+      status: "draft",
+    });
+  });
+
   it("rejects a non-https cover without submitting", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(<SeriesForm busy={false} onSubmit={onSubmit} />);
@@ -31,6 +46,19 @@ describe("SeriesForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "حفظ كمسودة" }));
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+});
+
+describe("LessonForm blank optional fields", () => {
+  it("submits a text-only lesson with null summary/media_url", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<LessonForm sortOrder={1} busy={false} onSubmit={onSubmit} />);
+    await userEvent.type(screen.getByLabelText("عنوان الدرس"), "الدرس الأول");
+    await userEvent.type(screen.getByLabelText(/نص الدرس|محتوى الدرس/), "شرح الدرس");
+    await userEvent.click(screen.getByRole("button", { name: "حفظ كمسودة" }));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ summary: null, media_url: null, body: "شرح الدرس" })
+    );
   });
 });
 

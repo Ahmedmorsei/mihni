@@ -113,6 +113,45 @@ export type Validation<T> =
   | { ok: true; value: T }
   | { ok: false; error: string };
 
+/** Trimmed optional text: blank/whitespace-only becomes NULL, never ''. */
+function optionalText(value: string | null | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+}
+
+/**
+ * Final write payload for content_series, normalised at the send
+ * boundary so no caller can ship '' where the database requires NULL
+ * (cover_url/description) or a non-blank category: blank category
+ * becomes 'general', matching the column default. Mihni Test logs
+ * (2026-12-22) showed blank/professional categories failing the live
+ * check constraint; the UI must never send '' for these fields.
+ */
+export function seriesWritePayload(input: SeriesInput): SeriesInput {
+  return {
+    title: input.title.trim(),
+    description: optionalText(input.description),
+    cover_url: optionalText(input.cover_url),
+    category: optionalText(input.category) ?? "general",
+    status: input.status,
+  };
+}
+
+/**
+ * Final write payload for lessons, normalised the same way: blank
+ * summary/body/media_url become NULL instead of ''.
+ */
+export function lessonWritePayload(input: LessonInput): LessonInput {
+  return {
+    title: input.title.trim(),
+    summary: optionalText(input.summary),
+    body: optionalText(input.body),
+    media_url: optionalText(input.media_url),
+    sort_order: input.sort_order,
+    status: input.status,
+  };
+}
+
 function editableStatus(status: string | undefined): EditableStatus | null {
   const value = status ?? "draft";
   // Clients can never set 'removed'; that is a moderation state.
@@ -130,15 +169,15 @@ export function validateSeriesInput(input: {
   if (title.length < 1 || title.length > SERIES_TITLE_MAX) {
     return { ok: false, error: "title" };
   }
-  const description = input.description?.trim() ? input.description.trim() : null;
+  const description = optionalText(input.description);
   if (description && description.length > SERIES_DESCRIPTION_MAX) {
     return { ok: false, error: "description" };
   }
-  const category = input.category?.trim() ? input.category.trim() : "general";
+  const category = optionalText(input.category) ?? "general";
   if (category.length > SERIES_CATEGORY_MAX) {
     return { ok: false, error: "category" };
   }
-  const coverRaw = input.coverUrl?.trim() ? input.coverUrl.trim() : null;
+  const coverRaw = optionalText(input.coverUrl);
   let cover_url: string | null = null;
   if (coverRaw) {
     if (coverRaw.length > COVER_URL_MAX) return { ok: false, error: "cover_url" };
@@ -187,11 +226,11 @@ export function validateLessonInput(input: {
   if (title.length < 1 || title.length > LESSON_TITLE_MAX) {
     return { ok: false, error: "title" };
   }
-  const summary = input.summary?.trim() ? input.summary.trim() : null;
+  const summary = optionalText(input.summary);
   if (summary && summary.length > LESSON_SUMMARY_MAX) {
     return { ok: false, error: "summary" };
   }
-  const body = input.body?.trim() ? input.body.trim() : null;
+  const body = optionalText(input.body);
   if (body && body.length > LESSON_BODY_MAX) {
     return { ok: false, error: "body" };
   }

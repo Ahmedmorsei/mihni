@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
   learningWriteErrorKey,
+  lessonWritePayload,
+  seriesWritePayload,
   validateSeriesInput,
   validateLessonInput,
   validatePostMediaInput,
@@ -75,6 +77,34 @@ describe("validateSeriesInput (live schema)", () => {
     }
   });
 
+  it("normalises blank optional fields: category general, cover/description null", () => {
+    // Regression (Mihni Test, 2026-12-22): '' cover/category values
+    // violated the live https-or-NULL and category checks (23514).
+    const r = validateSeriesInput({
+      title: "  Web Development Basics  ",
+      description: "   ",
+      category: "  ",
+      coverUrl: " ",
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.value).toEqual({
+        title: "Web Development Basics",
+        description: null,
+        cover_url: null,
+        category: "general",
+        status: "draft",
+      });
+    }
+  });
+
+  it("accepts free professional categories beyond any fixed list", () => {
+    for (const category of ["Web Development", "تطوير الويب", "نجارة", "تسويق"]) {
+      const r = validateSeriesInput({ title: "سلسلة", category: ` ${category} ` });
+      expect(r.ok && r.value.category).toBe(category);
+    }
+  });
+
   it("rejects empty/overlong titles, removed status, and non-https covers", () => {
     expect(validateSeriesInput({ title: " " }).ok).toBe(false);
     expect(validateSeriesInput({ title: "x".repeat(121) }).ok).toBe(false);
@@ -111,6 +141,23 @@ describe("validateLessonInput (live schema)", () => {
     expect(validateLessonInput({ sortOrder: 2, title: "نص" }).ok).toBe(false);
   });
 
+  it("normalises blank optional lesson fields to null, never ''", () => {
+    const r = validateLessonInput({
+      sortOrder: 1,
+      title: "  درس نصي  ",
+      summary: "  ",
+      body: "  شرح الدرس  ",
+      mediaUrl: " ",
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.value.title).toBe("درس نصي");
+      expect(r.value.summary).toBeNull();
+      expect(r.value.body).toBe("شرح الدرس");
+      expect(r.value.media_url).toBeNull();
+    }
+  });
+
   it("rejects non-official media, bad sort order, and removed status", () => {
     expect(validateLessonInput({ ...base, mediaUrl: "https://www.tiktok.com/@u/video/1" }).ok).toBe(false);
     expect(validateLessonInput({ ...base, mediaUrl: "https://example.com/video.mp4" }).ok).toBe(false);
@@ -118,6 +165,61 @@ describe("validateLessonInput (live schema)", () => {
     expect(validateLessonInput({ ...base, sortOrder: -1 }).ok).toBe(false);
     expect(validateLessonInput({ ...base, sortOrder: 1.5 }).ok).toBe(false);
     expect(validateLessonInput({ ...base, status: "removed" }).ok).toBe(false);
+  });
+});
+
+describe("write payload normalisation at the send boundary", () => {
+  it("seriesWritePayload never ships '' for category/cover/description", () => {
+    expect(
+      seriesWritePayload({
+        title: "  سلسلة  ",
+        description: "",
+        cover_url: "  ",
+        category: "",
+        status: "published",
+      })
+    ).toEqual({
+      title: "سلسلة",
+      description: null,
+      cover_url: null,
+      category: "general",
+      status: "published",
+    });
+    expect(
+      seriesWritePayload({
+        title: "سلسلة",
+        description: " وصف ",
+        cover_url: " https://example.com/c.jpg ",
+        category: " Web Development ",
+        status: "draft",
+      })
+    ).toEqual({
+      title: "سلسلة",
+      description: "وصف",
+      cover_url: "https://example.com/c.jpg",
+      category: "Web Development",
+      status: "draft",
+    });
+  });
+
+  it("lessonWritePayload never ships '' for summary/body/media_url", () => {
+    expect(
+      lessonWritePayload({
+        title: "  درس  ",
+        summary: "",
+        body: " نص ",
+        media_url: " ",
+        sort_order: 2,
+        status: "draft",
+      })
+    ).toEqual({
+      title: "درس",
+      summary: null,
+      body: "نص",
+      media_url: null,
+      sort_order: 2,
+      status: "draft",
+    });
   });
 });
 

@@ -4,22 +4,22 @@ import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import Providers from "@/components/Providers";
 import type { Metadata } from "next";
-import { Manrope, Readex_Pro } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google";
 
-// Mihni type system: Readex Pro gives Arabic a contemporary,
-// open, highly legible voice without IBM Plex's formal feel. It is a
-// variable font, so one download covers the UI weights we use.
-// Manrope is the matching geometric Latin companion.
-const readexPro = Readex_Pro({
+// Mihni type system matches the owner-approved reference prototype
+// exactly: IBM Plex Sans Arabic (400/500/600/700) for Arabic and
+// Plus Jakarta Sans (400/500/600/700/800) for Latin.
+const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
-  variable: "--font-readex-pro",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex-arabic",
   display: "swap",
 });
 
-const manrope = Manrope({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-manrope",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -101,7 +101,7 @@ export default function RootLayout({
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`${readexPro.variable} ${manrope.variable}`}
+      className={`${plexArabic.variable} ${jakarta.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
